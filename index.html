@@ -11,6 +11,8 @@ canvas{display:block;touch-action:none}input[type=range]{width:180px}</style></h
 <label>Sphere shrink on impact: <b id="sshv">20</b>%<br><input id="sshrink" type="range" min="0" max="80" value="20"></label><br>
 <label>Size change speed: <b id="spv">1.0</b>x<br><input id="spd" type="range" min="0.1" max="5" step="0.1" value="1"></label><br>
 <label>Ball speed: <b id="bsv">1.0</b>x<br><input id="bspd" type="range" min="0" max="5" step="0.1" value="1"></label><br>
+<label>Ball damping: <b id="bdv">0</b>%<br><input id="bdamp" type="range" min="0" max="100" value="0"></label><br>
+<label>Sphere damping: <b id="sdv">0</b>%<br><input id="sdamp" type="range" min="0" max="100" value="0"></label><br>
 <label>Number of spheres: <b id="nsv">4</b><br><input id="nsph" type="range" min="1" max="8" value="4"></label><br>
 <label>Balls per sphere: <b id="nv">10</b><br><input id="num" type="range" min="1" max="60" value="10"></label><br>
 Total kinetic energy: <span id="ke"></span></div>
@@ -19,7 +21,7 @@ Total kinetic energy: <span id="ke"></span></div>
 const R=10,RO=32,SSPEED=5,r=1,SPEED=8,SHRINK_T=0.35,GROW_T=1.6;
 // skin tone palette [hue, saturation %, lightness %], light to deep
 const SKIN=[[28,60,86],[25,55,78],[30,50,72],[24,48,64],[22,45,56],[26,48,48],[20,42,40],[18,40,32],[16,38,25],[22,35,20]];
-let sphShrink=0.2,NS=4,N=10,shrink=0.2,sizeSpeed=1,ballSpeed=1;
+let sphShrink=0.2,NS=4,N=10,shrink=0.2,sizeSpeed=1,ballSpeed=1,ballDamp=0,sphDamp=0;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W,H,DPR;
 function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';}
@@ -82,25 +84,25 @@ function sphUpdate(S,dt){if(S.flash>0)S.flash=Math.max(0,S.flash-dt);
  if(S.phase==='shrink'){const target=S.from*(1-sphShrink);S.rad-=S.from*sphShrink/SHRINK_T*dt*sizeSpeed;if(S.rad<=target){S.rad=target;S.phase='grow';}}
  else if(S.phase==='grow'){S.rad+=R*0.2/GROW_T*dt*sizeSpeed;if(S.rad>=R){S.rad=R;S.phase='idle';}}
  S.rad=Math.max(1,S.rad);}
-function collideSet(list,getR,onHit){
+function collideSet(list,getR,e,onHit){
  for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j];
   const n=[b.p[0]-a.p[0],b.p[1]-a.p[1],b.p[2]-a.p[2]],d=Math.hypot(...n),rs=getR(a)+getR(b);
   if(d<rs&&d>1e-9){for(let k=0;k<3;k++)n[k]/=d;const o=(rs-d)/2;
    for(let k=0;k<3;k++){a.p[k]-=n[k]*o;b.p[k]+=n[k]*o;}
    const vn=(a.v[0]-b.v[0])*n[0]+(a.v[1]-b.v[1])*n[1]+(a.v[2]-b.v[2])*n[2];
-   if(vn>0){for(let k=0;k<3;k++){a.v[k]-=vn*n[k];b.v[k]+=vn*n[k];}onHit(a,b,vn);}}}}
-function wall(list,getR,Rw,onHit){for(const b of list){const d=Math.hypot(...b.p),lim=Rw-getR(b);if(d>lim){const n=b.p.map(x=>x/d);b.p=n.map(x=>x*lim);
-  const vn=b.v[0]*n[0]+b.v[1]*n[1]+b.v[2]*n[2];if(vn>0){for(let k=0;k<3;k++)b.v[k]-=2*vn*n[k];onHit(b,vn);}}}}
+   if(vn>0){const j=vn*(1+e)/2;for(let k=0;k<3;k++){a.v[k]-=j*n[k];b.v[k]+=j*n[k];}onHit(a,b,vn);}}}}
+function wall(list,getR,Rw,e,onHit){for(const b of list){const d=Math.hypot(...b.p),lim=Rw-getR(b);if(d>lim){const n=b.p.map(x=>x/d);for(let k=0;k<3;k++)b.p[k]=n[k]*lim;
+  const vn=b.v[0]*n[0]+b.v[1]*n[1]+b.v[2]*n[2];if(vn>0){for(let k=0;k<3;k++)b.v[k]-=(1+e)*vn*n[k];onHit(b,vn);}}}}
 function step(dt){
  // medium spheres move inside the outer sphere (p aliases c)
  for(const S of spheres){S.p=S.c;for(let k=0;k<3;k++)S.c[k]+=S.v[k]*dt;sphUpdate(S,dt);}
- collideSet(spheres,S=>S.rad,(a,b,vn)=>{sphHit(a);sphHit(b);if(collSnd)bigSound('coll',0.08+vn*0.03);});
- wall(spheres,S=>S.rad,RO,(b,vn)=>{if(outerSnd)bigSound('outer',0.1+vn*0.04);});
+ collideSet(spheres,S=>S.rad,1-sphDamp,(a,b,vn)=>{sphHit(a);sphHit(b);if(collSnd)bigSound('coll',0.08+vn*0.03);});
+ wall(spheres,S=>S.rad,RO,1-sphDamp,(b,vn)=>{if(outerSnd)bigSound('outer',0.1+vn*0.04);});
  // balls move in their own sphere's frame
  for(const S of spheres){const balls=S.balls;
   for(const b of balls){for(let k=0;k<3;k++)b.p[k]+=b.v[k]*dt;sizeUpdate(b,dt);}
-  collideSet(balls,b=>Math.min(b.rad,S.rad*0.5),(a,b,vn)=>{hit(a);hit(b);if(ballSnd)ping(880/((a.rad+b.rad)/2),0.04+vn*0.012);});
-  wall(balls,b=>Math.min(b.rad,S.rad*0.5),S.rad,(b,vn)=>{if(wallSnd)ping(330/b.rad,0.02+vn*0.006);});}
+  collideSet(balls,b=>Math.min(b.rad,S.rad*0.5),1-ballDamp,(a,b,vn)=>{hit(a);hit(b);if(ballSnd)ping(880/((a.rad+b.rad)/2),0.04+vn*0.012);});
+  wall(balls,b=>Math.min(b.rad,S.rad*0.5),S.rad,1-ballDamp,(b,vn)=>{if(wallSnd)ping(330/b.rad,0.02+vn*0.006);});}
 }
 const spEl=document.getElementById('spd');spEl.oninput=()=>{sizeSpeed=+spEl.value;document.getElementById('spv').textContent=(+spEl.value).toFixed(1);};
 const bsEl=document.getElementById('bspd');
@@ -114,6 +116,8 @@ const shEl=document.getElementById('shrink'),numEl=document.getElementById('num'
 shEl.oninput=()=>{shrink=shEl.value/100;document.getElementById('shv').textContent=shEl.value;};
 const nsEl=document.getElementById('nsph');nsEl.oninput=()=>{setSpheres(+nsEl.value);document.getElementById('nsv').textContent=nsEl.value;};
 const sshEl=document.getElementById('sshrink');sshEl.oninput=()=>{sphShrink=sshEl.value/100;document.getElementById('sshv').textContent=sshEl.value;};
+const bdEl=document.getElementById('bdamp');bdEl.oninput=()=>{ballDamp=bdEl.value/100;document.getElementById('bdv').textContent=bdEl.value;};
+const sdEl=document.getElementById('sdamp');sdEl.oninput=()=>{sphDamp=sdEl.value/100;document.getElementById('sdv').textContent=sdEl.value;};
 numEl.oninput=()=>{setCount(+numEl.value);document.getElementById('nv').textContent=numEl.value;};
 let yaw=0,pitch=0.25,dist=100,auto=true;const pts=new Map();let p0=0,d0=dist;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});auto=false;
