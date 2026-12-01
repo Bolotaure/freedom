@@ -11,6 +11,7 @@ canvas{display:block;touch-action:none}input[type=range]{width:180px}</style></h
 <label>Sphere shrink on impact: <b id="sshv">20</b>%<br><input id="sshrink" type="range" min="0" max="80" value="20"></label><br>
 <label>Size change speed: <b id="spv">1.0</b>x<br><input id="spd" type="range" min="0.1" max="5" step="0.1" value="1"></label><br>
 <label>Ball speed: <b id="bsv">1.0</b>x<br><input id="bspd" type="range" min="0" max="5" step="0.1" value="1"></label><br>
+<label>Sphere speed: <b id="ssv">1.0</b>x<br><input id="sspd" type="range" min="0" max="5" step="0.1" value="1"></label><br>
 <label>Ball damping: <b id="bdv">0</b>%<br><input id="bdamp" type="range" min="0" max="100" value="0"></label><br>
 <label>Sphere damping: <b id="sdv">0</b>%<br><input id="sdamp" type="range" min="0" max="100" value="0"></label><br>
 <label>Number of spheres: <b id="nsv">4</b><br><input id="nsph" type="range" min="1" max="8" value="4"></label><br>
@@ -21,7 +22,7 @@ Total kinetic energy: <span id="ke"></span></div>
 const R=10,RO=32,SSPEED=5,r=1,SPEED=8,SHRINK_T=0.35,GROW_T=1.6;
 // skin tone palette [hue, saturation %, lightness %], light to deep
 const SKIN=[[28,60,86],[25,55,78],[30,50,72],[24,48,64],[22,45,56],[26,48,48],[20,42,40],[18,40,32],[16,38,25],[22,35,20]];
-let sphShrink=0.2,NS=4,N=10,shrink=0.2,sizeSpeed=1,ballSpeed=1,ballDamp=0,sphDamp=0;
+let sphShrink=0.2,NS=4,N=10,shrink=0.2,sizeSpeed=1,ballSpeed=1,sphSpeed=1,ballDamp=0,sphDamp=0;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W,H,DPR;
 function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';}
@@ -35,7 +36,7 @@ function newBall(i,balls){let p,tries=0;do{const d=rdir(),k=Math.cbrt(Math.rando
 function fillBalls(S){while(S.balls.length>N)S.balls.pop();while(S.balls.length<N)S.balls.push(newBall(S.balls.length,S.balls));}
 function newSphere(){let c,tries=0;do{const d=rdir(),k=Math.cbrt(Math.random())*(RO-R-0.01);c=d.map(x=>x*k);tries++;}
  while(tries<2000&&!spheres.every(S=>dist3(S.c,c)>2*R+0.1));
- const S={c,v:rdir().map(x=>x*SSPEED*ballSpeed),balls:[],rad:R,phase:'idle',from:R,flash:0};fillBalls(S);return S;}
+ const S={c,v:rdir().map(x=>x*SSPEED*sphSpeed),balls:[],rad:R,phase:'idle',from:R,flash:0};fillBalls(S);return S;}
 function setCount(n){N=n;for(const S of spheres)fillBalls(S);}
 function setSpheres(n){NS=n;while(spheres.length>NS)spheres.pop();while(spheres.length<NS)spheres.push(newSphere());}
 function reset(){spheres=[];setSpheres(NS);}
@@ -108,10 +109,14 @@ const spEl=document.getElementById('spd');spEl.oninput=()=>{sizeSpeed=+spEl.valu
 const bsEl=document.getElementById('bspd');
 bsEl.oninput=()=>{const ns=+bsEl.value;document.getElementById('bsv').textContent=ns.toFixed(1);
  const all=spheres.flatMap(S=>S.balls);
- if(ballSpeed>0){const k=ns/ballSpeed;for(const b of all.concat(spheres))for(let i=0;i<3;i++)b.v[i]*=k;}
- else{for(const b of all){const m=Math.hypot(...b.v);const d=m>0?b.v.map(x=>x/m):rdir();b.v=d.map(x=>x*SPEED*ns);}
-  for(const S of spheres){const m=Math.hypot(...S.v);const d=m>0?S.v.map(x=>x/m):rdir();S.v=d.map(x=>x*SSPEED*ns);}}
+ if(ballSpeed>0){const k=ns/ballSpeed;for(const b of all)for(let i=0;i<3;i++)b.v[i]*=k;}
+ else{for(const b of all){const m=Math.hypot(...b.v);const d=m>0?b.v.map(x=>x/m):rdir();b.v=d.map(x=>x*SPEED*ns);}}
  ballSpeed=ns;};
+const ssEl=document.getElementById('sspd');
+ssEl.oninput=()=>{const ns=+ssEl.value;document.getElementById('ssv').textContent=ns.toFixed(1);
+ if(sphSpeed>0){const k=ns/sphSpeed;for(const S of spheres)for(let i=0;i<3;i++)S.v[i]*=k;}
+ else{for(const S of spheres){const m=Math.hypot(...S.v);const d=m>0?S.v.map(x=>x/m):rdir();S.v=d.map(x=>x*SSPEED*ns);}}
+ sphSpeed=ns;};
 const shEl=document.getElementById('shrink'),numEl=document.getElementById('num');
 shEl.oninput=()=>{shrink=shEl.value/100;document.getElementById('shv').textContent=shEl.value;};
 const nsEl=document.getElementById('nsph');nsEl.oninput=()=>{setSpheres(+nsEl.value);document.getElementById('nsv').textContent=nsEl.value;};
