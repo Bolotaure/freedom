@@ -120,9 +120,9 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(
  if(pts.size===2){const[a,b]=[...pts.values()];p0=Math.hypot(a.x-b.x,a.y-b.y);d0=dist;}});
 cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const pr=pts.get(e.pointerId),c={x:e.clientX,y:e.clientY};pts.set(e.pointerId,c);
  if(pts.size===1){yaw+=(c.x-pr.x)*0.008;pitch=Math.max(-1.5,Math.min(1.5,pitch+(c.y-pr.y)*0.008));}
- else if(pts.size===2&&p0){const[a,b]=[...pts.values()];dist=Math.max(20,Math.min(250,d0*p0/Math.hypot(a.x-b.x,a.y-b.y)));}});
+ else if(pts.size===2&&p0){const[a,b]=[...pts.values()];dist=Math.max(RO+14,Math.min(250,d0*p0/Math.hypot(a.x-b.x,a.y-b.y)));}});
 const up=e=>{pts.delete(e.pointerId);if(pts.size<2)p0=0;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(20,Math.min(250,dist*(1+e.deltaY*0.001)));},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(RO+14,Math.min(250,dist*(1+e.deltaY*0.001)));},{passive:false});
 let paused=false;document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Play':'Pause';};
 document.getElementById('reset').onclick=reset;const keEl=document.getElementById('ke');
 // camera transform: rotate world by yaw (y axis) then pitch (x axis), camera at z=dist looking at origin
@@ -133,7 +133,7 @@ function proj(v){const f=Math.min(W,H)*1.1;const s=f/(dist-v[2]);return{x:W/2+v[
 const L=(()=>{const l=[-0.5,0.6,0.62],m=Math.hypot(...l);return l.map(x=>x/m)})();
 // red weight over the 1 s flash: fade in 0.2 s, hold, fade out 0.4 s (smoothstep)
 function redW(f){if(f<=0)return 0;const e=1-f;const sm=x=>x*x*(3-2*x);if(e<0.2)return sm(e/0.2);if(f<0.4)return sm(f/0.4);return 1;}
-function drawBall(v,hue,br,w){const q=proj(v),rad=br*q.s;
+function drawBall(v,hue,br,w){const q=proj(v),D=dist-v[2],rad=Math.min(W,H)*1.1*br/Math.sqrt(Math.max(1e-3,D*D-br*br));
  const g=ctx.createRadialGradient(q.x+L[0]*rad*0.45,q.y-L[1]*rad*0.45,rad*0.05,q.x,q.y,rad);
  const[h,sa,li]=hue;g.addColorStop(0,`hsl(${h},${sa}%,${Math.min(95,li+18)}%)`);g.addColorStop(0.35,`hsl(${h},${sa}%,${li}%)`);g.addColorStop(1,`hsl(${h},${sa}%,${li*0.3}%)`);
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,rad,0,6.2832);ctx.fill();
@@ -150,7 +150,7 @@ function drawShell(C,Rs,front,outer){if(!showGrid)return;const vc=view(C);
  for(let la=-60;la<=60;la+=30){const a=la*Math.PI/180,c=Math.cos(a)*Rs,s=Math.sin(a)*Rs;curve(t=>[c*Math.cos(t),s,c*Math.sin(t)]);}
  for(let lo=0;lo<180;lo+=30){const a=lo*Math.PI/180;curve(t=>[Rs*Math.cos(t)*Math.cos(a),Rs*Math.sin(t),Rs*Math.cos(t)*Math.sin(a)]);}
 }
-function drawGlass(C,Rs,k,red){const c=proj(view(C));const rad=Rs*c.s;ctx.globalAlpha=k;
+function drawGlass(C,Rs,k,red){const vC=view(C),c=proj(vC),D=dist-vC[2],f=Math.min(W,H)*1.1;const rad=f*Rs/Math.sqrt(Math.max(1e-3,D*D-Rs*Rs));ctx.globalAlpha=k;
  const g=ctx.createRadialGradient(c.x-rad*0.35,c.y-rad*0.4,rad*0.05,c.x,c.y,rad);
  g.addColorStop(0,'rgba(200,225,255,0.10)');g.addColorStop(0.85,'rgba(120,160,230,0.05)');g.addColorStop(1,'rgba(160,200,255,0.25)');
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(c.x,c.y,rad,0,6.2832);ctx.fill();
