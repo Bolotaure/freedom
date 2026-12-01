@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Freedom</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<style>html,body{margin:0;height:100%;background:#05070d;overflow:hidden;font-family:system-ui,sans-serif}
+#hud{position:fixed;left:12px;top:10px;color:#9fb3d1;font-size:13px;line-height:1.6;user-select:none}
+select{background:#1b2436;color:#cfe0ff;border:1px solid #33425f;border-radius:6px;padding:3px 6px;margin:2px 0}
+button{background:#1b2436;color:#cfe0ff;border:1px solid #33425f;border-radius:6px;padding:4px 10px;margin-right:6px}
+canvas{display:block;touch-action:none}input[type=range]{width:180px}</style></head><body>
+<div id="hud"><div style="font-size:20px;letter-spacing:3px;color:#e6eeff;margin-bottom:4px">FREEDOM</div>Drag to rotate, pinch or scroll to zoom.<br><button id="pause">Pause</button><button id="reset">Reset</button><button id="snd">Sound: off</button><br><button id="bsnd">Ball↔ball: on</button><button id="wsnd">Ball→sphere: off</button><button id="osnd">Sphere→outer: on</button><button id="csnd">Sphere↔sphere: on</button><button id="grid">Grid: on</button><br><label>Sound: <select id="sstyle"><option value="ping">Ping</option><option value="marimba">Marimba</option><option value="bell">Bell</option><option value="drop">Water drop</option><option value="click">Wood click</option><option value="synth">Synth</option></select></label><br>
+<label>Shrink on impact: <b id="shv">20</b>%<br><input id="shrink" type="range" min="0" max="80" value="20"></label><br>
+<label>Sphere shrink on impact: <b id="sshv">20</b>%<br><input id="sshrink" type="range" min="0" max="80" value="20"></label><br>
+<label>Size change speed: <b id="spv">1.0</b>x<br><input id="spd" type="range" min="0.1" max="5" step="0.1" value="1"></label><br>
+<label>Ball speed: <b id="bsv">1.0</b>x<br><input id="bspd" type="range" min="0" max="5" step="0.1" value="1"></label><br>
+<label>Number of spheres: <b id="nsv">4</b><br><input id="nsph" type="range" min="1" max="8" value="4"></label><br>
+<label>Balls per sphere: <b id="nv">10</b><br><input id="num" type="range" min="1" max="60" value="10"></label><br>
+Total kinetic energy: <span id="ke"></span></div>
+<canvas id="c"></canvas>
+<script>
+const R=10,RO=32,SSPEED=5,r=1,SPEED=8,SHRINK_T=0.35,GROW_T=1.6;
+// skin tone palette [hue, saturation %, lightness %], light to deep
+const SKIN=[[28,60,86],[25,55,78],[30,50,72],[24,48,64],[22,45,56],[26,48,48],[20,42,40],[18,40,32],[16,38,25],[22,35,20]];
+let sphShrink=0.2,NS=4,N=10,shrink=0.2,sizeSpeed=1,ballSpeed=1;
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';}
+resize();addEventListener('resize',resize);
+let spheres=[];
+function rdir(){const u=Math.random()*2-1,t=Math.random()*6.2832,s=Math.sqrt(1-u*u);return[s*Math.cos(t),u,s*Math.sin(t)];}
+function dist3(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);}
+function newBall(i,balls){let p,tries=0;do{const d=rdir(),k=Math.cbrt(Math.random())*(R-r-0.01);p=d.map(x=>x*k);tries++;}
+ while(tries<500&&!balls.every(b=>dist3(b.p,p)>b.rad+r+0.05));
+ return{p,v:rdir().map(x=>x*SPEED*ballSpeed),hue:SKIN[i%SKIN.length],rad:r,phase:'grow',from:r};}
+function fillBalls(S){while(S.balls.length>N)S.balls.pop();while(S.balls.length<N)S.balls.push(newBall(S.balls.length,S.balls));}
+function newSphere(){let c,tries=0;do{const d=rdir(),k=Math.cbrt(Math.random())*(RO-R-0.01);c=d.map(x=>x*k);tries++;}
+ while(tries<2000&&!spheres.every(S=>dist3(S.c,c)>2*R+0.1));
+ const S={c,v:rdir().map(x=>x*SSPEED*ballSpeed),balls:[],rad:R,phase:'idle',from:R,flash:0};fillBalls(S);return S;}
+function setCount(n){N=n;for(const S of spheres)fillBalls(S);}
+function setSpheres(n){NS=n;while(spheres.length>NS)spheres.pop();while(spheres.length<NS)spheres.push(newSphere());}
+function reset(){spheres=[];setSpheres(NS);}
+reset();
+let actx=null,soundOn=false,lastSnd=0,wallSnd=false,ballSnd=true,outerSnd=true,collSnd=true,lastBig=0;
+let sstyle='ping';
+function tone(type,f0,f1,dur,vol,t,detune){const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);
+ if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);if(detune)o.detune.value=detune;
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol),t+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+ o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+0.02);}
+function ping(freq,vol){if(!soundOn||!actx)return;const t=actx.currentTime;if(t-lastSnd<0.03)return;lastSnd=t;
+ freq=Math.max(60,Math.min(5000,freq));vol=Math.min(0.4,vol);
+ switch(sstyle){
+  case 'marimba':tone('sine',freq,0,0.35,vol,t);tone('sine',freq*4,0,0.08,vol*0.3,t);break;
+  case 'bell':tone('sine',freq*2,0,1.2,vol*0.6,t);tone('sine',freq*2*2.76,0,0.6,vol*0.25,t);tone('sine',freq*2*5.4,0,0.3,vol*0.12,t);break;
+  case 'drop':tone('sine',freq*0.8,freq*2.2,0.12,vol,t);break;
+  case 'click':{const n=Math.floor(actx.sampleRate*0.04),buf=actx.createBuffer(1,n,actx.sampleRate),d=buf.getChannelData(0);
+   for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
+   const src=actx.createBufferSource(),bp=actx.createBiquadFilter(),g=actx.createGain();src.buffer=buf;bp.type='bandpass';bp.frequency.value=freq*2;bp.Q.value=6;
+   g.gain.value=vol*3;src.connect(bp).connect(g).connect(actx.destination);src.start(t);break;}
+  case 'synth':tone('sawtooth',freq,freq*0.98,0.25,vol*0.35,t,-8);tone('square',freq,freq*0.98,0.25,vol*0.2,t,8);break;
+  default:tone('sine',freq,freq*0.7,0.3,vol,t);}
+}
+document.getElementById('sstyle').onchange=e=>{sstyle=e.target.value;};
+document.getElementById('snd').onclick=e=>{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();actx.resume();
+ soundOn=!soundOn;e.target.textContent='Sound: '+(soundOn?'on':'off');};
+document.getElementById('bsnd').onclick=e=>{ballSnd=!ballSnd;e.target.textContent='Ball↔ball: '+(ballSnd?'on':'off');};
+document.getElementById('wsnd').onclick=e=>{wallSnd=!wallSnd;e.target.textContent='Ball→sphere: '+(wallSnd?'on':'off');};
+document.getElementById('osnd').onclick=e=>{outerSnd=!outerSnd;e.target.textContent='Sphere→outer: '+(outerSnd?'on':'off');};
+document.getElementById('csnd').onclick=e=>{collSnd=!collSnd;e.target.textContent='Sphere↔sphere: '+(collSnd?'on':'off');};
+// big-sphere sounds have their own voices, independent of the ball sound style
+function bigSound(kind,vol){if(!soundOn||!actx)return;const t=actx.currentTime;if(t-lastBig<0.05)return;lastBig=t;vol=Math.min(0.5,vol);
+ if(kind==='coll'){ // glassy gong when two spheres collide
+  tone('sine',196,0,2.2,vol*0.7,t);tone('sine',196*2.32,0,1.4,vol*0.3,t);tone('sine',196*4.25,0,0.7,vol*0.15,t);tone('triangle',98,0,1.0,vol*0.3,t);}
+ else{ // soft deep thump when a sphere hits the outer wall
+  tone('sine',90,45,0.35,vol,t);tone('triangle',180,90,0.12,vol*0.3,t);}}
+function hit(b){b.flash=b.flash>0?Math.max(b.flash,0.8):1.0;b.phase='shrink';b.from=b.rad;}
+function sizeUpdate(b,dt){if(b.flash>0)b.flash=Math.max(0,b.flash-dt);
+ // shrink by `shrink` of the size at impact, then grow forever (no max) until the next impact
+ if(b.phase==='shrink'){const target=b.from*(1-shrink);b.rad-=b.from*shrink/SHRINK_T*dt*sizeSpeed;if(b.rad<=target){b.rad=target;b.phase='grow';}}
+ else if(b.phase==='grow'){b.rad+=r*0.2/GROW_T*dt*sizeSpeed;}
+ b.rad=Math.max(0.05,Math.min(b.rad,R*0.5));}
+function sphHit(S){S.flash=S.flash>0?Math.max(S.flash,0.8):1.0;S.phase='shrink';S.from=S.rad;}
+function sphUpdate(S,dt){if(S.flash>0)S.flash=Math.max(0,S.flash-dt);
+ // shrink by sphShrink of size at impact, then grow back up to the original size R
+ if(S.phase==='shrink'){const target=S.from*(1-sphShrink);S.rad-=S.from*sphShrink/SHRINK_T*dt*sizeSpeed;if(S.rad<=target){S.rad=target;S.phase='grow';}}
+ else if(S.phase==='grow'){S.rad+=R*0.2/GROW_T*dt*sizeSpeed;if(S.rad>=R){S.rad=R;S.phase='idle';}}
+ S.rad=Math.max(1,S.rad);}
+function collideSet(list,getR,onHit){
+ for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j];
+  const n=[b.p[0]-a.p[0],b.p[1]-a.p[1],b.p[2]-a.p[2]],d=Math.hypot(...n),rs=getR(a)+getR(b);
+  if(d<rs&&d>1e-9){for(let k=0;k<3;k++)n[k]/=d;const o=(rs-d)/2;
+   for(let k=0;k<3;k++){a.p[k]-=n[k]*o;b.p[k]+=n[k]*o;}
+   const vn=(a.v[0]-b.v[0])*n[0]+(a.v[1]-b.v[1])*n[1]+(a.v[2]-b.v[2])*n[2];
+   if(vn>0){for(let k=0;k<3;k++){a.v[k]-=vn*n[k];b.v[k]+=vn*n[k];}onHit(a,b,vn);}}}}
+function wall(list,getR,Rw,onHit){for(const b of list){const d=Math.hypot(...b.p),lim=Rw-getR(b);if(d>lim){const n=b.p.map(x=>x/d);b.p=n.map(x=>x*lim);
+  const vn=b.v[0]*n[0]+b.v[1]*n[1]+b.v[2]*n[2];if(vn>0){for(let k=0;k<3;k++)b.v[k]-=2*vn*n[k];onHit(b,vn);}}}}
+function step(dt){
+ // medium spheres move inside the outer sphere (p aliases c)
+ for(const S of spheres){S.p=S.c;for(let k=0;k<3;k++)S.c[k]+=S.v[k]*dt;sphUpdate(S,dt);}
+ collideSet(spheres,S=>S.rad,(a,b,vn)=>{sphHit(a);sphHit(b);if(collSnd)bigSound('coll',0.08+vn*0.03);});
+ wall(spheres,S=>S.rad,RO,(b,vn)=>{if(outerSnd)bigSound('outer',0.1+vn*0.04);});
+ // balls move in their own sphere's frame
+ for(const S of spheres){const balls=S.balls;
+  for(const b of balls){for(let k=0;k<3;k++)b.p[k]+=b.v[k]*dt;sizeUpdate(b,dt);}
+  collideSet(balls,b=>Math.min(b.rad,S.rad*0.5),(a,b,vn)=>{hit(a);hit(b);if(ballSnd)ping(880/((a.rad+b.rad)/2),0.04+vn*0.012);});
+  wall(balls,b=>Math.min(b.rad,S.rad*0.5),S.rad,(b,vn)=>{if(wallSnd)ping(330/b.rad,0.02+vn*0.006);});}
+}
+const spEl=document.getElementById('spd');spEl.oninput=()=>{sizeSpeed=+spEl.value;document.getElementById('spv').textContent=(+spEl.value).toFixed(1);};
+const bsEl=document.getElementById('bspd');
+bsEl.oninput=()=>{const ns=+bsEl.value;document.getElementById('bsv').textContent=ns.toFixed(1);
+ const all=spheres.flatMap(S=>S.balls);
+ if(ballSpeed>0){const k=ns/ballSpeed;for(const b of all.concat(spheres))for(let i=0;i<3;i++)b.v[i]*=k;}
+ else{for(const b of all){const m=Math.hypot(...b.v);const d=m>0?b.v.map(x=>x/m):rdir();b.v=d.map(x=>x*SPEED*ns);}
+  for(const S of spheres){const m=Math.hypot(...S.v);const d=m>0?S.v.map(x=>x/m):rdir();S.v=d.map(x=>x*SSPEED*ns);}}
+ ballSpeed=ns;};
+const shEl=document.getElementById('shrink'),numEl=document.getElementById('num');
+shEl.oninput=()=>{shrink=shEl.value/100;document.getElementById('shv').textContent=shEl.value;};
+const nsEl=document.getElementById('nsph');nsEl.oninput=()=>{setSpheres(+nsEl.value);document.getElementById('nsv').textContent=nsEl.value;};
+const sshEl=document.getElementById('sshrink');sshEl.oninput=()=>{sphShrink=sshEl.value/100;document.getElementById('sshv').textContent=sshEl.value;};
+numEl.oninput=()=>{setCount(+numEl.value);document.getElementById('nv').textContent=numEl.value;};
+let yaw=0,pitch=0.25,dist=100,auto=true;const pts=new Map();let p0=0,d0=dist;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});auto=false;
+ if(pts.size===2){const[a,b]=[...pts.values()];p0=Math.hypot(a.x-b.x,a.y-b.y);d0=dist;}});
+cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const pr=pts.get(e.pointerId),c={x:e.clientX,y:e.clientY};pts.set(e.pointerId,c);
+ if(pts.size===1){yaw+=(c.x-pr.x)*0.008;pitch=Math.max(-1.5,Math.min(1.5,pitch+(c.y-pr.y)*0.008));}
+ else if(pts.size===2&&p0){const[a,b]=[...pts.values()];dist=Math.max(20,Math.min(250,d0*p0/Math.hypot(a.x-b.x,a.y-b.y)));}});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)p0=0;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(20,Math.min(250,dist*(1+e.deltaY*0.001)));},{passive:false});
+let paused=false;document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Play':'Pause';};
+document.getElementById('reset').onclick=reset;const keEl=document.getElementById('ke');
+// camera transform: rotate world by yaw (y axis) then pitch (x axis), camera at z=dist looking at origin
+function view(p){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const x=cy*p[0]+sy*p[2],z1=-sy*p[0]+cy*p[2];const y=cp*p[1]-sp*z1,z=sp*p[1]+cp*z1;return[x,y,z];}
+function proj(v){const f=Math.min(W,H)*1.1;const s=f/(dist-v[2]);return{x:W/2+v[0]*s,y:H/2-v[1]*s,s};}
+// light direction in view space
+const L=(()=>{const l=[-0.5,0.6,0.62],m=Math.hypot(...l);return l.map(x=>x/m)})();
+// red weight over the 1 s flash: fade in 0.2 s, hold, fade out 0.4 s (smoothstep)
+function redW(f){if(f<=0)return 0;const e=1-f;const sm=x=>x*x*(3-2*x);if(e<0.2)return sm(e/0.2);if(f<0.4)return sm(f/0.4);return 1;}
+function drawBall(v,hue,br,w){const q=proj(v),rad=br*q.s;
+ const g=ctx.createRadialGradient(q.x+L[0]*rad*0.45,q.y-L[1]*rad*0.45,rad*0.05,q.x,q.y,rad);
+ const[h,sa,li]=hue;g.addColorStop(0,`hsl(${h},${sa}%,${Math.min(95,li+18)}%)`);g.addColorStop(0.35,`hsl(${h},${sa}%,${li}%)`);g.addColorStop(1,`hsl(${h},${sa}%,${li*0.3}%)`);
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,rad,0,6.2832);ctx.fill();
+ if(w>0.001){const g2=ctx.createRadialGradient(q.x+L[0]*rad*0.45,q.y-L[1]*rad*0.45,rad*0.05,q.x,q.y,rad);
+  g2.addColorStop(0,'hsl(0,90%,88%)');g2.addColorStop(0.35,'hsl(0,85%,52%)');g2.addColorStop(1,'hsl(0,80%,16%)');
+  ctx.globalAlpha=w;ctx.fillStyle=g2;ctx.beginPath();ctx.arc(q.x,q.y,rad,0,6.2832);ctx.fill();ctx.globalAlpha=1;}}
+let showGrid=true;document.getElementById('grid').onclick=e=>{showGrid=!showGrid;e.target.textContent='Grid: '+(showGrid?'on':'off');};
+function drawShell(C,Rs,front,outer){if(!showGrid)return;const vc=view(C);
+ // back/front halves of wire circles (latitudes & longitudes)
+ ctx.lineWidth=1;ctx.strokeStyle=outer?(front?'rgba(200,170,255,0.18)':'rgba(150,130,220,0.10)'):(front?'rgba(140,180,240,0.22)':'rgba(100,140,200,0.12)');
+ const segs=48;
+ function curve(fn){ctx.beginPath();let pen=false;for(let i=0;i<=segs;i++){const P=fn(i/segs*6.2832);const v=view([P[0]+C[0],P[1]+C[1],P[2]+C[2]]);const isFront=v[2]>vc[2];
+  if(isFront!==front){pen=false;continue;}const q=proj(v);if(!pen){ctx.moveTo(q.x,q.y);pen=true;}else ctx.lineTo(q.x,q.y);}ctx.stroke();}
+ for(let la=-60;la<=60;la+=30){const a=la*Math.PI/180,c=Math.cos(a)*Rs,s=Math.sin(a)*Rs;curve(t=>[c*Math.cos(t),s,c*Math.sin(t)]);}
+ for(let lo=0;lo<180;lo+=30){const a=lo*Math.PI/180;curve(t=>[Rs*Math.cos(t)*Math.cos(a),Rs*Math.sin(t),Rs*Math.cos(t)*Math.sin(a)]);}
+}
+function drawGlass(C,Rs,k,red){const c=proj(view(C));const rad=Rs*c.s;ctx.globalAlpha=k;
+ const g=ctx.createRadialGradient(c.x-rad*0.35,c.y-rad*0.4,rad*0.05,c.x,c.y,rad);
+ g.addColorStop(0,'rgba(200,225,255,0.10)');g.addColorStop(0.85,'rgba(120,160,230,0.05)');g.addColorStop(1,'rgba(160,200,255,0.25)');
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(c.x,c.y,rad,0,6.2832);ctx.fill();
+ ctx.strokeStyle='rgba(170,205,255,0.45)';ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;
+ if(red>0.001){const g2=ctx.createRadialGradient(c.x-rad*0.35,c.y-rad*0.4,rad*0.05,c.x,c.y,rad);
+  g2.addColorStop(0,'rgba(255,90,90,0.25)');g2.addColorStop(0.85,'rgba(220,30,30,0.18)');g2.addColorStop(1,'rgba(255,60,60,0.6)');
+  ctx.globalAlpha=red;ctx.fillStyle=g2;ctx.beginPath();ctx.arc(c.x,c.y,rad,0,6.2832);ctx.fill();
+  ctx.strokeStyle='rgba(255,80,80,0.9)';ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1;}}
+let last=performance.now();
+function frame(t){requestAnimationFrame(frame);let dt=Math.min((t-last)/1000,0.05);last=t;
+ if(!paused)for(let k=0;k<8;k++)step(dt/8);if(auto)yaw+=dt*0.15;
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+ const O=[0,0,0];
+ drawShell(O,RO,false,true);
+ const order=spheres.map(S=>({S,z:view(S.c)[2]})).sort((a,b)=>a.z-b.z);
+ let ke=0;
+ for(const {S} of order){
+  drawShell(S.c,S.rad,false);
+  const vs=S.balls.map(b=>({v:view([b.p[0]+S.c[0],b.p[1]+S.c[1],b.p[2]+S.c[2]]),h:b.hue,r:Math.min(b.rad,S.rad*0.5),w:redW(b.flash||0)})).sort((a,b)=>a.v[2]-b.v[2]);
+  for(const o of vs)drawBall(o.v,o.h,o.r,o.w);
+  drawGlass(S.c,S.rad,1,redW(S.flash));drawShell(S.c,S.rad,true);
+  for(const b of S.balls)ke+=0.5*(b.v[0]**2+b.v[1]**2+b.v[2]**2);}
+ drawGlass(O,RO,0.6);drawShell(O,RO,true,true);
+ keEl.textContent=ke.toFixed(2);}
+requestAnimationFrame(frame);
+</script></body></html>
