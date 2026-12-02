@@ -584,8 +584,19 @@ function dropSprites(){for(const S of spheres)for(const b of S.balls)b.tx=null;}
 function drawFlash(q,rad,w){if(!(w>0.001))return;const g2=ctx.createRadialGradient(q.x+L[0]*rad*0.45,q.y-L[1]*rad*0.45,rad*0.05,q.x,q.y,rad);
  g2.addColorStop(0,'hsl(0,90%,88%)');g2.addColorStop(0.35,'hsl(0,85%,52%)');g2.addColorStop(1,'hsl(0,80%,16%)');
  ctx.globalAlpha=w;ctx.fillStyle=g2;ctx.beginPath();ctx.arc(q.x,q.y,rad,0,6.2832);ctx.fill();ctx.globalAlpha=1;}
+// Red flash for textured balls: tint toward red in software (no canvas composite modes, works on iPhone Safari).
+// Keeps alpha, luminance relief, cavities and specular; does not rebuild the cached sprite.
+function tintFlashPixels(src,dst,w){const k=w<0?0:w>1?1:w,ik=1-k;
+ for(let i=0,n=src.length;i<n;i+=4){const a=src[i+3];if(!a){dst[i]=dst[i+1]=dst[i+2]=dst[i+3]=0;continue;}
+  const r=src[i],g=src[i+1],b=src[i+2],y=(0.299*r+0.587*g+0.114*b)*0.003921568627;
+  dst[i]=ik*r+k*(36+219*y);dst[i+1]=ik*g+k*(4+36*y+180*y*y);dst[i+2]=ik*b+k*(2+24*y+160*y*y);dst[i+3]=a;}}
+let flashCv=null,flashX=null,flashId=null,flashS=0;
+function flashTintedSprite(spr,ball,w){const src=ball&&ball.tx&&ball.tx.id&&ball.tx.id.data,S=spr.width;
+ if(!src||src.length!==S*S*4||typeof document==='undefined')return spr;
+ try{if(!flashCv||flashS!==S){flashCv=document.createElement('canvas');flashCv.width=flashCv.height=S;flashX=flashCv.getContext('2d');if(!flashX||!flashX.createImageData)return spr;flashId=flashX.createImageData(S,S);flashS=S;}
+  tintFlashPixels(src,flashId.data,w);flashX.putImageData(flashId,0,0);return flashCv;}catch(err){return spr;}}
 function drawBall(v,hue,br,w,ball){const q=proj(v),D=dist-v[2],rad=Math.min(W,H)*1.1*br/Math.sqrt(Math.max(1e-3,D*D-br*br));
- if(ballTex!=='smooth'&&ball){const spr=texSprite(ball,hue,rad);if(spr){ctx.drawImage(spr,q.x-rad,q.y-rad,rad*2,rad*2);drawFlash(q,rad,w);return;}}
+ if(ballTex!=='smooth'&&ball){const spr=texSprite(ball,hue,rad);if(spr){ctx.drawImage(w>0.001?flashTintedSprite(spr,ball,w):spr,q.x-rad,q.y-rad,rad*2,rad*2);return;}}
  const g=ctx.createRadialGradient(q.x+L[0]*rad*0.45,q.y-L[1]*rad*0.45,rad*0.05,q.x,q.y,rad);
  const sc=smoothCols(hue);g.addColorStop(0,sc[0]);g.addColorStop(0.35,sc[1]);g.addColorStop(1,sc[2]);
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,rad,0,6.2832);ctx.fill();
