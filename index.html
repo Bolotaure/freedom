@@ -49,7 +49,8 @@ Total kinetic energy: <span id="ke"></span><button type="button" class="ibtn" id
 <div class="sec-body">
 <label><span>Balls per sphere: <b id="nv">10</b></span><button type="button" class="ibtn" id="info-num" data-info="num" aria-label="Info">ⓘ</button><input id="num" type="range" min="1" max="60" value="10"></label>
 <label>Colors: <select id="bcolor"><option value="skin" selected>Skin tones</option><option value="multi">Multicolor</option><option value="pastel">Pastel</option><option value="neon">Neon</option><option value="ocean">Ocean</option><option value="fire">Fire</option><option value="mono">Monochrome</option><option value="rainbow">Rainbow</option></select><button type="button" class="ibtn" id="info-bcolor" data-info="bcolor" aria-label="Info">ⓘ</button></label>
-<label>Texture: <select id="btex"><option value="smooth" selected>Smooth</option><option value="marble">Marble</option><option value="pearl">Pearl</option><option value="planet">Planet</option><option value="glass">Glass</option><option value="metal">Metal</option></select><button type="button" class="ibtn" id="info-btex" data-info="btex" aria-label="Info">ⓘ</button></label>
+<label>Texture: <select id="btex"><option value="smooth" selected>Smooth</option><option value="marble">Marble</option><option value="pearl">Pearl</option><option value="planet">Planet</option><option value="glass">Glass</option><option value="metal">Metal</option><option value="moon">Moon (craters)</option><option value="rock">Rock</option><option value="hammered">Hammered metal</option></select><button type="button" class="ibtn" id="info-btex" data-info="btex" aria-label="Info">ⓘ</button></label>
+<label><span>Relief: <b id="relv">1.0</b></span><button type="button" class="ibtn" id="info-relief" data-info="relief" aria-label="Info">ⓘ</button><input id="relief" type="range" min="0" max="3" step="0.1" value="1"><small class="hint">0 = flat, 3 = deep craters and grooves</small></label>
 <div class="ctlrow"><button id="bsnd">Ball↔ball: on</button><button type="button" class="ibtn" id="info-bsnd" data-info="bsnd" aria-label="Info">ⓘ</button><button id="wsnd">Ball→sphere: off</button><button type="button" class="ibtn" id="info-wsnd" data-info="wsnd" aria-label="Info">ⓘ</button></div>
 <label><span>Shrink on impact: <b id="shv">20</b>%</span><button type="button" class="ibtn" id="info-shrink" data-info="shrink" aria-label="Info">ⓘ</button><input id="shrink" type="range" min="0" max="80" value="20"></label>
 <label><span>Big-vs-small difference: <b id="bdifv">1.0</b></span><button type="button" class="ibtn" id="info-bdiff" data-info="bdiff" aria-label="Info">ⓘ</button><input id="bdiff" type="range" min="0" max="5" step="0.1" value="1"><small class="hint">0 = equal, 1 = proportional, &gt;1 = accentuated</small></label>
@@ -68,7 +69,17 @@ Total kinetic energy: <span id="ke"></span><button type="button" class="ibtn" id
 <label><span>Size smoothing: <b id="ssmv">1.0</b></span><button type="button" class="ibtn" id="info-ssmooth" data-info="ssmooth" aria-label="Info">ⓘ</button><input id="ssmooth" type="range" min="0" max="2" step="0.1" value="1"><small class="hint">0 = crisp, 2 = soft ease in and out</small></label>
 <label><span>Sphere speed: <b id="ssv">1.0</b>x</span><button type="button" class="ibtn" id="info-sspd" data-info="sspd" aria-label="Info">ⓘ</button><input id="sspd" type="range" min="0" max="61" step="1" value="21"></label>
 <label><span>Mass ∝ size: <b id="smasv">0.0</b></span><button type="button" class="ibtn" id="info-smass" data-info="smass" aria-label="Info">ⓘ</button><input id="smass" type="range" min="0" max="3" step="0.1" value="0"><small class="hint">0 = equal, 3 = volume</small></label>
-</div></div></div></div>
+</div></div>
+<div class="sec" id="sec-light"><button type="button" class="sec-t" id="sec-light-t" aria-expanded="true">LIGHT</button>
+<div class="sec-body">
+<label><span>Azimuth: <b id="laziv">-39</b>°</span><button type="button" class="ibtn" id="info-lazi" data-info="lazi" aria-label="Info">ⓘ</button><input id="lazi" type="range" min="-180" max="180" step="1" value="-39"><small class="hint">0 = in front, ±90 = sides, 180 = behind</small></label>
+<label><span>Elevation: <b id="lelev">37</b>°</span><button type="button" class="ibtn" id="info-lele" data-info="lele" aria-label="Info">ⓘ</button><input id="lele" type="range" min="-80" max="80" step="1" value="37"></label>
+<div class="ctlrow"><button id="lorbit">Orbit light: off</button><button type="button" class="ibtn" id="info-lorbit" data-info="lorbit" aria-label="Info">ⓘ</button><button id="lsun">Light source: on</button><button type="button" class="ibtn" id="info-lsun" data-info="lsun" aria-label="Info">ⓘ</button></div>
+<label><span>Intensity: <b id="lintv">1</b></span><button type="button" class="ibtn" id="info-lint" data-info="lint" aria-label="Info">ⓘ</button><input id="lint" type="range" min="0" max="2" step="0.05" value="1"></label>
+<label><span>Ambient: <b id="lambv">1</b></span><button type="button" class="ibtn" id="info-lamb" data-info="lamb" aria-label="Info">ⓘ</button><input id="lamb" type="range" min="0" max="2" step="0.05" value="1"><small class="hint">0 = deep shadows, 2 = very soft fill</small></label>
+<label><span>Colour temperature: <b id="ltempv">0</b></span><button type="button" class="ibtn" id="info-ltemp" data-info="ltemp" aria-label="Info">ⓘ</button><input id="ltemp" type="range" min="-100" max="100" step="1" value="0"><small class="hint">warm (−100) ↔ cool (+100)</small></label>
+</div></div>
+</div></div>
 <div id="info-ov" aria-hidden="true"><div id="info-sheet" lang="fr" role="dialog" aria-modal="true" aria-labelledby="info-tit"><div id="info-hd"><h2 id="info-tit"></h2><button type="button" id="info-x" aria-label="Fermer">×</button></div><div id="info-bd"></div></div></div>
 <canvas id="c"></canvas>
 <script>
@@ -147,7 +158,7 @@ function ping(freq,vol){if(!soundOn||!actx)return;const t=actx.currentTime;if(t-
 }
 document.getElementById('sstyle').onchange=e=>{sstyle=e.target.value;};
 document.getElementById('bcolor').onchange=e=>{ballPal=e.target.value;paintBalls();};
-document.getElementById('btex').onchange=e=>{ballTex=e.target.value;if(ballTex==='smooth')dropSprites();};
+document.getElementById('btex').onchange=e=>{ballTex=e.target.value;if(ballTex==='smooth')dropSprites();else requestBake(ballTex);};
 document.getElementById('snd').onclick=e=>{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();actx.resume();
  soundOn=!soundOn;e.target.textContent='Sound: '+(soundOn?'on':'off');};
 document.getElementById('bsnd').onclick=e=>{ballSnd=!ballSnd;e.target.textContent='Ball↔ball: '+(ballSnd?'on':'off');};
@@ -245,6 +256,18 @@ function spdPick(tab,el){const i=Math.max(0,Math.min(tab.length-1,Math.round(+el
 const spEl=document.getElementById('spd');spEl.oninput=()=>{sizeSpeed=spdPick(SIZE_VALS,spEl);document.getElementById('spv').textContent=spdFmt(sizeSpeed);};
 const sszEl=document.getElementById('sspdsz');sszEl.oninput=()=>{sphSizeSpeed=spdPick(SIZE_VALS,sszEl);document.getElementById('sszv').textContent=spdFmt(sphSizeSpeed);};
 const bsmEl=document.getElementById('bsmooth');bsmEl.oninput=()=>{ballSmooth=+bsmEl.value;document.getElementById('bsmv').textContent=(+bsmEl.value).toFixed(1);};
+
+// ---- light and relief controls ----
+const laziEl=document.getElementById('lazi'),laziV=document.getElementById('laziv');
+function lightChanged(){applyLight();}
+laziEl.oninput=()=>{LIGHT.az=+laziEl.value;laziV.textContent=laziEl.value;lightChanged();};
+const leleEl=document.getElementById('lele');leleEl.oninput=()=>{LIGHT.el=+leleEl.value;document.getElementById('lelev').textContent=leleEl.value;lightChanged();};
+const lintEl=document.getElementById('lint');lintEl.oninput=()=>{LIGHT.int=+lintEl.value;document.getElementById('lintv').textContent=(+lintEl.value).toFixed(2);LIGHT.ver++;LIGHT.epoch++;};
+const lambEl=document.getElementById('lamb');lambEl.oninput=()=>{LIGHT.amb=+lambEl.value;document.getElementById('lambv').textContent=(+lambEl.value).toFixed(2);LIGHT.ver++;LIGHT.epoch++;};
+const ltempEl=document.getElementById('ltemp');ltempEl.oninput=()=>{LIGHT.temp=+ltempEl.value;document.getElementById('ltempv').textContent=ltempEl.value;lightChanged();};
+document.getElementById('lorbit').onclick=e=>{LIGHT.orbit=!LIGHT.orbit;e.target.textContent='Orbit light: '+(LIGHT.orbit?'on':'off');if(!LIGHT.orbit){LIGHT.epoch++;}};
+document.getElementById('lsun').onclick=e=>{LIGHT.sun=!LIGHT.sun;e.target.textContent='Light source: '+(LIGHT.sun?'on':'off');};
+const relEl=document.getElementById('relief');relEl.oninput=()=>{FX.relief=+relEl.value;document.getElementById('relv').textContent=(+relEl.value).toFixed(1);LIGHT.epoch++;};
 const ssmEl=document.getElementById('ssmooth');ssmEl.oninput=()=>{sphSmooth=+ssmEl.value;document.getElementById('ssmv').textContent=(+ssmEl.value).toFixed(1);};
 const bsEl=document.getElementById('bspd');
 bsEl.oninput=()=>{const ns=spdPick(SPD_VALS,bsEl);document.getElementById('bsv').textContent=spdFmt(ns);
@@ -290,7 +313,16 @@ bindSec('sec-balls');bindSec('sec-spheres');
 function hudPtr(e){e.stopPropagation();}
 hud.addEventListener('pointerdown',hudPtr,{passive:true});hud.addEventListener('touchstart',hudPtr,{passive:true});
 tog.addEventListener('click',e=>{e.stopPropagation();toggleHud();});
-const INFO={pause:{t:"Pause",p:"Met la simulation en pause ou la relance, sans changer les positions, les tailles ni les réglages.",c:"Pour observer un instant la vie des personnes et des groupes, ou ajuster les paramètres au calme."},reset:{t:"Reset",p:"Replace toutes les sphères et les balles à une taille de départ, avec le nombre actuel de groupes et de personnes. Les curseurs restent tels quels.",c:"Une nouvelle « société » reprend depuis le début, avec les mêmes règles de liberté."},snd:{t:"Son (général)",p:"Active ou coupe tout le son (défaut : off). Sur iPhone, l’audio ne part souvent qu’après une première pression sur ce bouton.",c:"Les rencontres peuvent aussi s’entendre : le contact devient un signal.",tip:"Allume d’abord ce bouton, puis les sons précis dans chaque section."},grid:{t:"Grille",p:"Affiche ou cache le grillage des sphères (défaut : on).",c:"Le grillage rend visible la limite de chaque groupe et de l’espace commun. Le cacher laisse voir surtout les personnes et les volumes.",tip:"Utile pour vérifier qu’une sphère touche le bord sans pour autant rapetisser."},sstyle:{t:"Timbre des balles",p:"Choisit le timbre des chocs entre balles : ping, marimba, cloche, goutte, clic, synthé, gong, bol, cristal, kalimba ou steel drum. Les sons des grandes sphères (gong entre groupes, thud contre le mur extérieur) restent indépendants de ce menu.",c:"Chaque rencontre entre personnes peut avoir une voix différente ; les groupes gardent la leur."},ke:{t:"Énergie cinétique totale",p:"Somme des énergies ½mv² de toutes les sphères et de toutes les balles, calculée avec les masses actuelles.",c:"Ce n’est pas un score. C’est un thermomètre du mouvement collectif.",tip:"Si « Masse ∝ taille » est à 0, l’énergie se conserve (chocs élastiques). Si l’exposant est positif, la valeur varie quand les tailles changent, car la masse suit r^q. Un régulateur de vitesse évite l’emballement."},num:{t:"Balles par sphère",p:"Nombre de balles dans chaque sphère, de 1 à 60 (défaut : 10). À 1, une seule personne dans le groupe ; à 60, un groupe très dense, donc beaucoup de contacts.",c:"Chaque balle est la zone de liberté d’une personne. Plus il y a de personnes dans le groupe, plus leurs libertés se rencontrent.",tip:"Avec beaucoup de balles, une vitesse de taille un peu plus basse rend le mouvement plus lisible."},bsnd:{t:"Son balles ↔ balles",p:"Son au choc entre deux balles (défaut : on). Ne s’entend que si le son général est allumé.",c:"C’est le moment où deux libertés se touchent et où chacune doit reculer."},wsnd:{t:"Son balle → sphère",p:"Son quand une balle touche le mur de sa sphère (défaut : off). Ce mur ne fait jamais rapetisser la balle : il la renvoie et pousse son centre vers l’intérieur.",c:"Le cadre du groupe contient la personne sans lui retirer sa liberté. Seul le contact avec une autre personne provoque un retrait.",tip:"À allumer si tu veux entendre la limite du groupe."},shrink:{t:"Retrait des balles au choc",p:"Pourcentage de rayon perdu par une balle au choc avec une autre, de 0 à 80 % (défaut : 20 %). À 0, pas de retrait ; à 80 %, un fort recul. La diminution part tout de suite à la même vitesse de croisière que la croissance, sans accélération initiale. Le lissage n’agit qu’à l’approche de la taille visée. Seul un choc avec une autre balle fait rapetisser — pas le mur de la sphère. Ensuite, la balle regrandit jusqu’au prochain contact, ou jusqu’à remplir sa sphère.",c:"« La liberté de chacun s’arrête là où celle d’autrui commence. » Qui empiète recule, puis peut réétendre sa liberté.",tip:"20 % donne un rythme lisible ; au-delà, les tailles varient très fort."},bdiff:{t:"Écart grand / petit (balles)",p:"Exposant qui répartit le retrait entre une grande et une petite balle, de 0 à 5 (défaut : 1). À 0, les deux perdent le même pourcentage (celui du curseur Shrink). À 1, le retrait est proportionnel à la taille. Au-delà, le plus grand cède nettement plus, le plus petit presque pas (chaque part est plafonnée à 95 %).",c:"Plus on a déjà étendu sa liberté, plus on doit céder si l’on empiète sur autrui."},spd:{t:"Vitesse de changement de taille (balles)",p:"Vitesse à laquelle les balles diminuent et regrandissent, de 0,01× à 5× (défaut : 1×), avec des crans très fins en bas. Les deux phases partagent la même vitesse en valeur absolue. À 0,01×, le changement est quasi imperceptible ; à 5×, il est très rapide.",c:"C’est le tempo auquel une personne recule, puis réétend sa liberté."},bsmooth:{t:"Lissage de taille (balles)",p:"Douceur des changements de taille, de 0 à 2 (défaut : 1). À 0, tout est linéaire, à la même vitesse. Plus la valeur est haute, plus la croissance démarre en souplesse et plus l’arrivée vers la taille visée est douce. Pas de lissage au contact : au choc, la diminution part tout de suite à la vitesse de croisière.",c:"Le recul au contact est net ; c’est ensuite que le geste peut s’adoucir, comme une respiration.",tip:"1 est un bon équilibre visuel."},bspd:{t:"Vitesse des balles",p:"Vitesse de déplacement des balles dans leur sphère, de 0 à 5× (défaut : 1×). Les crans sont très fins en bas (0,01×, 0,02×… 0,10×), puis de plus en plus larges : il est facile de choisir une vitesse très lente. À 0, elles ne se déplacent plus (elles peuvent encore changer de taille) ; à 5×, elles s’agitent et se rencontrent souvent.",c:"Des personnes plus vives se croisent plus souvent, donc ajustent plus souvent leur liberté."},bmass:{t:"Masse ∝ taille (balles)",p:"Masse selon m = r^q, de 0 à 3 (défaut : 0). À 0, toutes les balles ont la même masse. À 3, la masse suit le volume : les plus grandes pèsent beaucoup plus. Un régulateur de vitesse empêche l’énergie de s’emballer quand les masses changent.",c:"Une liberté déjà vaste a plus d’inertie : plus difficile à dévier, elle déplace plus facilement les plus petites.",tip:"Laisse à 0 pour un jeu égal ; monte vers 2 ou 3 pour sentir le poids des plus grandes."},bcolor:{t:"Couleurs des balles",p:"Choisit la palette des personnes. Teintes de peau (défaut) reprend la palette actuelle. Multicolore, pastels, néon, océan, feu, monochrome, ou arc-en-ciel (une teinte par personne, selon son rang dans le groupe). Le changement recolore les balles tout de suite, sans tout recommencer, et teinte aussi les textures (marbre, planète, perle, verre, métal).",c:"Chaque personne garde sa zone de liberté ; seule la manière de les reconnaître change.",tip:"L’arc-en-ciel aide à suivre une personne dans le groupe."},btex:{t:"Texture des balles",p:"Surface des balles, calculée en direct, sans aucune image importée. Lisse (défaut) est le rendu d’origine. Les autres sont de vraies textures 3D : chaque point de la balle est lu dans un bruit 3D procédural puis éclairé (lumière diffuse, reflet, bord lumineux). Marbre : veines. Perle : reflets irisés qui changent avec l’angle. Planète : océans, continents, calottes polaires, nuages et halo. Verre : transparent, rebord brillant, volutes colorées vues à travers. Métal : brossé, qui reflète un décor de studio. Chaque balle tourne sur elle-même autour d’un axe qui lui est propre, et la texture tourne avec elle ; un choc modifie sa rotation. Les couleurs choisies teintent la texture, et le flash rouge au choc reste visible par-dessus.",c:"Une même liberté peut avoir bien des visages ; la texture et la rotation ne changent pas les règles du recul.",tip:"La texture est redessinée à cadence réduite pour les petites balles et selon un budget par image : sur iPhone, Lisse reste le plus léger si tu as beaucoup de balles."},nsph:{t:"Nombre de sphères",p:"Nombre de sphères, de 1 à 10 (défaut : 4). À 1, un seul groupe dans l’espace commun ; à 10, de nombreux groupes qui se rencontrent.",c:"Chaque sphère est un groupe de personnes. Les groupes grandissent jusqu’au contact avec un autre groupe, puis reculent. Le mur extérieur les contient sans les faire rapetisser."},csnd:{t:"Son sphères ↔ sphères",p:"Son au choc entre deux sphères (défaut : on). Ne s’entend que si le son général est allumé.",c:"C’est le moment où deux groupes se rencontrent et reculent : la liberté d’un groupe s’arrête où commence celle d’un autre."},osnd:{t:"Son sphère → extérieur",p:"Son quand une sphère rebondit sur la grande sphère extérieure (défaut : off). Ce mur ne réduit jamais le rayon d’une sphère : il la renvoie et pousse son centre vers l’intérieur.",c:"L’espace commun a une limite. Elle encadre les groupes sans les diminuer.",tip:"Si une sphère semble rapetisser au bord, ce n’est pas ce mur : seules les autres sphères provoquent un retrait."},sshrink:{t:"Retrait des sphères au choc",p:"Pourcentage de rayon perdu par une sphère au choc avec une autre, de 0 à 80 % (défaut : 20 %). À 0, pas de retrait ; à 80 %, un fort recul. La diminution part tout de suite à la même vitesse de croisière que la croissance. Le lissage n’agit qu’à l’approche de la taille visée. Seul un choc avec une autre sphère fait rapetisser — pas le mur extérieur. Ensuite, le groupe regrandit jusqu’au prochain contact, sans plafond fixe autre que l’espace commun (rayon 32).",c:"La même règle, à l’échelle des groupes : « la liberté de chacun s’arrête là où celle d’autrui commence. »",tip:"20 % donne un rythme lisible entre les groupes."},sdiff:{t:"Écart grand / petit (sphères)",p:"Exposant qui répartit le retrait entre une grande et une petite sphère, de 0 à 5 (défaut : 1). À 0, les deux perdent le même pourcentage. À 1, le retrait est proportionnel à la taille. Au-delà, le plus grand groupe cède nettement plus, le plus petit presque pas (chaque part est plafonnée à 95 %).",c:"Un groupe déjà vaste doit céder davantage s’il empiète sur un autre."},sspdsz:{t:"Vitesse de changement de taille (sphères)",p:"Vitesse à laquelle les sphères diminuent et regrandissent, de 0,01× à 5× (défaut : 1×), avec des crans très fins en bas. Les deux phases partagent la même vitesse en valeur absolue. À 0,01×, le changement est quasi imperceptible ; à 5×, il est très rapide.",c:"C’est le tempo auquel un groupe recule, puis réétend sa place."},ssmooth:{t:"Lissage de taille (sphères)",p:"Douceur des changements de taille, de 0 à 2 (défaut : 1). À 0, tout est linéaire, à la même vitesse. Plus la valeur est haute, plus la croissance démarre en souplesse et plus l’arrivée vers la taille visée est douce. Pas de lissage au contact : au choc, la diminution part tout de suite à la vitesse de croisière.",c:"Le recul au contact entre groupes est net ; la reprise peut ensuite s’adoucir.",tip:"1 est un bon équilibre visuel."},sspd:{t:"Vitesse des sphères",p:"Vitesse de déplacement des sphères dans l’espace commun, de 0 à 5× (défaut : 1×). Les crans sont très fins en bas (0,01×, 0,02×… 0,10×), puis de plus en plus larges. À 0, les groupes ne se déplacent plus (ils peuvent encore changer de taille) ; à 5×, ils se rencontrent souvent.",c:"Des groupes plus mobiles croisent plus souvent les autres, donc ajustent plus souvent leurs frontières."},smass:{t:"Masse ∝ taille (sphères)",p:"Masse selon m = r^q, de 0 à 3 (défaut : 0). À 0, toutes les sphères ont la même masse. À 3, la masse suit le volume : les plus grands groupes pèsent beaucoup plus. Un régulateur de vitesse empêche l’énergie de s’emballer quand les masses changent.",c:"Un groupe déjà vaste a plus d’inertie : plus difficile à dévier, il déplace plus facilement les plus petits.",tip:"Laisse à 0 pour un jeu égal entre groupes ; monte vers 2 ou 3 pour sentir le poids des plus grands."}};
+const INFO={relief:{t:"Relief",p:"Profondeur des creux et des bosses des textures (cratères de la Lune, trous de la Roche, rainures du Métal, veines du Marbre, montagnes de la Planète). À 0 la surface est parfaitement lisse ; au maximum les cratères sont très profonds, avec un rebord éclairé et un fond dans l’ombre. Les petites balles n’affichent que le bump et l’occlusion ; l’ombre portée des cavités apparaît sur les balles assez grandes.",c:"Une surface où l’on voit les creux est une surface qui a vécu : chaque cavité garde la trace de ce qui l’a touchée.",tip:"Place la lumière presque rasante (élévation basse) pour faire ressortir les ombres des cratères. Les textures lisses (Lisse, Perle, Verre) ne sont pas concernées."},
+lazi:{t:"Lumière : azimut",p:"Direction horizontale d’où vient la lumière, par rapport à ta vue : 0° devant, ±90° sur les côtés, 180° derrière les balles. Elle éclaire toutes les balles (textures et Lisse), les reflets des sphères et la source lumineuse visible, un petit soleil placé dans la scène.",c:"La lumière ne change pas les règles : elle révèle seulement la forme de chacun.",tip:"Elle suit la caméra : quand la scène tourne seule, l’éclairage reste cohérent à l’écran."},
+lele:{t:"Lumière : élévation",p:"Hauteur de la lumière : 0° à l’horizon, 80° presque à la verticale, valeurs négatives par en dessous. Une lumière basse allonge les ombres des cratères ; une lumière haute les écrase.",c:"Selon l’angle, la même surface raconte une autre histoire.",tip:"Entre 10° et 25° pour des cratères bien marqués."},
+lorbit:{t:"Lumière en orbite",p:"Fait tourner lentement la lumière autour de la scène (environ 15° par seconde) : les ombres des cratères se déplacent et le soleil visible parcourt le ciel. L’azimut suit en temps réel.",c:"Le temps qui passe se lit dans les ombres.",tip:"Coupe l’orbite pour fixer la lumière là où tu la préfères."},
+lsun:{t:"Source lumineuse",p:"Affiche ou masque le petit soleil lumineux avec son halo doux, placé dans la scène à la position de la lumière. Il n’influe pas sur l’éclairage : il le rend seulement visible.",c:"Savoir d’où vient la lumière aide à lire la scène.",tip:"Masque-le pour retrouver une image épurée."},
+lint:{t:"Intensité de la lumière",p:"Force de la lumière directe : 1 est le rendu d’origine, 0 la supprime (il ne reste que l’ambiance), 2 est très éclatant. Agit sur les textures, sur les balles Lisses, sur les reflets des sphères et sur l’éclat du soleil.",c:"Plus la lumière est forte, plus les différences se voient.",tip:"Baisse l’intensité et monte l’ambiance pour un rendu doux et sans ombre."},
+lamb:{t:"Lumière ambiante",p:"Niveau de lumière diffuse qui éclaire aussi les parties à l’ombre : 1 est le rendu d’origine, 0 donne des ombres très profondes, 2 une lumière enveloppante. Les cavités restent un peu plus sombres grâce à l’occlusion.",c:"Même dans l’ombre, personne n’est tout à fait seul.",tip:"Monte-la quand la lumière est basse pour garder du détail dans l’ombre."},
+ltemp:{t:"Température de couleur",p:"Teinte de la lumière : du chaud (jaune orangé, comme un coucher de soleil) au froid (bleuté, comme un ciel d’hiver). Elle colore les balles, les reflets, le halo des sphères et le soleil. 0 est la lumière neutre d’origine.",c:"Une même scène change d’humeur avec la couleur de la lumière.",tip:"Chaud et bas pour une ambiance de fin de journée ; froid et haut pour un clair de lune."},
+pause:{t:"Pause",p:"Met la simulation en pause ou la relance, sans changer les positions, les tailles ni les réglages.",c:"Pour observer un instant la vie des personnes et des groupes, ou ajuster les paramètres au calme."},reset:{t:"Reset",p:"Replace toutes les sphères et les balles à une taille de départ, avec le nombre actuel de groupes et de personnes. Les curseurs restent tels quels.",c:"Une nouvelle « société » reprend depuis le début, avec les mêmes règles de liberté."},snd:{t:"Son (général)",p:"Active ou coupe tout le son (défaut : off). Sur iPhone, l’audio ne part souvent qu’après une première pression sur ce bouton.",c:"Les rencontres peuvent aussi s’entendre : le contact devient un signal.",tip:"Allume d’abord ce bouton, puis les sons précis dans chaque section."},grid:{t:"Grille",p:"Affiche ou cache le grillage des sphères (défaut : on).",c:"Le grillage rend visible la limite de chaque groupe et de l’espace commun. Le cacher laisse voir surtout les personnes et les volumes.",tip:"Utile pour vérifier qu’une sphère touche le bord sans pour autant rapetisser."},sstyle:{t:"Timbre des balles",p:"Choisit le timbre des chocs entre balles : ping, marimba, cloche, goutte, clic, synthé, gong, bol, cristal, kalimba ou steel drum. Les sons des grandes sphères (gong entre groupes, thud contre le mur extérieur) restent indépendants de ce menu.",c:"Chaque rencontre entre personnes peut avoir une voix différente ; les groupes gardent la leur."},ke:{t:"Énergie cinétique totale",p:"Somme des énergies ½mv² de toutes les sphères et de toutes les balles, calculée avec les masses actuelles.",c:"Ce n’est pas un score. C’est un thermomètre du mouvement collectif.",tip:"Si « Masse ∝ taille » est à 0, l’énergie se conserve (chocs élastiques). Si l’exposant est positif, la valeur varie quand les tailles changent, car la masse suit r^q. Un régulateur de vitesse évite l’emballement."},num:{t:"Balles par sphère",p:"Nombre de balles dans chaque sphère, de 1 à 60 (défaut : 10). À 1, une seule personne dans le groupe ; à 60, un groupe très dense, donc beaucoup de contacts.",c:"Chaque balle est la zone de liberté d’une personne. Plus il y a de personnes dans le groupe, plus leurs libertés se rencontrent.",tip:"Avec beaucoup de balles, une vitesse de taille un peu plus basse rend le mouvement plus lisible."},bsnd:{t:"Son balles ↔ balles",p:"Son au choc entre deux balles (défaut : on). Ne s’entend que si le son général est allumé.",c:"C’est le moment où deux libertés se touchent et où chacune doit reculer."},wsnd:{t:"Son balle → sphère",p:"Son quand une balle touche le mur de sa sphère (défaut : off). Ce mur ne fait jamais rapetisser la balle : il la renvoie et pousse son centre vers l’intérieur.",c:"Le cadre du groupe contient la personne sans lui retirer sa liberté. Seul le contact avec une autre personne provoque un retrait.",tip:"À allumer si tu veux entendre la limite du groupe."},shrink:{t:"Retrait des balles au choc",p:"Pourcentage de rayon perdu par une balle au choc avec une autre, de 0 à 80 % (défaut : 20 %). À 0, pas de retrait ; à 80 %, un fort recul. La diminution part tout de suite à la même vitesse de croisière que la croissance, sans accélération initiale. Le lissage n’agit qu’à l’approche de la taille visée. Seul un choc avec une autre balle fait rapetisser — pas le mur de la sphère. Ensuite, la balle regrandit jusqu’au prochain contact, ou jusqu’à remplir sa sphère.",c:"« La liberté de chacun s’arrête là où celle d’autrui commence. » Qui empiète recule, puis peut réétendre sa liberté.",tip:"20 % donne un rythme lisible ; au-delà, les tailles varient très fort."},bdiff:{t:"Écart grand / petit (balles)",p:"Exposant qui répartit le retrait entre une grande et une petite balle, de 0 à 5 (défaut : 1). À 0, les deux perdent le même pourcentage (celui du curseur Shrink). À 1, le retrait est proportionnel à la taille. Au-delà, le plus grand cède nettement plus, le plus petit presque pas (chaque part est plafonnée à 95 %).",c:"Plus on a déjà étendu sa liberté, plus on doit céder si l’on empiète sur autrui."},spd:{t:"Vitesse de changement de taille (balles)",p:"Vitesse à laquelle les balles diminuent et regrandissent, de 0,01× à 5× (défaut : 1×), avec des crans très fins en bas. Les deux phases partagent la même vitesse en valeur absolue. À 0,01×, le changement est quasi imperceptible ; à 5×, il est très rapide.",c:"C’est le tempo auquel une personne recule, puis réétend sa liberté."},bsmooth:{t:"Lissage de taille (balles)",p:"Douceur des changements de taille, de 0 à 2 (défaut : 1). À 0, tout est linéaire, à la même vitesse. Plus la valeur est haute, plus la croissance démarre en souplesse et plus l’arrivée vers la taille visée est douce. Pas de lissage au contact : au choc, la diminution part tout de suite à la vitesse de croisière.",c:"Le recul au contact est net ; c’est ensuite que le geste peut s’adoucir, comme une respiration.",tip:"1 est un bon équilibre visuel."},bspd:{t:"Vitesse des balles",p:"Vitesse de déplacement des balles dans leur sphère, de 0 à 5× (défaut : 1×). Les crans sont très fins en bas (0,01×, 0,02×… 0,10×), puis de plus en plus larges : il est facile de choisir une vitesse très lente. À 0, elles ne se déplacent plus (elles peuvent encore changer de taille) ; à 5×, elles s’agitent et se rencontrent souvent.",c:"Des personnes plus vives se croisent plus souvent, donc ajustent plus souvent leur liberté."},bmass:{t:"Masse ∝ taille (balles)",p:"Masse selon m = r^q, de 0 à 3 (défaut : 0). À 0, toutes les balles ont la même masse. À 3, la masse suit le volume : les plus grandes pèsent beaucoup plus. Un régulateur de vitesse empêche l’énergie de s’emballer quand les masses changent.",c:"Une liberté déjà vaste a plus d’inertie : plus difficile à dévier, elle déplace plus facilement les plus petites.",tip:"Laisse à 0 pour un jeu égal ; monte vers 2 ou 3 pour sentir le poids des plus grandes."},bcolor:{t:"Couleurs des balles",p:"Choisit la palette des personnes. Teintes de peau (défaut) reprend la palette actuelle. Multicolore, pastels, néon, océan, feu, monochrome, ou arc-en-ciel (une teinte par personne, selon son rang dans le groupe). Le changement recolore les balles tout de suite, sans tout recommencer, et teinte aussi les textures (marbre, planète, perle, verre, métal).",c:"Chaque personne garde sa zone de liberté ; seule la manière de les reconnaître change.",tip:"L’arc-en-ciel aide à suivre une personne dans le groupe."},btex:{t:"Texture des balles",p:"Surface des balles, calculée en direct, sans aucune image importée. Lisse (défaut) est le rendu d’origine. Les autres sont de vraies textures 3D avec du relief : chaque point de la balle est lu dans un bruit 3D procédural (couleur, hauteur, creux), la lumière est perturbée par les bosses (bump mapping), les cavités sont assombries (occlusion) et les cratères projettent leur ombre côté opposé à la lumière. Marbre : veines creusées et petites piqûres. Perle : reflets irisés qui changent avec l’angle. Planète : océans plats, montagnes en relief, calottes polaires, nuages et halo. Verre : transparent, rebord brillant, volutes colorées. Métal : brossé, avec de fines rainures qui reflètent un décor de studio. Lune : cratères de toutes tailles, rebords éclairés et fonds dans l’ombre. Roche : pierre fissurée et trouée. Métal martelé : creux arrondis façon cuivre repoussé. Chaque balle tourne sur elle-même et la texture tourne avec elle ; un choc modifie sa rotation. Les couleurs choisies teintent la texture, et le flash rouge au choc reste visible par-dessus.",c:"Une même liberté peut avoir bien des visages ; la texture et la rotation ne changent pas les règles du recul.",tip:"Les textures à relief sont préparées en tâche de fond à la première sélection (quelques instants en Lisse, puis elles apparaissent). Les grosses balles sont plus nettes quand il y en a peu à l’écran ; sur iPhone, Lisse reste le plus léger si tu as beaucoup de balles."},
+nsph:{t:"Nombre de sphères",p:"Nombre de sphères, de 1 à 10 (défaut : 4). À 1, un seul groupe dans l’espace commun ; à 10, de nombreux groupes qui se rencontrent.",c:"Chaque sphère est un groupe de personnes. Les groupes grandissent jusqu’au contact avec un autre groupe, puis reculent. Le mur extérieur les contient sans les faire rapetisser."},csnd:{t:"Son sphères ↔ sphères",p:"Son au choc entre deux sphères (défaut : on). Ne s’entend que si le son général est allumé.",c:"C’est le moment où deux groupes se rencontrent et reculent : la liberté d’un groupe s’arrête où commence celle d’un autre."},osnd:{t:"Son sphère → extérieur",p:"Son quand une sphère rebondit sur la grande sphère extérieure (défaut : off). Ce mur ne réduit jamais le rayon d’une sphère : il la renvoie et pousse son centre vers l’intérieur.",c:"L’espace commun a une limite. Elle encadre les groupes sans les diminuer.",tip:"Si une sphère semble rapetisser au bord, ce n’est pas ce mur : seules les autres sphères provoquent un retrait."},sshrink:{t:"Retrait des sphères au choc",p:"Pourcentage de rayon perdu par une sphère au choc avec une autre, de 0 à 80 % (défaut : 20 %). À 0, pas de retrait ; à 80 %, un fort recul. La diminution part tout de suite à la même vitesse de croisière que la croissance. Le lissage n’agit qu’à l’approche de la taille visée. Seul un choc avec une autre sphère fait rapetisser — pas le mur extérieur. Ensuite, le groupe regrandit jusqu’au prochain contact, sans plafond fixe autre que l’espace commun (rayon 32).",c:"La même règle, à l’échelle des groupes : « la liberté de chacun s’arrête là où celle d’autrui commence. »",tip:"20 % donne un rythme lisible entre les groupes."},sdiff:{t:"Écart grand / petit (sphères)",p:"Exposant qui répartit le retrait entre une grande et une petite sphère, de 0 à 5 (défaut : 1). À 0, les deux perdent le même pourcentage. À 1, le retrait est proportionnel à la taille. Au-delà, le plus grand groupe cède nettement plus, le plus petit presque pas (chaque part est plafonnée à 95 %).",c:"Un groupe déjà vaste doit céder davantage s’il empiète sur un autre."},sspdsz:{t:"Vitesse de changement de taille (sphères)",p:"Vitesse à laquelle les sphères diminuent et regrandissent, de 0,01× à 5× (défaut : 1×), avec des crans très fins en bas. Les deux phases partagent la même vitesse en valeur absolue. À 0,01×, le changement est quasi imperceptible ; à 5×, il est très rapide.",c:"C’est le tempo auquel un groupe recule, puis réétend sa place."},ssmooth:{t:"Lissage de taille (sphères)",p:"Douceur des changements de taille, de 0 à 2 (défaut : 1). À 0, tout est linéaire, à la même vitesse. Plus la valeur est haute, plus la croissance démarre en souplesse et plus l’arrivée vers la taille visée est douce. Pas de lissage au contact : au choc, la diminution part tout de suite à la vitesse de croisière.",c:"Le recul au contact entre groupes est net ; la reprise peut ensuite s’adoucir.",tip:"1 est un bon équilibre visuel."},sspd:{t:"Vitesse des sphères",p:"Vitesse de déplacement des sphères dans l’espace commun, de 0 à 5× (défaut : 1×). Les crans sont très fins en bas (0,01×, 0,02×… 0,10×), puis de plus en plus larges. À 0, les groupes ne se déplacent plus (ils peuvent encore changer de taille) ; à 5×, ils se rencontrent souvent.",c:"Des groupes plus mobiles croisent plus souvent les autres, donc ajustent plus souvent leurs frontières."},smass:{t:"Masse ∝ taille (sphères)",p:"Masse selon m = r^q, de 0 à 3 (défaut : 0). À 0, toutes les sphères ont la même masse. À 3, la masse suit le volume : les plus grands groupes pèsent beaucoup plus. Un régulateur de vitesse empêche l’énergie de s’emballer quand les masses changent.",c:"Un groupe déjà vaste a plus d’inertie : plus difficile à dévier, il déplace plus facilement les plus petits.",tip:"Laisse à 0 pour un jeu égal entre groupes ; monte vers 2 ou 3 pour sentir le poids des plus grands."}};
 
 const infoOv=document.getElementById('info-ov'),infoSheet=document.getElementById('info-sheet'),infoTit=document.getElementById('info-tit'),infoBd=document.getElementById('info-bd'),infoX=document.getElementById('info-x');
 function openInfo(key){const d=INFO[key];if(!d)return;infoTit.textContent=d.t;infoBd.innerHTML='<p>'+d.p+'</p><p>'+d.c+'</p>'+(d.tip?'<p class="tip"><b>Astuce.</b> '+d.tip+'</p>':'');infoOv.classList.add('open');infoOv.setAttribute('aria-hidden','false');}
@@ -318,10 +350,18 @@ function proj(v){const f=Math.min(W,H)*1.1;const s=f/(dist-v[2]);return{x:W/2+v[
 const L=(()=>{const l=[-0.5,0.6,0.62],m=Math.hypot(...l);return l.map(x=>x/m)})();
 // red weight over the 1 s flash: fade in 0.2 s, hold, fade out 0.4 s (smoothstep)
 function redW(f){if(f<=0)return 0;const e=1-f;const sm=x=>x*x*(3-2*x);if(e<0.2)return sm(e/0.2);if(f<0.4)return sm(f/0.4);return 1;}
-// ===== 3D procedural ball textures (pure canvas 2D / ImageData, no assets) =====
-// Per-pixel sphere mapping: each sprite pixel -> view-space normal -> rotated into the ball's own frame
-// (orientation quaternion x camera) -> baked 3D-noise map (lat/long) -> lit with diffuse/spec/Fresnel/env.
-const MW=256,MH=128,TEXMAPS={},TABS=new Map(),COLC=new Map();
+// ===== 3D procedural ball textures with relief (pure canvas 2D / ImageData, no assets) =====
+// Per pixel: view-space normal -> rotated into the ball's frame -> baked 3D-noise map (albedo A,B + height H + cavity C)
+// -> screen-space bump mapping from the height buffer, cavity occlusion, horizon shadowing toward the light -> lighting.
+const KIND={marble:1,planet:2,pearl:3,metal:4,glass:5,moon:6,rock:7,hammered:8};
+const HAS_H={marble:1,planet:1,metal:1,moon:1,rock:1,hammered:1};
+const AMP={marble:0.05,planet:0.10,metal:0.02,moon:0.26,rock:0.2,hammered:0.16}; // relief depth, in sprite radii at relief = 1
+const FX={relief:1};
+const LIGHT={az:Math.atan2(-0.5,0.62)*180/Math.PI,el:Math.asin(0.6/Math.hypot(0.5,0.6,0.62))*180/Math.PI,int:1,temp:0,amb:1,orbit:false,sun:true,col:[1,1,1],epoch:0,ver:0};
+// L (view space, towards the light) comes from azimuth/elevation; colour from the temperature slider (-100 warm .. +100 cool)
+function applyLight(noBump){const a=LIGHT.az*Math.PI/180,e=LIGHT.el*Math.PI/180,ce=Math.cos(e);L[0]=ce*Math.sin(a);L[1]=Math.sin(e);L[2]=ce*Math.cos(a);
+ const t=Math.max(-1,Math.min(1,LIGHT.temp/100));LIGHT.col[0]=t<0?1:1-0.2*t;LIGHT.col[1]=t<0?1+0.2*t:1-0.1*t;LIGHT.col[2]=t<0?1+0.45*t:1;LIGHT.ver++;if(!noBump)LIGHT.epoch++;}
+function lightIsDefault(){return LIGHT.int===1&&LIGHT.amb===1&&LIGHT.temp===0;}
 const NT=(()=>{const a=new Float32Array(32768);let s=0x2F6E2B1;for(let i=0;i<a.length;i++){s=(Math.imul(s,1664525)+1013904223)>>>0;a[i]=(s>>>8)/16777216;}return a;})();
 function vnoise(x,y,z){const xf=Math.floor(x),yf=Math.floor(y),zf=Math.floor(z);let fx=x-xf,fy=y-yf,fz=z-zf;
  fx=fx*fx*fx*(fx*(fx*6-15)+10);fy=fy*fy*fy*(fy*(fy*6-15)+10);fz=fz*fz*fz*(fz*(fz*6-15)+10);
@@ -332,112 +372,169 @@ function vnoise(x,y,z){const xf=Math.floor(x),yf=Math.floor(y),zf=Math.floor(z);
 function fbm(x,y,z,o){let s=0,a=0.5,f=1,n=0;for(let i=0;i<o;i++){s+=a*vnoise(x*f+i*5.31,y*f+i*2.17,z*f+i*7.73);n+=a;a*=0.5;f*=2.03;}return s/n;}
 function sstep(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);}
 function clamp01(x){return x<0?0:x>1?1:x;}
-// bake one lat/long map (2 channels) of a 3D noise function: A = main field, B = secondary field
-function bakeMap(tex,variant){const key=tex+variant;if(TEXMAPS[key])return TEXMAPS[key];
- const m=new Uint8Array(MW*MH*2),ox=variant*13.7+0.3,oy=variant*7.9+1.1,oz=variant*5.3+2.7;
- for(let j=0;j<MH;j++){const th=(j+0.5)/MH*Math.PI,y=Math.cos(th),sr=Math.sin(th);
-  for(let i=0;i<MW;i++){const ph=(i+0.5)/MW*6.283185307-3.141592654,x=sr*Math.cos(ph)+ox,z=sr*Math.sin(ph)+oz,yy=y+oy;let A=0,B=0;
-   if(tex==='marble'){const w=fbm(x*1.4,yy*1.4,z*1.4,3);const r=fbm(x*1.7+w*2.2,yy*1.7+w*2.2,z*1.7-w*2.2,5),rid=1-Math.abs(2*r-1);
-    const r2=fbm(x*3.1-w*1.5+9,yy*3.1+w*1.5,z*3.1+4,4),rid2=1-Math.abs(2*r2-1);
-    A=fbm(x*3.4+4,yy*3.4,z*3.4,4);B=clamp01(Math.pow(rid,9)*1.25+Math.pow(rid2,16)*0.55);}
-   else if(tex==='planet'){const wx=fbm(x*1.5,yy*1.5,z*1.5,3)-0.5,e=fbm(x*1.8+wx*1.2,yy*1.8+wx*1.2,z*1.8+wx*1.2,6);
-    A=clamp01((e-0.5)*2.1+0.5);B=fbm(x*3.2+wx*1.4+31,yy*3.9+wx*1.4,z*3.2+17,5);}
-   else if(tex==='pearl'){const w=fbm(x*1.3,yy*1.3,z*1.3,3);A=fbm(x*1.7+w*1.6,yy*1.7+w*1.6,z*1.7,4);B=fbm(x*9+3,yy*9,z*9,2);}
-   else if(tex==='metal'){const n1=vnoise(x*2.2,yy*58,z*2.2),n2=vnoise(x*4.1+3,yy*170,z*4.1);A=0.62*n1+0.38*n2;B=fbm(x*1.2,yy*1.2,z*1.2,3);}
-   else{const w=fbm(x*1.1,yy*1.1,z*1.1,3);const r=fbm(x*1.5+w*2.4,yy*1.5+w*2.4,z*1.5-w*2.4,4),d=Math.abs(r-0.5);
-    A=Math.exp(-d*d*260);const r2=fbm(x*1.5-w*2.1+6,yy*1.5+w*2.1,z*1.5+w*2.1,4),d2=Math.abs(r2-0.5);B=Math.exp(-d2*d2*300);}
-   const k=(j*MW+i)*2;m[k]=clamp01(A)*255+0.5;m[k+1]=clamp01(B)*255+0.5;}}
- TEXMAPS[key]=m;return m;}
-// view-space "studio" environment used by metal and glass reflections (world-fixed, so it is a per-bucket table)
-function envLum(rx,ry,rz){let e=0.2+0.7*sstep(-0.35,0.75,ry);e+=0.12*Math.exp(-(ry-0.02)*(ry-0.02)*50);if(ry<0)e*=0.8+0.2*sstep(-0.8,0,ry);
- const d=rx*L[0]+ry*L[1]+rz*L[2];e+=1.15*sstep(0.945,0.985,d)+0.3*Math.exp(5*(d-1));
- const d2=rx*0.62-ry*0.3+rz*0.72;e+=0.28*sstep(0.8,0.95,d2);return e;}
-// per-size-bucket table of per-pixel normals, coverage and view-only lighting terms (computed once per size)
+function h3(x,y,z,s){let h=(Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(z,1103515245)+Math.imul(s,1274126177))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)/4294967296;}
+// 3D crater field (8 candidate cells around the point): cH = bowl + rim + ejecta, cF = floor mask, cD = distance to the nearest dimple in [0,1]
+let cH=0,cF=0,cD=1;
+function craters(x,y,z,sc,seed,dens,rmin,rmax,rim){const px=x*sc,py=y*sc,pz=z*sc,bx=Math.floor(px-0.5),by=Math.floor(py-0.5),bz=Math.floor(pz-0.5);cH=0;cF=0;cD=1;
+ for(let dz=0;dz<2;dz++)for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const ix=bx+dx,iy=by+dy,iz=bz+dz;if(h3(ix,iy,iz,seed)>dens)continue;
+  const jx=ix+0.5+(h3(ix,iy,iz,seed+1)-0.5)*0.55,jy=iy+0.5+(h3(ix,iy,iz,seed+2)-0.5)*0.55,jz=iz+0.5+(h3(ix,iy,iz,seed+3)-0.5)*0.55;
+  const rr=rmin+(rmax-rmin)*h3(ix,iy,iz,seed+4),d=Math.sqrt((px-jx)*(px-jx)+(py-jy)*(py-jy)+(pz-jz)*(pz-jz)),t=d/rr;if(t>2.4)continue;
+  const amp=0.45+rr*2.2;let hh;if(t<1){const q=1-t*t;hh=-q*(1-0.25*q)+rim*0.55*Math.exp(-(1-t)*(1-t)*30);cF=Math.max(cF,q);}else{const u=t-1;hh=rim*(0.55*Math.exp(-u*u*30)+0.16*Math.exp(-u*1.7));}
+  cH+=amp*hh;if(t<cD)cD=t;}}
+// bake one row of a lat/long map: A,B = albedo fields, H = height, C (written later) = cavity occlusion
+let tA=0,tB=0,tH=0;
+function bakeTexel(kind,x,y,z){let A=0,B=0,H=0.5;
+ if(kind===1){const w=fbm(x*1.4,y*1.4,z*1.4,3),r=fbm(x*1.7+w*2.2,y*1.7+w*2.2,z*1.7-w*2.2,5),rid=1-Math.abs(2*r-1);
+  const r2=fbm(x*3.1-w*1.5+9,y*3.1+w*1.5,z*3.1+4,4),rid2=1-Math.abs(2*r2-1);
+  A=fbm(x*3.4+4,y*3.4,z*3.4,4);B=clamp01(Math.pow(rid,9)*1.25+Math.pow(rid2,16)*0.55);
+  craters(x,y,z,17,31,0.42,0.12,0.3,0);const pit=cH;
+  H=0.5+0.16*(fbm(x*15,y*15,z*15,4)-0.5)+0.22*(fbm(x*5,y*5,z*5,3)-0.5)-0.3*B+0.7*pit;}
+ else if(kind===2){const wx=fbm(x*1.5,y*1.5,z*1.5,3)-0.5,e=fbm(x*1.8+wx*1.2,y*1.8+wx*1.2,z*1.8+wx*1.2,6);
+  A=clamp01((e-0.5)*2.1+0.5);B=fbm(x*3.2+wx*1.4+31,y*3.9+wx*1.4,z*3.2+17,5);
+  const land=sstep(0.5,0.62,A),rg=1-Math.abs(2*fbm(x*6+3,y*6,z*6,5)-1);
+  H=0.5+land*(0.34*(A-0.5)*2+0.34*rg*rg+0.1*(fbm(x*20,y*20,z*20,3)-0.5));}
+ else if(kind===3){const w=fbm(x*1.3,y*1.3,z*1.3,3);A=fbm(x*1.7+w*1.6,y*1.7+w*1.6,z*1.7,4);B=fbm(x*9+3,y*9,z*9,2);}
+ else if(kind===4){const n1=vnoise(x*2.2,y*58,z*2.2),n2=vnoise(x*4.1+3,y*170,z*4.1),n3=vnoise(x*9,y*300,z*9);A=0.55*n1+0.3*n2+0.15*n3;B=fbm(x*1.2,y*1.2,z*1.2,3);
+  H=0.5+(0.5*n1+0.3*n2+0.2*n3-0.5)*1.1;}
+ else if(kind===5){const w=fbm(x*1.1,y*1.1,z*1.1,3),r=fbm(x*1.5+w*2.4,y*1.5+w*2.4,z*1.5-w*2.4,4),d=Math.abs(r-0.5);
+  A=Math.exp(-d*d*260);const r2=fbm(x*1.5-w*2.1+6,y*1.5+w*2.1,z*1.5+w*2.1,4),d2=Math.abs(r2-0.5);B=Math.exp(-d2*d2*300);}
+ else if(kind===6){craters(x,y,z,2.3,11,0.62,0.2,0.42,1);let h=cH,f=cF;craters(x,y,z,5.4,23,0.68,0.18,0.4,1);h+=cH*0.7;f=Math.max(f,cF);craters(x,y,z,12,47,0.72,0.18,0.4,1);h+=cH*0.5;f=Math.max(f,cF);
+  craters(x,y,z,28,59,0.7,0.2,0.4,0.8);h+=cH*0.3;
+  const g=fbm(x*22,y*22,z*22,4)-0.5,mare=sstep(0.42,0.6,fbm(x*1.3+4,y*1.3,z*1.3,4));
+  H=0.5+0.17*h+0.07*g;A=clamp01(0.62-0.34*mare+0.5*g-0.18*f+0.07*h);B=f;}
+ else if(kind===7){const rg=1-Math.abs(2*fbm(x*5,y*5,z*5,5)-1),cr=Math.pow(1-Math.abs(2*fbm(x*3+7,y*3,z*3+2,4)-1),10);
+  craters(x,y,z,10,71,0.5,0.18,0.42,0.3);const pit=cH;const g=fbm(x*26,y*26,z*26,4)-0.5;
+  H=0.5+0.34*(rg-0.55)+0.12*g-0.28*cr+0.6*pit;A=clamp01(fbm(x*4+2,y*4,z*4,4)*1.15-0.08+0.3*g);B=clamp01(cr+Math.max(0,-pit)*0.7);}
+ else{craters(x,y,z,6.5,83,1,0.34,0.5,0);const m=cD<1?1-cD*cD:0;craters(x,y,z,15,97,0.8,0.25,0.45,0);const m2=cD<1?1-cD*cD:0;
+  H=0.5-0.34*m*(1-0.5*m)-0.12*m2+0.05*(fbm(x*30,y*30,z*30,2)-0.5);A=clamp01(0.55+0.4*(fbm(x*3,y*3,z*3,3)-0.5)-0.2*m);B=m;}
+ tA=A;tB=B;tH=H;}
+const MAPS={};
+function newMap(tex){const w=HAS_H[tex]?512:256,h=w/2,m=MAPS[tex]={d:new Uint8Array(w*h*4),w,h,row:0,done:false,tex,kind:KIND[tex]||1};return m;}
+function bakeRows(m,maxRows,maxMs){const t0=typeof performance!=='undefined'?performance.now():0;let n=0;
+ while(m.row<m.h&&n<maxRows){const j=m.row++,th=(j+0.5)/m.h*Math.PI,y=Math.cos(th),sr=Math.sin(th),W=m.w,d=m.d;
+  for(let i=0;i<W;i++){const ph=(i+0.5)/W*6.283185307-3.141592654;bakeTexel(m.kind,sr*Math.cos(ph)+0.3,y+1.1,sr*Math.sin(ph)+2.7);
+   const k=(j*W+i)*4;d[k]=clamp01(tA)*255+0.5;d[k+1]=clamp01(tB)*255+0.5;d[k+2]=clamp01(tH)*255+0.5;d[k+3]=255;}
+  n++;if(maxMs&&performance.now()-t0>maxMs)break;}
+ if(m.row>=m.h&&!m.done){if(HAS_H[m.tex])cavityPass(m);m.done=true;}return m.done;}
+// ambient occlusion baked from the height: texels lower than their neighbourhood (cavities) get C < 1
+function cavityPass(m){const W=m.w,H=m.h,d=m.d,tmp=new Float32Array(W*H),out=new Float32Array(W*H);
+ for(const [rad,wt] of [[4,0.7],[12,0.5]]){
+  for(let j=0;j<H;j++){let s=0;for(let k=-rad;k<=rad;k++)s+=d[(j*W+((k+W)&(W-1)))*4+2];for(let i=0;i<W;i++){tmp[j*W+i]=s/(2*rad+1)/255;s+=d[(j*W+((i+rad+1)&(W-1)))*4+2]-d[(j*W+((i-rad+W)&(W-1)))*4+2];}}
+  for(let i=0;i<W;i++){for(let j=0;j<H;j++){let s=0;for(let k=-rad;k<=rad;k++){const jj=j+k<0?0:j+k>=H?H-1:j+k;s+=tmp[jj*W+i];}const b=s/(2*rad+1);out[j*W+i]+=Math.max(0,b-d[(j*W+i)*4+2]/255)*wt;}}}
+ for(let k=0;k<W*H;k++)d[k*4+3]=clamp01(1-out[k]*5.2)*255+0.5;}
+function getMap(tex){let m=MAPS[tex]||newMap(tex);if(!m.done)bakeRows(m,1e9,0);return m;}
+function mapReady(tex){const m=MAPS[tex];return!!(m&&m.done);}
+function requestBake(tex){if(!MAPS[tex])newMap(tex);}
+function bakeTick(ms){for(const t in MAPS){const m=MAPS[t];if(!m.done){bakeRows(m,20,ms);return;}}}
+// ---- look-up tables (functions of dot products, independent of the light direction) ----
+const LN=512;
+function lutFill(f){const a=new Float32Array(LN+2);for(let i=0;i<=LN;i++)a[i]=f(i/LN);a[LN+1]=a[LN];return a;}
+function lut(a,x){x=x<0?0:x>1?1:x;const f=x*LN,i=f|0;return a[i]+(a[i+1]-a[i])*(f-i);}
+const SPECP={marble:[70,0.55,9,0.1],planet:[55,0.75,10,0.08],pearl:[90,0.9,14,0.2],metal:[110,0.95,20,0.1],glass:[170,1.7,26,0.14],moon:[18,0.08,4,0.03],rock:[24,0.14,6,0.05],hammered:[90,0.95,18,0.12]};
+const SPECL={};for(const k in SPECP){const E=SPECP[k];SPECL[k]=lutFill(x=>{const nh=1-x*x;return Math.pow(nh,E[0])*E[1]+Math.pow(nh,E[2])*E[3];});}   // x = sqrt(1-n.h)
+const SBL=lutFill(x=>{const d=1-2*x*x;return 1.15*sstep(0.945,0.985,d)+0.3*Math.exp(5*(d-1));});                                          // x = sqrt((1-r.L)/2)
+const ENVL=lutFill(x=>{const ry=x*2-1;let e=0.2+0.7*sstep(-0.35,0.75,ry)+0.12*Math.exp(-(ry-0.02)*(ry-0.02)*50);if(ry<0)e*=0.8+0.2*sstep(-0.8,0,ry);return e;}); // x = (ry+1)/2
+const BKL=lutFill(x=>0.28*sstep(0.8,0.95,x*2-1));                                                                                         // x = (d2+1)/2
+// per-size-bucket table of per-pixel normals, coverage and light-independent terms (computed once per size)
+const TABS=new Map(),SCR={H:new Float32Array(192*192+8),A:new Float32Array(192*192),B:new Float32Array(192*192),C:new Float32Array(192*192),Y:new Float32Array(192*192)};
 function getTab(S){let t=TABS.get(S);if(t)return t;
- const Rd=S/2-1,cx=S/2,H=[L[0],L[1],L[2]+1],hm=Math.hypot(H[0],H[1],H[2]);H[0]/=hm;H[1]/=hm;H[2]/=hm;
- const idx=[],nx=[],ny=[],nz=[],cov=[],dif=[],nh=[],om=[],env=[],mx=[],my=[],mz=[],cau=[],eta=1/1.5;
+ const Rd=S/2-1,cx=S/2,eta=1/1.5,idx=[],nx=[],ny=[],nz=[],cov=[],rx=[],ry=[],rz=[],tx=[],ty=[],tz=[],mx=[],my=[],mz=[];
  for(let j=0;j<S;j++)for(let i=0;i<S;i++){const px=i+0.5-cx,py=-(j+0.5-cx),dd=Math.hypot(px,py),c=clamp01(Rd-dd+0.5);if(c<=0)continue;
   const d=Math.min(1,dd/Rd),z=Math.sqrt(Math.max(0,1-d*d));let ux=px/Rd,uy=py/Rd,uz=z;const ul=Math.hypot(ux,uy,uz)||1;ux/=ul;uy/=ul;uz/=ul;
-  idx.push(j*S+i);nx.push(ux);ny.push(uy);nz.push(uz);cov.push(c);
-  dif.push(Math.max(0,ux*L[0]+uy*L[1]+uz*L[2]));nh.push(Math.max(0,ux*H[0]+uy*H[1]+uz*H[2]));om.push(1-uz);
-  env.push(envLum(2*uz*ux,2*uz*uy,2*uz*uz-1));
-  // refraction of the view ray (-V), then a point inside the ball along it (no singular point at the centre)
-  const tt=eta*uz-Math.sqrt(Math.max(0,1-eta*eta*(1-uz*uz)));
-  const rx=tt*ux,ry=tt*uy,rz=-eta+tt*uz,rl=Math.hypot(rx,ry,rz)||1,tx=rx/rl,ty=ry/rl,tz=rz/rl;
-  const sm=Math.max(0,-2*(ux*tx+uy*ty+uz*tz))*0.36;
-  mx.push(ux+tx*sm);my.push(uy+ty*sm);mz.push(uz+tz*sm);
-  cau.push(Math.pow(Math.max(0,-(tx*L[0]+ty*L[1]+tz*L[2])),5));}
+  idx.push(j*S+i);nx.push(ux);ny.push(uy);nz.push(uz);cov.push(c);rx.push(2*uz*ux);ry.push(2*uz*uy);rz.push(2*uz*uz-1);
+  const tt=eta*uz-Math.sqrt(Math.max(0,1-eta*eta*(1-uz*uz))),qx=tt*ux,qy=tt*uy,qz=-eta+tt*uz,ql=Math.hypot(qx,qy,qz)||1,ex=qx/ql,ey=qy/ql,ez=qz/ql;
+  tx.push(ex);ty.push(ey);tz.push(ez);const sm=Math.max(0,-2*(ux*ex+uy*ey+uz*ez))*0.36;mx.push(ux+ex*sm);my.push(uy+ey*sm);mz.push(uz+ez*sm);}
  const F=a=>Float32Array.from(a);
- t={S,spec:{},n:idx.length,idx:Int32Array.from(idx),nx:F(nx),ny:F(ny),nz:F(nz),cov:F(cov),dif:F(dif),nh:F(nh),om:F(om),env:F(env),mx:F(mx),my:F(my),mz:F(mz),cau:F(cau)};
+ t={S,n:idx.length,idx:Int32Array.from(idx),nx:F(nx),ny:F(ny),nz:F(nz),cov:F(cov),rx:F(rx),ry:F(ry),rz:F(rz),tx:F(tx),ty:F(ty),tz:F(tz),mx:F(mx),my:F(my),mz:F(mz)};
  TABS.set(S,t);return t;}
 function hsl2rgb(h,s,l){h=((h%360)+360)%360/360;s=clamp01(s/100);l=clamp01(l/100);const q=l<0.5?l*(1+s):l+s-l*s,p=2*l-q;
  const f=t=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p;};return[f(h+1/3),f(h),f(h-1/3)];}
-function mixc(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
-// palette colour (h,s,l) -> the handful of colours each texture needs
+const COLC=new Map();
 function texCols(tex,hue){const key=tex+'|'+Math.round(hue[0])+','+Math.round(hue[1])+','+Math.round(hue[2]);let c=COLC.get(key);if(c)return c;
- const h=hue[0],s=hue[1],l=hue[2],lc=Math.max(30,Math.min(78,l)),sf=(v,mn)=>s<5?0:Math.max(v,mn); // grey palettes stay grey
+ const h=hue[0],s=hue[1],l=hue[2],lc=Math.max(30,Math.min(78,l)),sf=(v,mn)=>s<5?0:Math.max(v,mn);
  if(tex==='marble')c={lo:hsl2rgb(h,s*0.7,Math.max(34,l-16)),hi:hsl2rgb(h,s*0.5,Math.max(66,Math.min(94,l+12))),vein:hsl2rgb(h+10,s<5?0:Math.min(85,s+25),Math.max(8,lc*0.32))};
  else if(tex==='planet')c={deep:hsl2rgb(h+180,sf(s*0.8,38),20),shal:hsl2rgb(h+180,sf(s*0.8,38),42),coast:hsl2rgb(h+25,sf(s*0.6,20),Math.min(80,lc+14)),low:hsl2rgb(h,sf(s*0.85,22),lc*0.72),high:hsl2rgb(h+8,s*0.6,Math.min(88,lc+24)),cap:hsl2rgb(h+180,s<5?0:18,95),atm:hsl2rgb(h+180,sf(s,50),72)};
  else if(tex==='pearl')c={base:hsl2rgb(h,sf(s*0.4,10),Math.max(68,Math.min(92,l+14))),rim:hsl2rgb(h,sf(s*0.4,10),96)};
  else if(tex==='metal')c={f0:hsl2rgb(h,s*0.75,Math.max(50,Math.min(82,l+14)))};
+ else if(tex==='moon'){const lm=Math.max(45,Math.min(76,l));c={lo:hsl2rgb(h,s*0.3,lm*0.5),hi:hsl2rgb(h,s*0.22,Math.min(90,lm+24))};}
+ else if(tex==='rock'){c={lo:hsl2rgb(h,s*0.55,lc*0.5),hi:hsl2rgb(h+6,s*0.45,Math.min(86,lc+16)),dark:hsl2rgb(h,s*0.6,lc*0.22)};}
+ else if(tex==='hammered')c={f0:hsl2rgb(h+8,s*0.85,Math.max(48,Math.min(80,l+12)))};
  else c={tint:hsl2rgb(h,sf(s,30),Math.max(40,Math.min(70,l))),tint2:hsl2rgb(h+40,sf(s,30),Math.max(55,Math.min(80,l+12)))};
  if(COLC.size>400)COLC.clear();COLC.set(key,c);return c;}
-let gA=0,gB=0;
-function smp(m,u,v){u-=0.5;v-=0.5;if(v<0)v=0;else if(v>MH-1.001)v=MH-1.001;const uf=Math.floor(u),vf=Math.floor(v),fu=u-uf,fv=v-vf;
- const u0=uf&(MW-1),u1=(uf+1)&(MW-1),r0=vf*MW,r1=(vf+1)*MW,i00=(r0+u0)*2,i10=(r0+u1)*2,i01=(r1+u0)*2,i11=(r1+u1)*2;
- const w00=(1-fu)*(1-fv),w10=fu*(1-fv),w01=(1-fu)*fv,w11=fu*fv;
- gA=(m[i00]*w00+m[i10]*w10+m[i01]*w01+m[i11]*w11)*0.00392157;gB=(m[i00+1]*w00+m[i10+1]*w10+m[i01+1]*w01+m[i11+1]*w11)*0.00392157;}
-// view-only specular lobes per texture, tabulated once per size bucket (no pow() in the per-pixel loop)
-function specTab(T,tex){let t=T.spec[tex];if(t)return t;const n=T.n,nh=T.nh;t=new Float32Array(n);
- const E={marble:[70,0.55,9,0.1],planet:[55,0.75,10,0.08],pearl:[90,0.9,14,0.2],metal:[110,0.95,20,0.1],glass:[170,1.7,26,0.14]}[tex]||[70,0.5,9,0.1];
- for(let k=0;k<n;k++)t[k]=Math.pow(nh[k],E[0])*E[1]+Math.pow(nh[k],E[2])*E[3];T.spec[tex]=t;return t;}
+let gA=0,gB=0,gH=0,gC=0;
+function smp(m,u,v){const W=m.w,d=m.d;u-=0.5;v-=0.5;if(v<0)v=0;else if(v>m.h-1.001)v=m.h-1.001;const uf=Math.floor(u),vf=Math.floor(v),fu=u-uf,fv=v-vf;
+ const u0=uf&(W-1),u1=(uf+1)&(W-1),r0=vf*W,r1=r0+W,i00=(r0+u0)*4,i10=(r0+u1)*4,i01=(r1+u0)*4,i11=(r1+u1)*4;
+ const w00=(1-fu)*(1-fv),w10=fu*(1-fv),w01=(1-fu)*fv,w11=fu*fv,k=0.00392157;
+ gA=(d[i00]*w00+d[i10]*w10+d[i01]*w01+d[i11]*w11)*k;gB=(d[i00+1]*w00+d[i10+1]*w10+d[i01+1]*w01+d[i11+1]*w11)*k;
+ gH=(d[i00+2]*w00+d[i10+2]*w10+d[i01+2]*w01+d[i11+2]*w11)*k;gC=(d[i00+3]*w00+d[i10+3]*w10+d[i01+3]*w01+d[i11+3]*w11)*k;}
 // Fill out (Uint8ClampedArray S*S*4, straight alpha). M = object->view rotation, row-major 3x3.
-// One tight loop per texture: normal -> object space -> atan2/acos -> baked 3D-noise map -> lighting. No allocation per pixel.
-function renderBallPixels(out,S,tex,hue,M,variant){
- const T=getTab(S),m=bakeMap(tex,variant||0),C=texCols(tex,hue),SP=specTab(T,tex),n=T.n,idx=T.idx,nx=T.nx,ny=T.ny,nz=T.nz,cov=T.cov,dif=T.dif,om=T.om,env=T.env;
- const m0=M[0],m1=M[1],m2=M[2],m3=M[3],m4=M[4],m5=M[5],m6=M[6],m7=M[7],m8=M[8],U=MW/6.283185307,V=MH/3.141592654,PI=3.141592654;
+function renderBallPixels(out,S,tex,hue,M){
+ const kind=KIND[tex]||1,T=getTab(S),mp=getMap(tex),C=texCols(tex,hue),n=T.n,idx=T.idx,nx=T.nx,ny=T.ny,nz=T.nz,cov=T.cov,SPEC=SPECL[tex];
+ const lx=L[0],ly=L[1],lz=L[2],hm=Math.hypot(lx,ly,lz+1)||1,hx=lx/hm,hy=ly/hm,hz=(lz+1)/hm;
+ const LI=LIGHT.int,lc=LIGHT.col,lr=lc[0]*LI,lg=lc[1]*LI,lb=lc[2]*LI,AM=LIGHT.amb,am=0.2*AM,ar=am*(0.65+0.35*lc[0]),ag=am*(0.65+0.35*lc[1]),ab=am*(0.65+0.35*lc[2]);
+ const m0=M[0],m1=M[1],m2=M[2],m3=M[3],m4=M[4],m5=M[5],m6=M[6],m7=M[7],m8=M[8],U=mp.w/6.283185307,V=mp.h/3.141592654,PI=3.141592654;
  out.fill(0);
- if(tex==='marble'){const lo=C.lo,hi=C.hi,vc=C.vein,l0=lo[0],l1=lo[1],l2=lo[2],d0=hi[0]-l0,d1=hi[1]-l1,d2=hi[2]-l2,v0=vc[0],v1=vc[1],v2=vc[2];
+ if(kind===3){const bs=C.base,b0=bs[0],b1=bs[1],b2=bs[2],rm=C.rim[0]*0.2,rx=T.rx,ry=T.ry,rz=T.rz;
   for(let k=0;k<n;k++){const x=nx[k],y=ny[k],z=nz[k],oy=m1*x+m4*y+m7*z;
-   smp(m,(Math.atan2(m2*x+m5*y+m8*z,m0*x+m3*y+m6*z)+PI)*U,Math.acos(oy<-1?-1:oy>1?1:oy)*V);
-   const t=sstep(0.25,0.8,gA),vn=gB*0.8,lv=1-vn*0.88,vw=vn*0.88,lum=0.2+0.86*dif[k],o=om[k],sp=SP[k]+o*o*o*0.12,p=idx[k]*4;
-   out[p]=((l0+d0*t)*lv+v0*vw)*lum*255+sp*255;out[p+1]=((l1+d1*t)*lv+v1*vw)*lum*255+sp*255;out[p+2]=((l2+d2*t)*lv+v2*vw)*lum*255+sp*255;out[p+3]=cov[k]*255;}}
- else if(tex==='planet'){const sea=0.5,dp=C.deep,sh=C.shal,co=C.coast,lw=C.low,hg=C.high,cp=C.cap,at=C.atm;
-  for(let k=0;k<n;k++){const x=nx[k],y=ny[k],z=nz[k],oy=m1*x+m4*y+m7*z;
-   smp(m,(Math.atan2(m2*x+m5*y+m8*z,m0*x+m3*y+m6*z)+PI)*U,Math.acos(oy<-1?-1:oy>1?1:oy)*V);const A=gA,B=gB;
-   const ay=oy<0?-oy:oy,capv=sstep(0.8,0.9,ay+(A-0.5)*0.12),lm=sstep(sea-0.014,sea+0.014,A);
-   let r=0,g=0,b=0;
-   if(lm<1){const t1=sstep(0.1,sea,A),t2=sstep(0.44,sea,A)*0.55;
-    const r1=dp[0]+(sh[0]-dp[0])*t1,g1=dp[1]+(sh[1]-dp[1])*t1,b1=dp[2]+(sh[2]-dp[2])*t1;
-    r=r1+(co[0]-r1)*t2;g=g1+(co[1]-g1)*t2;b=b1+(co[2]-b1)*t2;}
-   if(lm>0){const e=A>sea?(A-sea)/(1-sea):0,t3=sstep(0,0.08,e),t4=sstep(0.12,0.85,e);
-    const r1=co[0]+(lw[0]-co[0])*t3,g1=co[1]+(lw[1]-co[1])*t3,b1=co[2]+(lw[2]-co[2])*t3;
-    const lr=r1+(hg[0]-r1)*t4,lg=g1+(hg[1]-g1)*t4,lb=b1+(hg[2]-b1)*t4;r+=(lr-r)*lm;g+=(lg-g)*lm;b+=(lb-b)*lm;}
-   if(capv>0){r+=(cp[0]-r)*capv;g+=(cp[1]-g)*capv;b+=(cp[2]-b)*capv;}
-   const cl=sstep(0.5,0.8,B)*0.82*(1-capv*0.3);if(cl>0){r+=(0.97-r)*cl;g+=(0.97-g)*cl;b+=(0.98-b)*cl;}
-   const lum=0.2+0.86*dif[k],o=om[k],fr=o*o*o,spk=(1-lm)*(1-capv)*(1-cl)*SP[k],ar=fr*(0.25+0.9*dif[k])*0.7,p=idx[k]*4;
-   out[p]=(r*lum+spk+at[0]*ar)*255;out[p+1]=(g*lum+spk+at[1]*ar)*255;out[p+2]=(b*lum+spk+at[2]*ar)*255;out[p+3]=cov[k]*255;}}
- else if(tex==='pearl'){const bs=C.base,b0=bs[0],b1=bs[1],b2=bs[2],rm=C.rim[0]*0.2;
-  for(let k=0;k<n;k++){const x=nx[k],y=ny[k],z=nz[k],oy=m1*x+m4*y+m7*z;
-   smp(m,(Math.atan2(m2*x+m5*y+m8*z,m0*x+m3*y+m6*z)+PI)*U,Math.acos(oy<-1?-1:oy>1?1:oy)*V);const A=gA,d=dif[k],o=om[k],fr=o*o*o;
-   const ph=fr*1.2+A*1.1+o*0.5+d*0.2,f=0.12+0.38*fr+0.1*(A-0.3),pl=0.42+0.62*d+0.14*A,sp=SP[k]+fr*rm,p=idx[k]*4;
-   out[p]=((b0*(1-f)+(0.5+0.5*Math.cos(6.283185307*ph))*f)*pl+sp)*255;out[p+1]=((b1*(1-f)+(0.5+0.5*Math.cos(6.283185307*(ph+0.33)))*f)*pl+sp)*255;out[p+2]=((b2*(1-f)+(0.5+0.5*Math.cos(6.283185307*(ph+0.67)))*f)*pl+sp)*255;out[p+3]=cov[k]*255;}}
- else if(tex==='metal'){const f0=C.f0,f00=f0[0],f01=f0[1],f02=f0[2];
-  for(let k=0;k<n;k++){const x=nx[k],y=ny[k],z=nz[k],oy=m1*x+m4*y+m7*z;
-   smp(m,(Math.atan2(m2*x+m5*y+m8*z,m0*x+m3*y+m6*z)+PI)*U,Math.acos(oy<-1?-1:oy>1?1:oy)*V);
-   const ee=(0.16+env[k]*0.95)*(0.84+0.16*(gA-0.5)*2),sp=SP[k],p=idx[k]*4;
-   out[p]=(f00*ee+sp*(0.6+0.4*f00))*255;out[p+1]=(f01*ee+sp*(0.6+0.4*f01))*255;out[p+2]=(f02*ee+sp*(0.6+0.4*f02))*255;out[p+3]=cov[k]*255;}}
- else{const c1=C.tint,c2=C.tint2,mxs=T.mx,mys=T.my,mzs=T.mz,cau=T.cau;
+   smp(mp,(Math.atan2(m2*x+m5*y+m8*z,m0*x+m3*y+m6*z)+PI)*U,Math.acos(oy<-1?-1:oy>1?1:oy)*V);const A=gA,d=Math.max(0,x*lx+y*ly+z*lz),o=1-z,fr=o*o*o;
+   const nh=x*hx+y*hy+z*hz,sp=lut(SPEC,nh>=1?0:nh<=0?1:Math.sqrt(1-nh))*LI+fr*rm,ph=fr*1.2+A*1.1+o*0.5+d*0.2,f=0.12+0.38*fr+0.1*(A-0.3),pl=0.42*AM+0.62*d*LI+0.14*A,p=idx[k]*4;
+   out[p]=((b0*(1-f)+(0.5+0.5*Math.cos(6.283185307*ph))*f)*pl+sp*lc[0])*255;out[p+1]=((b1*(1-f)+(0.5+0.5*Math.cos(6.283185307*(ph+0.33)))*f)*pl+sp*lc[1])*255;out[p+2]=((b2*(1-f)+(0.5+0.5*Math.cos(6.283185307*(ph+0.67)))*f)*pl+sp*lc[2])*255;out[p+3]=cov[k]*255;}
+  return;}
+ if(kind===5){const c1=C.tint,c2=C.tint2,mxs=T.mx,mys=T.my,mzs=T.mz,rxs=T.rx,rys=T.ry,rzs=T.rz,txs=T.tx,tys=T.ty,tzs=T.tz;
   for(let k=0;k<n;k++){const qx=mxs[k],qy=mys[k],qz=mzs[k];
    const qx2=m0*qx+m3*qy+m6*qz,qy2=m1*qx+m4*qy+m7*qz,qz2=m2*qx+m5*qy+m8*qz,il=1/(Math.sqrt(qx2*qx2+qy2*qy2+qz2*qz2)||1),cy=qy2*il;
-   smp(m,(Math.atan2(qz2,qx2)+PI)*U,Math.acos(cy<-1?-1:cy>1?1:cy)*V);
-   const a1=gA,sw=a1+gB*0.7>1?1:a1+gB*0.7,d=dif[k],o=om[k],fr=o*o*o,sp=SP[k],ca=cau[k],body=0.55+0.5*(0.2+0.86*d),w1=a1/(sw+1e-3),w2=1-w1;
-   const cl=0.62+0.38*(0.2+0.86*d),rim=env[k]*fr*0.8,p=idx[k]*4,ic=1-sw;
-   const R=0.86*cl*ic+(c1[0]*w1+c2[0]*w2)*body*sw+rim+sp+ca*0.5*(0.6+c1[0]*0.4);
-   const G=0.93*cl*ic+(c1[1]*w1+c2[1]*w2)*body*sw+rim+sp+ca*0.5*(0.6+c1[1]*0.4);
-   const B=1.0*cl*ic+(c1[2]*w1+c2[2]*w2)*body*sw+rim+sp+ca*0.5*(0.6+c1[2]*0.4);
-   let al=0.1+0.17*d+0.6*sw+0.7*fr+0.55*sp+0.22*ca;al=al>1?1:al;
-   out[p]=R*255;out[p+1]=G*255;out[p+2]=B*255;out[p+3]=al*cov[k]*255;}}
+   smp(mp,(Math.atan2(qz2,qx2)+PI)*U,Math.acos(cy<-1?-1:cy>1?1:cy)*V);
+   const a1=gA,sw=a1+gB*0.7>1?1:a1+gB*0.7,x=nx[k],y=ny[k],z=nz[k],d=Math.max(0,x*lx+y*ly+z*lz),o=1-z,fr=o*o*o,nh=x*hx+y*hy+z*hz,sp=lut(SPEC,nh>=1?0:nh<=0?1:Math.sqrt(1-nh))*LI;
+   const ct=-(txs[k]*lx+tys[k]*ly+tzs[k]*lz),ca=ct>0?ct*ct*ct*ct*ct*LI:0,lum=0.2*AM+0.86*d*LI,body=0.55+0.5*lum,w1=a1/(sw+1e-3),w2=1-w1;
+   const rd=rxs[k]*lx+rys[k]*ly+rzs[k]*lz,ev=(lut(ENVL,(rys[k]+1)*0.5)+lut(BKL,(rxs[k]*0.62-rys[k]*0.3+rzs[k]*0.72+1)*0.5))*AM+lut(SBL,Math.sqrt(Math.max(0,(1-rd)*0.5)))*LI;
+   const cl=0.62+0.38*lum,rim=ev*fr*0.8,p=idx[k]*4,ic=1-sw;
+   const R=(0.86*cl*ic+(c1[0]*w1+c2[0]*w2)*body*sw+rim+sp+ca*0.5*(0.6+c1[0]*0.4))*lc[0];
+   const G=(0.93*cl*ic+(c1[1]*w1+c2[1]*w2)*body*sw+rim+sp+ca*0.5*(0.6+c1[1]*0.4))*lc[1];
+   const B=(1.0*cl*ic+(c1[2]*w1+c2[2]*w2)*body*sw+rim+sp+ca*0.5*(0.6+c1[2]*0.4))*lc[2];
+   let al=0.1+0.17*d*LI+0.6*sw+0.7*fr+0.55*sp+0.22*ca;al=al>1?1:al;
+   out[p]=R*255;out[p+1]=G*255;out[p+2]=B*255;out[p+3]=al*cov[k]*255;}
+  return;}
+ // ---- relief textures: pass 1 = sample the map and build the height buffer ----
+ const rel=S>16?FX.relief:0,Rpx=S/2-1,hs=rel*Rpx*(AMP[tex]||0.1),SA=SCR.A,SB=SCR.B,SC=SCR.C,SH=SCR.H,SY=SCR.Y;
+ SH.fill(-1e9,0,S*S);
+ for(let k=0;k<n;k++){const x=nx[k],y=ny[k],z=nz[k],oy=m1*x+m4*y+m7*z;
+  smp(mp,(Math.atan2(m2*x+m5*y+m8*z,m0*x+m3*y+m6*z)+PI)*U,Math.acos(oy<-1?-1:oy>1?1:oy)*V);
+  SA[k]=gA;SB[k]=gB;SC[k]=gC;SY[k]=oy;SH[idx[k]]=(gH-0.5)*hs;}
+ // ---- pass 2 = bump normal, cavity occlusion, horizon shadow toward the light, lighting ----
+ const bump=rel>0,full=bump&&S>=40,sstepsN=S>=96?6:4,stepScale=Math.max(0.5,S/96),SS=[1.5,3,5,8,12,17];
+ const cavK=Math.min(1,rel),f0=C.f0;
+ for(let k=0;k<n;k++){const x=nx[k],y=ny[k],z=nz[k],p0=idx[k];
+  let nxp=x,nyp=y,nzp=z,sh=0,occl=1;
+  if(bump){const hc=SH[p0];let hl=SH[p0-1],hr=SH[p0+1],hu=p0>=S?SH[p0-S]:-1e9,hd=SH[p0+S];
+   if(!(hl>-1e8))hl=hc;if(!(hr>-1e8))hr=hc;if(!(hu>-1e8))hu=hc;if(!(hd>-1e8))hd=hc;
+   const c=z>0.2?z:0.2,gx=(hr-hl)*0.5*c,gy=(hu-hd)*0.5*c;nxp=x-gx;nyp=y-gy;const il=1/Math.sqrt(nxp*nxp+nyp*nyp+z*z);nxp*=il;nyp*=il;nzp=z*il;
+   occl=1-(1-SC[k])*cavK;
+   if(full){const dl=x*lx+y*ly+z*lz;if(dl>-0.15){let tx=lx-x*dl,ty=ly-y*dl;const tl=Math.sqrt(tx*tx+ty*ty);
+     if(tl>0.06){tx/=tl;ty/=tl;const dc=dl<0.1?0.1:dl,slope=dc/Math.sqrt(Math.max(0.05,1-dc*dc)),i0=p0%S,j0=(p0/S)|0;
+      for(let q=0;q<sstepsN;q++){const s=SS[q]*stepScale,sx=Math.round(i0+tx*s),sy=Math.round(j0-ty*s);if(sx<0||sy<0||sx>=S||sy>=S)break;
+       const hsmp=SH[sy*S+sx];if(!(hsmp>-1e8))break;const oc=hsmp-(hc+s*slope);if(oc>0){const v=oc*1.8/(1+0.12*s);if(v>sh)sh=v>1?1:v;}}}}}}
+  const dif=Math.max(0,nxp*lx+nyp*ly+nzp*lz),dd=dif*(1-sh),dk=0.86*dd*(0.7+0.3*occl),nh=nxp*hx+nyp*hy+nzp*hz,spc=lut(SPEC,nh>=1?0:nh<=0?1:Math.sqrt(1-nh))*(1-sh)*(0.4+0.6*occl);
+  const dr=ar*occl+lr*dk,dg=ag*occl+lg*dk,db=ab*occl+lb*dk,p=p0*4;let R,G,B;
+  if(kind===4||kind===8){const rx=2*nzp*nxp,ry=2*nzp*nyp,rz=2*nzp*nzp-1,rd=rx*lx+ry*ly+rz*lz;
+   const eamb=(lut(ENVL,(ry+1)*0.5)+lut(BKL,(rx*0.62-ry*0.3+rz*0.72+1)*0.5))*AM,esb=lut(SBL,Math.sqrt(Math.max(0,(1-rd)*0.5)))*LI*(1-sh),br=kind===4?0.84+0.16*(SA[k]-0.5)*2:0.95;
+   const ee=(0.16+0.95*(eamb+esb))*br*(0.5+0.5*occl*occl);
+   R=f0[0]*ee*(0.5+0.5*lc[0])+spc*(0.6+0.4*f0[0])*lc[0];G=f0[1]*ee*(0.5+0.5*lc[1])+spc*(0.6+0.4*f0[1])*lc[1];B=f0[2]*ee*(0.5+0.5*lc[2])+spc*(0.6+0.4*f0[2])*lc[2];}
+  else if(kind===1){const t=sstep(0.25,0.8,SA[k]),vn=SB[k]*0.8,lv=1-vn*0.88,vw=vn*0.88,lo=C.lo,hi=C.hi,vc=C.vein,fr=(1-z)*(1-z)*(1-z)*0.12;
+   R=((lo[0]+(hi[0]-lo[0])*t)*lv+vc[0]*vw)*dr+(spc+fr)*lc[0];G=((lo[1]+(hi[1]-lo[1])*t)*lv+vc[1]*vw)*dg+(spc+fr)*lc[1];B=((lo[2]+(hi[2]-lo[2])*t)*lv+vc[2]*vw)*db+(spc+fr)*lc[2];}
+  else if(kind===2){const A=SA[k],Bq=SB[k],oy=SY[k],sea=0.5,dp=C.deep,shl=C.shal,co=C.coast,lw=C.low,hg=C.high,cp=C.cap,at=C.atm;
+   const ay=oy<0?-oy:oy,capv=sstep(0.8,0.9,ay+(A-0.5)*0.12),lm=sstep(sea-0.014,sea+0.014,A);let r=0,g=0,b=0;
+   if(lm<1){const t1=sstep(0.1,sea,A),t2=sstep(0.44,sea,A)*0.55,r1=dp[0]+(shl[0]-dp[0])*t1,g1=dp[1]+(shl[1]-dp[1])*t1,b1=dp[2]+(shl[2]-dp[2])*t1;r=r1+(co[0]-r1)*t2;g=g1+(co[1]-g1)*t2;b=b1+(co[2]-b1)*t2;}
+   if(lm>0){const e=A>sea?(A-sea)/(1-sea):0,t3=sstep(0,0.08,e),t4=sstep(0.12,0.85,e),r1=co[0]+(lw[0]-co[0])*t3,g1=co[1]+(lw[1]-co[1])*t3,b1=co[2]+(lw[2]-co[2])*t3;
+    const lr2=r1+(hg[0]-r1)*t4,lg2=g1+(hg[1]-g1)*t4,lb2=b1+(hg[2]-b1)*t4;r+=(lr2-r)*lm;g+=(lg2-g)*lm;b+=(lb2-b)*lm;}
+   if(capv>0){r+=(cp[0]-r)*capv;g+=(cp[1]-g)*capv;b+=(cp[2]-b)*capv;}
+   const cl=sstep(0.5,0.8,Bq)*0.82*(1-capv*0.3);if(cl>0){r+=(0.97-r)*cl;g+=(0.97-g)*cl;b+=(0.98-b)*cl;}
+   const spk=(1-lm)*(1-capv)*(1-cl)*spc,fr=(1-z)*(1-z)*(1-z),ar2=fr*(0.25+0.9*Math.max(0,x*lx+y*ly+z*lz))*0.7*LI;
+   R=r*dr+(spk)*lc[0]+at[0]*ar2;G=g*dg+(spk)*lc[1]+at[1]*ar2;B=b*db+(spk)*lc[2]+at[2]*ar2;}
+  else if(kind===6){const t=sstep(0.12,0.9,SA[k]),lo=C.lo,hi=C.hi;
+   R=(lo[0]+(hi[0]-lo[0])*t)*dr+spc*lc[0];G=(lo[1]+(hi[1]-lo[1])*t)*dg+spc*lc[1];B=(lo[2]+(hi[2]-lo[2])*t)*db+spc*lc[2];}
+  else{const t=sstep(0.1,0.9,SA[k]),dkm=SB[k]*0.55,lo=C.lo,hi=C.hi,dc=C.dark,e0=lo[0]+(hi[0]-lo[0])*t,e1=lo[1]+(hi[1]-lo[1])*t,e2=lo[2]+(hi[2]-lo[2])*t;
+   R=(e0+(dc[0]-e0)*dkm)*dr+spc*lc[0];G=(e1+(dc[1]-e1)*dkm)*dg+spc*lc[1];B=(e2+(dc[2]-e2)*dkm)*db+spc*lc[2];}
+  out[p]=R*255;out[p+1]=G*255;out[p+2]=B*255;out[p+3]=cov[k]*255;}
 }
 // quaternion helpers; q=[w,x,y,z]
 function qmat(q){const w=q[0],x=q[1],y=q[2],z=q[3];
@@ -457,23 +554,32 @@ function spinKick(b,vn,amt){if(!b.w)return;const v=b.v,m=Math.hypot(v[0],v[1],v[
  cx=v[1]/m*d[2]-v[2]/m*d[1],cy=v[2]/m*d[0]-v[0]/m*d[2],cz=v[0]/m*d[1]-v[1]/m*d[0],cm=Math.hypot(cx,cy,cz)||1,mag=(0.9+Math.min(vn,12)*0.12)*(Math.random()<0.5?-1:1);
  b.w[0]=b.w[0]*(1-amt)+cx/cm*mag*amt;b.w[1]=b.w[1]*(1-amt)+cy/cm*mag*amt;b.w[2]=b.w[2]*(1-amt)+cz/cm*mag*amt;}
 
+
+// Smooth balls: the original hsl gradient at default light; otherwise lit by intensity / ambient / colour temperature
+let smVer=-1;const smC=new Map();
+function smoothCols(hue){const[h,sa,li]=hue;
+ if(lightIsDefault())return[`hsl(${h},${sa}%,${Math.min(95,li+18)}%)`,`hsl(${h},${sa}%,${li}%)`,`hsl(${h},${sa}%,${li*0.3}%)`];
+ if(smVer!==LIGHT.ver){smC.clear();smVer=LIGHT.ver;}const key=h+','+sa+','+li;let c=smC.get(key);if(c)return c;
+ const I=LIGHT.int,A=LIGHT.amb,lc=LIGHT.col,f=(l,k)=>{const r=hsl2rgb(h,sa,Math.max(0,Math.min(100,l)));return`rgb(${Math.min(255,r[0]*lc[0]*k*255)|0},${Math.min(255,r[1]*lc[1]*k*255)|0},${Math.min(255,r[2]*lc[2]*k*255)|0})`;};
+ c=[f(Math.min(97,li+18*I),1),f(li*(1+(I-1)*0.35),1),f(li*0.3*(0.5+0.5*A),1)];if(smC.size>300)smC.clear();smC.set(key,c);return c;}
 // ---- sprite manager: one small offscreen canvas per textured ball, refreshed at a reduced rate ----
-let frameNo=0,texBudget=48000,texLeft=48000,emaDt=0.0167,VM=[1,0,0,0,1,0,0,0,1];
-function sprBucket(px){return px<=12?12:px<=16?16:px<=24?24:px<=32?32:px<=48?48:px<=64?64:96;}
+let frameNo=0,texBudget=36000,texLeft=36000,texCap=96,emaDt=0.0167,VM=[1,0,0,0,1,0,0,0,1];
+function sprBucket(px){const b=px<=12?12:px<=16?16:px<=24?24:px<=32?32:px<=48?48:px<=64?64:px<=96?96:px<=128?128:192;return b>texCap?texCap:b;}
 // refresh interval (frames) so that the rim of the ball moves about one pixel between two images: the smaller or slower the ball, the rarer the update
 function sprEvery(S,b){const w=b&&b.w?Math.hypot(b.w[0],b.w[1],b.w[2])*Math.min(2,ballSpeed)+0.25:1;return Math.max(1,Math.min(10,Math.round(70/(S*0.5*w))));}
 function texSprite(b,hue,rad){
  if(typeof document==='undefined'||!document.createElement||!b.q||rad<1.2)return null;
+ if(!mapReady(ballTex)){requestBake(ballTex);return null;}                // map still baking: smooth fallback
  const S=sprBucket(rad*2*DPR),key=ballTex+'|'+Math.round(hue[0])+','+Math.round(hue[1])+','+Math.round(hue[2]);let t=b.tx;
- const ok=t&&t.S===S&&t.key===key,cost=S*S*0.8;
- if(ok&&frameNo-t.f<t.ev)return t.cv;                         // still fresh
+ const ok=t&&t.S===S&&t.key===key,cost=Math.min(S*S*(HAS_H[ballTex]&&S>16?1.5:0.8),texBudget*0.6);
+ if(ok&&frameNo-t.f<t.ev&&t.le===LIGHT.epoch)return t.cv;                         // still fresh
  if(t&&texLeft<cost)return t.cv;                              // over the frame budget: keep the last image
  if(!t&&texLeft<cost-2*texBudget)return null;                 // brand-new sprites may borrow ahead; else smooth fallback
  try{if(!t){const cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d');if(!x||!x.createImageData)return null;
    t={cv,x,id:x.createImageData(S,S),S,key,f:0,ev:1};b.tx=t;}
   else if(t.S!==S){t.cv.width=t.cv.height=S;t.id=t.x.createImageData(S,S);t.S=S;}
-  renderBallPixels(t.id.data,S,ballTex,hue,mmul(VM,qmat(b.q)),b.tv|0);t.x.putImageData(t.id,0,0);
-  t.key=key;t.ev=sprEvery(S,b);t.f=frameNo-((b.ph|0)%t.ev);texLeft-=cost;return t.cv;}catch(err){return null;}}
+  renderBallPixels(t.id.data,S,ballTex,hue,mmul(VM,qmat(b.q)));t.x.putImageData(t.id,0,0);
+  t.key=key;t.le=LIGHT.epoch;t.ev=sprEvery(S,b);t.f=frameNo-((b.ph|0)%t.ev);texLeft-=cost;return t.cv;}catch(err){return null;}}
 function dropSprites(){for(const S of spheres)for(const b of S.balls)b.tx=null;}
 function drawFlash(q,rad,w){if(!(w>0.001))return;const g2=ctx.createRadialGradient(q.x+L[0]*rad*0.45,q.y-L[1]*rad*0.45,rad*0.05,q.x,q.y,rad);
  g2.addColorStop(0,'hsl(0,90%,88%)');g2.addColorStop(0.35,'hsl(0,85%,52%)');g2.addColorStop(1,'hsl(0,80%,16%)');
@@ -481,7 +587,7 @@ function drawFlash(q,rad,w){if(!(w>0.001))return;const g2=ctx.createRadialGradie
 function drawBall(v,hue,br,w,ball){const q=proj(v),D=dist-v[2],rad=Math.min(W,H)*1.1*br/Math.sqrt(Math.max(1e-3,D*D-br*br));
  if(ballTex!=='smooth'&&ball){const spr=texSprite(ball,hue,rad);if(spr){ctx.drawImage(spr,q.x-rad,q.y-rad,rad*2,rad*2);drawFlash(q,rad,w);return;}}
  const g=ctx.createRadialGradient(q.x+L[0]*rad*0.45,q.y-L[1]*rad*0.45,rad*0.05,q.x,q.y,rad);
- const[h,sa,li]=hue;g.addColorStop(0,`hsl(${h},${sa}%,${Math.min(95,li+18)}%)`);g.addColorStop(0.35,`hsl(${h},${sa}%,${li}%)`);g.addColorStop(1,`hsl(${h},${sa}%,${li*0.3}%)`);
+ const sc=smoothCols(hue);g.addColorStop(0,sc[0]);g.addColorStop(0.35,sc[1]);g.addColorStop(1,sc[2]);
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,rad,0,6.2832);ctx.fill();
  drawFlash(q,rad,w);}
 let showGrid=true;document.getElementById('grid').onclick=e=>{showGrid=!showGrid;e.target.textContent='Grid: '+(showGrid?'on':'off');};
@@ -495,21 +601,33 @@ function drawShell(C,Rs,front,outer){if(!showGrid)return;const vc=view(C);
  for(let lo=0;lo<180;lo+=30){const a=lo*Math.PI/180;curve(t=>[Rs*Math.cos(t)*Math.cos(a),Rs*Math.sin(t),Rs*Math.cos(t)*Math.sin(a)]);}
 }
 function drawGlass(C,Rs,k,red){const vC=view(C),c=proj(vC),D=dist-vC[2],f=Math.min(W,H)*1.1;const rad=f*Rs/Math.sqrt(Math.max(1e-3,D*D-Rs*Rs));ctx.globalAlpha=k;
- const g=ctx.createRadialGradient(c.x-rad*0.35,c.y-rad*0.4,rad*0.05,c.x,c.y,rad);
- g.addColorStop(0,'rgba(200,225,255,0.10)');g.addColorStop(0.85,'rgba(120,160,230,0.05)');g.addColorStop(1,'rgba(160,200,255,0.25)');
+ const hl=LIGHT.int,g=ctx.createRadialGradient(c.x+L[0]*rad*0.7,c.y-L[1]*rad*0.66,rad*0.05,c.x,c.y,rad);
+ g.addColorStop(0,hl===1&&LIGHT.temp===0?'rgba(200,225,255,0.10)':`rgba(${200*LIGHT.col[0]|0},${225*LIGHT.col[1]|0},${255*LIGHT.col[2]|0},${(0.1*Math.min(2.2,hl)).toFixed(3)})`);g.addColorStop(0.85,'rgba(120,160,230,0.05)');g.addColorStop(1,'rgba(160,200,255,0.25)');
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(c.x,c.y,rad,0,6.2832);ctx.fill();
  ctx.strokeStyle='rgba(170,205,255,0.45)';ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;
- if(red>0.001){const g2=ctx.createRadialGradient(c.x-rad*0.35,c.y-rad*0.4,rad*0.05,c.x,c.y,rad);
+ if(red>0.001){const g2=ctx.createRadialGradient(c.x+L[0]*rad*0.7,c.y-L[1]*rad*0.66,rad*0.05,c.x,c.y,rad);
   g2.addColorStop(0,'rgba(255,90,90,0.25)');g2.addColorStop(0.85,'rgba(220,30,30,0.18)');g2.addColorStop(1,'rgba(255,60,60,0.6)');
   ctx.globalAlpha=red;ctx.fillStyle=g2;ctx.beginPath();ctx.arc(c.x,c.y,rad,0,6.2832);ctx.fill();
   ctx.strokeStyle='rgba(255,80,80,0.9)';ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1;}}
+
+// visible light source: a small glowing sun with a soft halo, placed in view space along the light direction
+function drawSun(){if(!LIGHT.sun)return;const P=[L[0]*42,L[1]*42,L[2]*42],D=dist-P[2];if(D<8)return;const q=proj(P),u=q.s;
+ if(q.x<-200||q.y<-200||q.x>W+200||q.y>H+200)return;const lc=LIGHT.col,k=Math.min(1.4,0.35+0.65*LIGHT.int),rh=Math.max(14,Math.min(120,u*7.5)),rc=Math.max(3,Math.min(22,u*1.25));
+ const c=(a,m)=>`rgba(${Math.min(255,(255*lc[0]*m)|0)},${Math.min(255,(250*lc[1]*m)|0)},${Math.min(255,(235*lc[2]*m)|0)},${Math.max(0,Math.min(1,a*k)).toFixed(3)})`;
+ const g=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,rh);g.addColorStop(0,c(0.85,1));g.addColorStop(0.18,c(0.38,0.98));g.addColorStop(0.5,c(0.1,0.85));g.addColorStop(1,c(0,0.7));
+ ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,rh,0,6.2832);ctx.fill();
+ const g2=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,rc);g2.addColorStop(0,c(1,1));g2.addColorStop(0.6,c(0.95,1));g2.addColorStop(1,c(0,1));
+ ctx.fillStyle=g2;ctx.beginPath();ctx.arc(q.x,q.y,rc,0,6.2832);ctx.fill();ctx.globalCompositeOperation='source-over';}
 let last=performance.now();
 function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;let dt=Math.min(raw,0.05);last=t;
- frameNo++;if(raw>0&&raw<0.5){emaDt=emaDt*0.9+raw*0.1;if(emaDt>0.034)texBudget=Math.max(6000,texBudget*0.9);else if(emaDt<0.0185)texBudget=Math.min(120000,texBudget*1.02);}texLeft=texBudget;
+ frameNo++;if(raw>0&&raw<0.5){emaDt=emaDt*0.9+raw*0.1;if(emaDt>0.03)texBudget=Math.max(6000,texBudget*0.9);else if(emaDt<0.0185)texBudget=Math.min(110000,texBudget*1.02);}texLeft=texBudget;
+ if(LIGHT.orbit){LIGHT.az+=dt*15;if(LIGHT.az>180)LIGHT.az-=360;applyLight(true);if((frameNo&7)===0){laziEl.value=Math.round(LIGHT.az);laziV.textContent=Math.round(LIGHT.az);}}
+ if(ballTex!=='smooth'){bakeTick(6);let nb=0;for(const S of spheres)nb+=S.balls.length;texCap=nb<=16?192:nb<=48?128:96;}
  if(!paused)for(let k=0;k<8;k++)step(dt/8);if(auto)yaw+=dt*0.15;
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
  if(ballTex!=='smooth')VM=viewMat();
  const O=[0,0,0];
+ if(L[2]<0)drawSun();
  drawShell(O,RO,false,true);
  const order=spheres.map(S=>({S,z:view(S.c)[2]})).sort((a,b)=>a.z-b.z);
  let ke=0;
@@ -521,6 +639,7 @@ function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;let dt=Ma
   ke+=0.5*massOf(S.rad,sphMassQ)*(S.v[0]**2+S.v[1]**2+S.v[2]**2);
   for(const b of S.balls)ke+=0.5*massOf(Math.min(b.rad,S.rad),ballMassQ)*(b.v[0]**2+b.v[1]**2+b.v[2]**2);}
  drawGlass(O,RO,0.6);drawShell(O,RO,true,true);
+ if(L[2]>=0)drawSun();
  keEl.textContent=ke<1?ke.toFixed(4):ke.toFixed(2);}
 requestAnimationFrame(frame);
 </script></body></html>
