@@ -36,6 +36,7 @@ Total kinetic energy: <span id="ke"></span>
 <label><span>Shrink on impact: <b id="shv">20</b>%</span><input id="shrink" type="range" min="0" max="80" value="20"></label>
 <label><span>Big-vs-small difference: <b id="bdifv">1.0</b></span><input id="bdiff" type="range" min="0" max="5" step="0.1" value="1"><small class="hint">0 = equal, 1 = proportional, &gt;1 = accentuated</small></label>
 <label><span>Ball size change speed: <b id="spv">1.0</b>x</span><input id="spd" type="range" min="0.1" max="5" step="0.1" value="1"></label>
+<label><span>Size smoothing: <b id="bsmv">1.0</b></span><input id="bsmooth" type="range" min="0" max="2" step="0.1" value="1"><small class="hint">0 = crisp, 2 = soft ease in and out</small></label>
 <label><span>Ball speed: <b id="bsv">1.0</b>x</span><input id="bspd" type="range" min="0" max="5" step="0.1" value="1"></label>
 <label><span>Mass ∝ size: <b id="bmasv">0.0</b></span><input id="bmass" type="range" min="0" max="3" step="0.1" value="0"><small class="hint">0 = equal, 3 = volume</small></label>
 </div></div>
@@ -46,6 +47,7 @@ Total kinetic energy: <span id="ke"></span>
 <label><span>Sphere shrink on impact: <b id="sshv">20</b>%</span><input id="sshrink" type="range" min="0" max="80" value="20"></label>
 <label><span>Big-vs-small difference: <b id="sdifv">1.0</b></span><input id="sdiff" type="range" min="0" max="5" step="0.1" value="1"><small class="hint">0 = equal, 1 = proportional, &gt;1 = accentuated</small></label>
 <label><span>Sphere size change speed: <b id="sszv">1.0</b>x</span><input id="sspdsz" type="range" min="0.1" max="5" step="0.1" value="1"></label>
+<label><span>Size smoothing: <b id="ssmv">1.0</b></span><input id="ssmooth" type="range" min="0" max="2" step="0.1" value="1"><small class="hint">0 = crisp, 2 = soft ease in and out</small></label>
 <label><span>Sphere speed: <b id="ssv">1.0</b>x</span><input id="sspd" type="range" min="0" max="5" step="0.1" value="1"></label>
 <label><span>Mass ∝ size: <b id="smasv">0.0</b></span><input id="smass" type="range" min="0" max="3" step="0.1" value="0"><small class="hint">0 = equal, 3 = volume</small></label>
 </div></div></div></div>
@@ -54,7 +56,7 @@ Total kinetic energy: <span id="ke"></span>
 const R=10,RO=32,SSPEED=5,r=1,SPEED=8,SHRINK_T=0.35,GROW_T=1.6;
 // skin tone palette [hue, saturation %, lightness %], light to deep
 const SKIN=[[28,60,86],[25,55,78],[30,50,72],[24,48,64],[22,45,56],[26,48,48],[20,42,40],[18,40,32],[16,38,25],[22,35,20]];
-let sphShrink=0.2,NS=4,N=10,shrink=0.2,ballDiff=1,sphDiff=1,ballMassQ=0,sphMassQ=0,sizeSpeed=1,sphSizeSpeed=1,ballSpeed=1,sphSpeed=1;
+let sphShrink=0.2,NS=4,N=10,shrink=0.2,ballDiff=1,sphDiff=1,ballMassQ=0,sphMassQ=0,sizeSpeed=1,sphSizeSpeed=1,ballSpeed=1,sphSpeed=1,ballSmooth=1,sphSmooth=1;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W,H,DPR;
 function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';}
@@ -129,20 +131,24 @@ function bigSound(kind,vol){if(!soundOn||!actx)return;const t=actx.currentTime;i
   tone('sine',90,45,0.35,vol,t);tone('triangle',180,90,0.12,vol*0.3,t);}}
 // shrink fraction for A vs B: slider% when equal, more for the bigger, less for the smaller; clamp [0, 0.95]
 function shrinkFrac(ra,rb,k,p){p=p==null?1:+p;const ap=p===0?1:Math.pow(Math.max(0,ra),p),bp=p===0?1:Math.pow(Math.max(0,rb),p),s=ap+bp;return Math.max(0,Math.min(0.95,k*(s>1e-12?ap/s:0.5)*2));}
-function hit(b,frac){b.flash=b.flash>0?Math.max(b.flash,0.8):1.0;b.phase='shrink';b.from=b.rad;b.sfrac=frac==null?shrink:frac;}
-function sizeUpdate(b,dt){if(b.flash>0)b.flash=Math.max(0,b.flash-dt);
- const k=b.sfrac==null?shrink:b.sfrac;
- // shrink by this impact's fraction of size at impact, then grow forever (no max) until the next impact
- if(b.phase==='shrink'){const target=Math.max(0.05,b.from*(1-k));b.rad-=b.from*k/SHRINK_T*dt*sizeSpeed;if(b.rad<=target){b.rad=target;b.phase='grow';}}
- else if(b.phase==='grow'){b.rad+=r*0.2/GROW_T*dt*sizeSpeed;}
- b.rad=Math.max(0.05,Math.min(b.rad,R*0.5));}
-function sphHit(S,frac){S.flash=S.flash>0?Math.max(S.flash,0.8):1.0;S.phase='shrink';S.from=S.rad;S.sfrac=frac==null?sphShrink:frac;}
-function sphUpdate(S,dt){if(S.flash>0)S.flash=Math.max(0,S.flash-dt);
- const k=S.sfrac==null?sphShrink:S.sfrac;
- // shrink by this impact's fraction, then grow back up to the original size R
- if(S.phase==='shrink'){const target=Math.max(1,S.from*(1-k));S.rad-=S.from*k/SHRINK_T*dt*sphSizeSpeed;if(S.rad<=target){S.rad=target;S.phase='grow';}}
- else if(S.phase==='grow'){S.rad+=R*0.2/GROW_T*dt*sphSizeSpeed;if(S.rad>=R){S.rad=R;S.phase='idle';}}
- S.rad=Math.max(1,S.rad);}
+// size easing: s=0 is linear (crisp, no overshoot); s>0 uses power p=1+s.
+// shrink is ease-out (full rate at impact, rate and, for p>1, velocity → 0 at the target).
+// regrow is ease-in-out (starts and ends at 0 rate when s>0). A new impact restarts shrink immediately from the current radius, with no carried velocity.
+function easeOut(t,s){if(t<=0)return 0;if(t>=1)return 1;const p=1+Math.max(0,s);return p<=1+1e-12?t:1-Math.pow(1-t,p);}
+function easeInOut(t,s){if(t<=0)return 0;if(t>=1)return 1;const p=1+Math.max(0,s);if(p<=1+1e-12)return t;return t<.5?.5*Math.pow(2*t,p):1-.5*Math.pow(2*(1-t),p);}
+function sizeBeginGrow(o,minR,maxR,rate){o.phase='grow';o.from=o.rad;o.target=maxR;o.age=0;const d=o.target-o.from;if(d<=1e-12){o.rad=Math.max(minR,Math.min(o.target,maxR));o.phase='idle';o.dur=0;return;}o.dur=d/rate;}
+function sizeStep(o,dt,spd,smooth,minR,maxR,rate){if(o.flash>0)o.flash=Math.max(0,o.flash-dt);
+ if(o.phase==='shrink'){o.age=(o.age||0)+dt*spd;const T=o.dur>1e-12?o.dur:SHRINK_T,t=o.age>=T?1:o.age/T;
+  o.rad=o.from+(o.target-o.from)*easeOut(t,smooth);if(t>=1){o.rad=o.target;sizeBeginGrow(o,minR,maxR,rate);}}
+ else if(o.phase==='grow'){if(o.dur==null||o.target==null){sizeBeginGrow(o,minR,maxR,rate);if(o.phase!=='grow'){o.rad=Math.max(minR,Math.min(o.rad,maxR));return;}}
+  o.age=(o.age||0)+dt*spd;const T=o.dur>1e-12?o.dur:1,t=o.age>=T?1:o.age/T;
+  o.rad=o.from+(o.target-o.from)*easeInOut(t,smooth);if(t>=1){o.rad=o.target;o.phase='idle';}}
+ if(!isFinite(o.rad))o.rad=Math.max(minR,o.from||minR);
+ o.rad=Math.max(minR,Math.min(o.rad,maxR));}
+function hit(b,frac){b.flash=b.flash>0?Math.max(b.flash,0.8):1.0;b.phase='shrink';b.from=b.rad;b.sfrac=frac==null?shrink:frac;b.target=Math.max(0.05,b.from*(1-b.sfrac));b.age=0;b.dur=SHRINK_T;if(b.target>=b.from-1e-12)sizeBeginGrow(b,0.05,R*0.5,r*0.2/GROW_T);}
+function sizeUpdate(b,dt){sizeStep(b,dt,sizeSpeed,ballSmooth,0.05,R*0.5,r*0.2/GROW_T);}
+function sphHit(S,frac){S.flash=S.flash>0?Math.max(S.flash,0.8):1.0;S.phase='shrink';S.from=S.rad;S.sfrac=frac==null?sphShrink:frac;S.target=Math.max(1,S.from*(1-S.sfrac));S.age=0;S.dur=SHRINK_T;if(S.target>=S.from-1e-12)sizeBeginGrow(S,1,R,R*0.2/GROW_T);}
+function sphUpdate(S,dt){sizeStep(S,dt,sphSizeSpeed,sphSmooth,1,R,R*0.2/GROW_T);}
 function massOf(r,q){if(!q)return 1;return Math.pow(Math.max(0.05,r),q);}
 // speed governor: with mass-by-size, growing/shrinking changes mass at fixed velocity and collisions between light and heavy
 // objects can pump speed up without limit. Keep each population's RMS speed within a band around the slider's nominal speed
@@ -180,6 +186,8 @@ function step(dt){
 }
 const spEl=document.getElementById('spd');spEl.oninput=()=>{sizeSpeed=+spEl.value;document.getElementById('spv').textContent=(+spEl.value).toFixed(1);};
 const sszEl=document.getElementById('sspdsz');sszEl.oninput=()=>{sphSizeSpeed=+sszEl.value;document.getElementById('sszv').textContent=(+sszEl.value).toFixed(1);};
+const bsmEl=document.getElementById('bsmooth');bsmEl.oninput=()=>{ballSmooth=+bsmEl.value;document.getElementById('bsmv').textContent=(+bsmEl.value).toFixed(1);};
+const ssmEl=document.getElementById('ssmooth');ssmEl.oninput=()=>{sphSmooth=+ssmEl.value;document.getElementById('ssmv').textContent=(+ssmEl.value).toFixed(1);};
 const bsEl=document.getElementById('bspd');
 bsEl.oninput=()=>{const ns=+bsEl.value;document.getElementById('bsv').textContent=ns.toFixed(1);
  const all=spheres.flatMap(S=>S.balls);
