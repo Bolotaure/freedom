@@ -124,16 +124,20 @@ function bigSound(kind,vol){if(!soundOn||!actx)return;const t=actx.currentTime;i
   tone('sine',196,0,2.2,vol*0.7,t);tone('sine',196*2.32,0,1.4,vol*0.3,t);tone('sine',196*4.25,0,0.7,vol*0.15,t);tone('triangle',98,0,1.0,vol*0.3,t);}
  else{ // soft deep thump when a sphere hits the outer wall
   tone('sine',90,45,0.35,vol,t);tone('triangle',180,90,0.12,vol*0.3,t);}}
-function hit(b){b.flash=b.flash>0?Math.max(b.flash,0.8):1.0;b.phase='shrink';b.from=b.rad;}
+// shrink fraction for A vs B: slider% when equal, more for the bigger, less for the smaller; clamp [0, 0.95]
+function shrinkFrac(ra,rb,k){const s=ra+rb;return Math.max(0,Math.min(0.95,k*(s>1e-9?ra/s:0.5)*2));}
+function hit(b,frac){b.flash=b.flash>0?Math.max(b.flash,0.8):1.0;b.phase='shrink';b.from=b.rad;b.sfrac=frac==null?shrink:frac;}
 function sizeUpdate(b,dt){if(b.flash>0)b.flash=Math.max(0,b.flash-dt);
- // shrink by `shrink` of the size at impact, then grow forever (no max) until the next impact
- if(b.phase==='shrink'){const target=b.from*(1-shrink);b.rad-=b.from*shrink/SHRINK_T*dt*sizeSpeed;if(b.rad<=target){b.rad=target;b.phase='grow';}}
+ const k=b.sfrac==null?shrink:b.sfrac;
+ // shrink by this impact's fraction of size at impact, then grow forever (no max) until the next impact
+ if(b.phase==='shrink'){const target=b.from*(1-k);b.rad-=b.from*k/SHRINK_T*dt*sizeSpeed;if(b.rad<=target){b.rad=target;b.phase='grow';}}
  else if(b.phase==='grow'){b.rad+=r*0.2/GROW_T*dt*sizeSpeed;}
  b.rad=Math.max(0.05,Math.min(b.rad,R*0.5));}
-function sphHit(S){S.flash=S.flash>0?Math.max(S.flash,0.8):1.0;S.phase='shrink';S.from=S.rad;}
+function sphHit(S,frac){S.flash=S.flash>0?Math.max(S.flash,0.8):1.0;S.phase='shrink';S.from=S.rad;S.sfrac=frac==null?sphShrink:frac;}
 function sphUpdate(S,dt){if(S.flash>0)S.flash=Math.max(0,S.flash-dt);
- // shrink by sphShrink of size at impact, then grow back up to the original size R
- if(S.phase==='shrink'){const target=S.from*(1-sphShrink);S.rad-=S.from*sphShrink/SHRINK_T*dt*sphSizeSpeed;if(S.rad<=target){S.rad=target;S.phase='grow';}}
+ const k=S.sfrac==null?sphShrink:S.sfrac;
+ // shrink by this impact's fraction, then grow back up to the original size R
+ if(S.phase==='shrink'){const target=S.from*(1-k);S.rad-=S.from*k/SHRINK_T*dt*sphSizeSpeed;if(S.rad<=target){S.rad=target;S.phase='grow';}}
  else if(S.phase==='grow'){S.rad+=R*0.2/GROW_T*dt*sphSizeSpeed;if(S.rad>=R){S.rad=R;S.phase='idle';}}
  S.rad=Math.max(1,S.rad);}
 function collideSet(list,getR,e,onHit){
@@ -148,12 +152,12 @@ function wall(list,getR,Rw,e,onHit){for(const b of list){const d=Math.hypot(...b
 function step(dt){
  // medium spheres move inside the outer sphere (p aliases c)
  for(const S of spheres){S.p=S.c;for(let k=0;k<3;k++)S.c[k]+=S.v[k]*dt;sphUpdate(S,dt);}
- collideSet(spheres,S=>S.rad,1-sphDamp,(a,b,vn)=>{sphHit(a);sphHit(b);if(collSnd)bigSound('coll',0.08+vn*0.03);});
+ collideSet(spheres,S=>S.rad,1-sphDamp,(a,b,vn)=>{sphHit(a,shrinkFrac(a.rad,b.rad,sphShrink));sphHit(b,shrinkFrac(b.rad,a.rad,sphShrink));if(collSnd)bigSound('coll',0.08+vn*0.03);});
  wall(spheres,S=>S.rad,RO,1-sphDamp,(b,vn)=>{if(outerSnd)bigSound('outer',0.1+vn*0.04);});
  // balls move in their own sphere's frame
  for(const S of spheres){const balls=S.balls;
   for(const b of balls){for(let k=0;k<3;k++)b.p[k]+=b.v[k]*dt;sizeUpdate(b,dt);}
-  collideSet(balls,b=>Math.min(b.rad,S.rad*0.5),1-ballDamp,(a,b,vn)=>{hit(a);hit(b);if(ballSnd)ping(880/((a.rad+b.rad)/2),0.04+vn*0.012);});
+  collideSet(balls,b=>Math.min(b.rad,S.rad*0.5),1-ballDamp,(a,b,vn)=>{hit(a,shrinkFrac(a.rad,b.rad,shrink));hit(b,shrinkFrac(b.rad,a.rad,shrink));if(ballSnd)ping(880/((a.rad+b.rad)/2),0.04+vn*0.012);});
   wall(balls,b=>Math.min(b.rad,S.rad*0.5),S.rad,1-ballDamp,(b,vn)=>{if(wallSnd)ping(330/b.rad,0.02+vn*0.006);});}
 }
 const spEl=document.getElementById('spd');spEl.oninput=()=>{sizeSpeed=+spEl.value;document.getElementById('spv').textContent=(+spEl.value).toFixed(1);};
