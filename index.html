@@ -16,7 +16,8 @@ canvas{display:block;touch-action:none;position:relative;z-index:0}input[type=ra
 <div id="hud"><div id="hudbar"><div class="title">FREEDOM</div><button type="button" id="hudtog" aria-expanded="true">Hide controls</button></div><div id="panel">Drag to rotate, pinch or scroll to zoom.<br><button id="pause">Pause</button><button id="reset">Reset</button><button id="snd">Sound: off</button><br><button id="bsnd">Ball↔ball: on</button><button id="wsnd">Ball→sphere: off</button><button id="osnd">Sphere→outer: on</button><button id="csnd">Sphere↔sphere: on</button><button id="grid">Grid: on</button><br><label>Sound: <select id="sstyle"><option value="ping">Ping</option><option value="marimba">Marimba</option><option value="bell">Bell</option><option value="drop">Water drop</option><option value="click">Wood click</option><option value="synth">Synth</option><option value="gong">Gong</option><option value="bowl">Singing bowl</option><option value="crystal">Crystal</option><option value="kalimba">Kalimba</option><option value="steel">Steel drum</option></select></label><br>
 <label>Shrink on impact: <b id="shv">20</b>%<br><input id="shrink" type="range" min="0" max="80" value="20"></label><br>
 <label>Sphere shrink on impact: <b id="sshv">20</b>%<br><input id="sshrink" type="range" min="0" max="80" value="20"></label><br>
-<label>Size change speed: <b id="spv">1.0</b>x<br><input id="spd" type="range" min="0.1" max="5" step="0.1" value="1"></label><br>
+<label>Ball size change speed: <b id="spv">1.0</b>x<br><input id="spd" type="range" min="0.1" max="5" step="0.1" value="1"></label><br>
+<label>Sphere size change speed: <b id="sszv">1.0</b>x<br><input id="sspdsz" type="range" min="0.1" max="5" step="0.1" value="1"></label><br>
 <label>Ball speed: <b id="bsv">1.0</b>x<br><input id="bspd" type="range" min="0" max="5" step="0.1" value="1"></label><br>
 <label>Sphere speed: <b id="ssv">1.0</b>x<br><input id="sspd" type="range" min="0" max="5" step="0.1" value="1"></label><br>
 <label>Ball damping: <b id="bdv">0</b>%<br><input id="bdamp" type="range" min="0" max="100" value="0"></label><br>
@@ -29,7 +30,7 @@ Total kinetic energy: <span id="ke"></span></div></div>
 const R=10,RO=32,SSPEED=5,r=1,SPEED=8,SHRINK_T=0.35,GROW_T=1.6;
 // skin tone palette [hue, saturation %, lightness %], light to deep
 const SKIN=[[28,60,86],[25,55,78],[30,50,72],[24,48,64],[22,45,56],[26,48,48],[20,42,40],[18,40,32],[16,38,25],[22,35,20]];
-let sphShrink=0.2,NS=4,N=10,shrink=0.2,sizeSpeed=1,ballSpeed=1,sphSpeed=1,ballDamp=0,sphDamp=0;
+let sphShrink=0.2,NS=4,N=10,shrink=0.2,sizeSpeed=1,sphSizeSpeed=1,ballSpeed=1,sphSpeed=1,ballDamp=0,sphDamp=0;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W,H,DPR;
 function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';}
@@ -111,8 +112,8 @@ function sizeUpdate(b,dt){if(b.flash>0)b.flash=Math.max(0,b.flash-dt);
 function sphHit(S){S.flash=S.flash>0?Math.max(S.flash,0.8):1.0;S.phase='shrink';S.from=S.rad;}
 function sphUpdate(S,dt){if(S.flash>0)S.flash=Math.max(0,S.flash-dt);
  // shrink by sphShrink of size at impact, then grow back up to the original size R
- if(S.phase==='shrink'){const target=S.from*(1-sphShrink);S.rad-=S.from*sphShrink/SHRINK_T*dt*sizeSpeed;if(S.rad<=target){S.rad=target;S.phase='grow';}}
- else if(S.phase==='grow'){S.rad+=R*0.2/GROW_T*dt*sizeSpeed;if(S.rad>=R){S.rad=R;S.phase='idle';}}
+ if(S.phase==='shrink'){const target=S.from*(1-sphShrink);S.rad-=S.from*sphShrink/SHRINK_T*dt*sphSizeSpeed;if(S.rad<=target){S.rad=target;S.phase='grow';}}
+ else if(S.phase==='grow'){S.rad+=R*0.2/GROW_T*dt*sphSizeSpeed;if(S.rad>=R){S.rad=R;S.phase='idle';}}
  S.rad=Math.max(1,S.rad);}
 function collideSet(list,getR,e,onHit){
  for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j];
@@ -135,6 +136,7 @@ function step(dt){
   wall(balls,b=>Math.min(b.rad,S.rad*0.5),S.rad,1-ballDamp,(b,vn)=>{if(wallSnd)ping(330/b.rad,0.02+vn*0.006);});}
 }
 const spEl=document.getElementById('spd');spEl.oninput=()=>{sizeSpeed=+spEl.value;document.getElementById('spv').textContent=(+spEl.value).toFixed(1);};
+const sszEl=document.getElementById('sspdsz');sszEl.oninput=()=>{sphSizeSpeed=+sszEl.value;document.getElementById('sszv').textContent=(+sszEl.value).toFixed(1);};
 const bsEl=document.getElementById('bspd');
 bsEl.oninput=()=>{const ns=+bsEl.value;document.getElementById('bsv').textContent=ns.toFixed(1);
  const all=spheres.flatMap(S=>S.balls);
