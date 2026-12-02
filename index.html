@@ -436,16 +436,15 @@ const SBL=lutFill(x=>{const d=1-2*x*x;return 1.15*sstep(0.945,0.985,d)+0.3*Math.
 const ENVL=lutFill(x=>{const ry=x*2-1;let e=0.2+0.7*sstep(-0.35,0.75,ry)+0.12*Math.exp(-(ry-0.02)*(ry-0.02)*50);if(ry<0)e*=0.8+0.2*sstep(-0.8,0,ry);return e;}); // x = (ry+1)/2
 const BKL=lutFill(x=>0.28*sstep(0.8,0.95,x*2-1));                                                                                         // x = (d2+1)/2
 // per-size-bucket table of per-pixel normals, coverage and light-independent terms (computed once per size)
-const TABS=new Map(),SCR={H:new Float32Array(320*320+8),A:new Float32Array(320*320),B:new Float32Array(320*320),C:new Float32Array(320*320),Y:new Float32Array(320*320)};
+const TABS=new Map();
 function getTab(S){let t=TABS.get(S);if(t)return t;
- const Rd=S/2-1,cx=S/2,eta=1/1.5,idx=[],nx=[],ny=[],nz=[],cov=[],rx=[],ry=[],rz=[],tx=[],ty=[],tz=[],mx=[],my=[],mz=[];
- for(let j=0;j<S;j++)for(let i=0;i<S;i++){const px=i+0.5-cx,py=-(j+0.5-cx),dd=Math.hypot(px,py),c=clamp01(Rd-dd+0.5);if(c<=0)continue;
-  const d=Math.min(1,dd/Rd),z=Math.sqrt(Math.max(0,1-d*d));let ux=px/Rd,uy=py/Rd,uz=z;const ul=Math.hypot(ux,uy,uz)||1;ux/=ul;uy/=ul;uz/=ul;
-  idx.push(j*S+i);nx.push(ux);ny.push(uy);nz.push(uz);cov.push(c);rx.push(2*uz*ux);ry.push(2*uz*uy);rz.push(2*uz*uz-1);
-  const tt=eta*uz-Math.sqrt(Math.max(0,1-eta*eta*(1-uz*uz))),qx=tt*ux,qy=tt*uy,qz=-eta+tt*uz,ql=Math.hypot(qx,qy,qz)||1,ex=qx/ql,ey=qy/ql,ez=qz/ql;
-  tx.push(ex);ty.push(ey);tz.push(ez);const sm=Math.max(0,-2*(ux*ex+uy*ey+uz*ez))*0.36;mx.push(ux+ex*sm);my.push(uy+ey*sm);mz.push(uz+ez*sm);}
- const F=a=>Float32Array.from(a);
- t={S,n:idx.length,idx:Int32Array.from(idx),nx:F(nx),ny:F(ny),nz:F(nz),cov:F(cov),rx:F(rx),ry:F(ry),rz:F(rz),tx:F(tx),ty:F(ty),tz:F(tz),mx:F(mx),my:F(my),mz:F(mz)};
+ const Rd=S/2-1,cx=S/2,eta=1/1.5,N0=S*S,idx=new Int32Array(N0),F=()=>new Float32Array(N0),nx=F(),ny=F(),nz=F(),cov=F(),rx=F(),ry=F(),rz=F(),tx=F(),ty=F(),tz=F(),mx=F(),my=F(),mz=F();let n=0;
+ for(let j=0;j<S;j++)for(let i=0;i<S;i++){const px=i+0.5-cx,py=-(j+0.5-cx),dd=Math.sqrt(px*px+py*py),c=clamp01(Rd-dd+0.5);if(c<=0)continue;
+  const d=Math.min(1,dd/Rd),z=Math.sqrt(Math.max(0,1-d*d));let ux=px/Rd,uy=py/Rd,uz=z;const ul=Math.sqrt(ux*ux+uy*uy+uz*uz)||1;ux/=ul;uy/=ul;uz/=ul;
+  idx[n]=j*S+i;nx[n]=ux;ny[n]=uy;nz[n]=uz;cov[n]=c;rx[n]=2*uz*ux;ry[n]=2*uz*uy;rz[n]=2*uz*uz-1;
+  const tt=eta*uz-Math.sqrt(Math.max(0,1-eta*eta*(1-uz*uz))),qx=tt*ux,qy=tt*uy,qz=-eta+tt*uz,ql=Math.sqrt(qx*qx+qy*qy+qz*qz)||1,ex=qx/ql,ey=qy/ql,ez=qz/ql;
+  tx[n]=ex;ty[n]=ey;tz[n]=ez;const sm=Math.max(0,-2*(ux*ex+uy*ey+uz*ez))*0.36;mx[n]=ux+ex*sm;my[n]=uy+ey*sm;mz[n]=uz+ez*sm;n++;}
+ t={S,n,idx:idx.slice(0,n),nx:nx.slice(0,n),ny:ny.slice(0,n),nz:nz.slice(0,n),cov:cov.slice(0,n),rx:rx.slice(0,n),ry:ry.slice(0,n),rz:rz.slice(0,n),tx:tx.slice(0,n),ty:ty.slice(0,n),tz:tz.slice(0,n),mx:mx.slice(0,n),my:my.slice(0,n),mz:mz.slice(0,n)};
  TABS.set(S,t);return t;}
 function hsl2rgb(h,s,l){h=((h%360)+360)%360/360;s=clamp01(s/100);l=clamp01(l/100);const q=l<0.5?l*(1+s):l+s-l*s,p=2*l-q;
  const f=t=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p;};return[f(h+1/3),f(h),f(h-1/3)];}
@@ -468,22 +467,38 @@ function smp(m,u,v){const W=m.w,d=m.d;u-=0.5;v-=0.5;if(v<0)v=0;else if(v>m.h-1.0
  gA=(d[i00]*w00+d[i10]*w10+d[i01]*w01+d[i11]*w11)*k;gB=(d[i00+1]*w00+d[i10+1]*w10+d[i01+1]*w01+d[i11+1]*w11)*k;
  gH=(d[i00+2]*w00+d[i10+2]*w10+d[i01+2]*w01+d[i11+2]*w11)*k;gC=(d[i00+3]*w00+d[i10+3]*w10+d[i01+3]*w01+d[i11+3]*w11)*k;}
 // Fill out (Uint8ClampedArray S*S*4, straight alpha). M = object->view rotation, row-major 3x3.
-function renderBallPixels(out,S,tex,hue,M){
- const kind=KIND[tex]||1,T=getTab(S),mp=getMap(tex),C=texCols(tex,hue),n=T.n,idx=T.idx,nx=T.nx,ny=T.ny,nz=T.nz,cov=T.cov,SPEC=SPECL[tex];
- const lx=L[0],ly=L[1],lz=L[2],hm=Math.hypot(lx,ly,lz+1)||1,hx=lx/hm,hy=ly/hm,hz=(lz+1)/hm;
- const LI=LIGHT.int,lc=LIGHT.col,lr=lc[0]*LI,lg=lc[1]*LI,lb=lc[2]*LI,AM=LIGHT.amb,am=0.2*AM,ar=am*(0.65+0.35*lc[0]),ag=am*(0.65+0.35*lc[1]),ab=am*(0.65+0.35*lc[2]);
- const m0=M[0],m1=M[1],m2=M[2],m3=M[3],m4=M[4],m5=M[5],m6=M[6],m7=M[7],m8=M[8],U=mp.w/6.283185307,V=mp.h/3.141592654,PI=3.141592654;
- out.fill(0);
- if(kind===3){const bs=C.base,b0=bs[0],b1=bs[1],b2=bs[2],rm=C.rim[0]*0.2,rx=T.rx,ry=T.ry,rz=T.rz;
-  for(let k=0;k<n;k++){const x=nx[k],y=ny[k],z=nz[k],oy=m1*x+m4*y+m7*z;
-   smp(mp,(Math.atan2(m2*x+m5*y+m8*z,m0*x+m3*y+m6*z)+PI)*U,Math.acos(oy<-1?-1:oy>1?1:oy)*V);const A=gA,d=Math.max(0,x*lx+y*ly+z*lz),o=1-z,fr=o*o*o;
+// ---- fast trig (max error ~1e-4 rad, far below one map texel) ----
+function fatan2(y,x){const ax=x<0?-x:x,ay=y<0?-y:y;let t;if(ax>=ay){if(ax===0)return 0;t=ay/ax;}else t=ax/ay;const s=t*t;
+ let a=t*(0.9998660+s*(-0.3302995+s*(0.1801410+s*(-0.0851330+s*0.0208351))));if(ay>ax)a=1.5707963-a;if(x<0)a=3.1415927-a;return y<0?-a:a;}
+function facos(c){if(c<-1)c=-1;else if(c>1)c=1;const x=c<0?-c:c,r=Math.sqrt(1-x)*(1.5707288+x*(-0.2121144+x*(0.0742610+x*-0.0187293)));return c<0?3.1415927-r:r;}
+const SS=[1.5,3,5,8,12,17];
+// ---- a render job = resumable per-pixel work: init, then run in slices (pass 1 map sampling, pass 2 lighting) ----
+function newJob(){return{sc:{H:new Float32Array(320*320+8),A:new Float32Array(320*320),B:new Float32Array(320*320),C:new Float32Array(320*320),Y:new Float32Array(320*320)},phase:4,k:0,n:0,units:0};}
+const J0=newJob(),SCR=J0.sc;
+function jobInit(job,out,S,tex,hue,M){
+ const kind=KIND[tex]||1,T=getTab(S),mp=getMap(tex),C=texCols(tex,hue),lc=LIGHT.col;
+ job.out=out;job.S=S;job.tex=tex;job.kind=kind;job.T=T;job.mp=mp;job.C=C;job.n=T.n;job.idx=T.idx;job.nx=T.nx;job.ny=T.ny;job.nz=T.nz;job.cov=T.cov;job.SPEC=SPECL[tex];
+ const lx=L[0],ly=L[1],lz=L[2],hm=Math.hypot(lx,ly,lz+1)||1;job.lx=lx;job.ly=ly;job.lz=lz;job.hx=lx/hm;job.hy=ly/hm;job.hz=(lz+1)/hm;
+ const LI=LIGHT.int,AM=LIGHT.amb,am=0.2*AM;job.LI=LI;job.lc=[lc[0],lc[1],lc[2]];job.lr=lc[0]*LI;job.lg=lc[1]*LI;job.lb=lc[2]*LI;job.AM=AM;
+ job.ar=am*(0.65+0.35*lc[0]);job.ag=am*(0.65+0.35*lc[1]);job.ab=am*(0.65+0.35*lc[2]);
+ job.m0=M[0];job.m1=M[1];job.m2=M[2];job.m3=M[3];job.m4=M[4];job.m5=M[5];job.m6=M[6];job.m7=M[7];job.m8=M[8];job.U=mp.w/6.283185307;job.V=mp.h/3.141592654;
+ const rel=S>16?FX.relief:0;job.rel=rel;job.bump=rel>0;job.full=job.bump&&S>=40;job.sstepsN=S>=96?6:4;job.stepScale=Math.max(0.5,S/96);job.cavK=Math.min(1,rel);job.f0=C.f0;job.hs=rel*(S/2-1)*(AMP[tex]||0.1);
+ out.fill(0);job.k=0;job.phase=kind===3?3:kind===5?5:1;job.units=0;
+ if(job.phase===1)job.sc.H.fill(-1e9,0,S*S);}
+function passPearl(job,k0,k1){
+ const {out,S,tex,kind,T,mp,C,n,idx,nx,ny,nz,cov,SPEC,lx,ly,lz,hx,hy,hz,LI,lc,lr,lg,lb,AM,ar,ag,ab,m0,m1,m2,m3,m4,m5,m6,m7,m8,U,V}=job,PI=3.141592654;
+ const bs=C.base,b0=bs[0],b1=bs[1],b2=bs[2],rm=C.rim[0]*0.2,rx=T.rx,ry=T.ry,rz=T.rz;
+  for(let k=k0;k<k1;k++){const x=nx[k],y=ny[k],z=nz[k],oy=m1*x+m4*y+m7*z;
+   smp(mp,(fatan2(m2*x+m5*y+m8*z,m0*x+m3*y+m6*z)+PI)*U,facos(oy<-1?-1:oy>1?1:oy)*V);const A=gA,d=Math.max(0,x*lx+y*ly+z*lz),o=1-z,fr=o*o*o;
    const nh=x*hx+y*hy+z*hz,sp=lut(SPEC,nh>=1?0:nh<=0?1:Math.sqrt(1-nh))*LI+fr*rm,ph=fr*1.2+A*1.1+o*0.5+d*0.2,f=0.12+0.38*fr+0.1*(A-0.3),pl=0.42*AM+0.62*d*LI+0.14*A,p=idx[k]*4;
    out[p]=((b0*(1-f)+(0.5+0.5*Math.cos(6.283185307*ph))*f)*pl+sp*lc[0])*255;out[p+1]=((b1*(1-f)+(0.5+0.5*Math.cos(6.283185307*(ph+0.33)))*f)*pl+sp*lc[1])*255;out[p+2]=((b2*(1-f)+(0.5+0.5*Math.cos(6.283185307*(ph+0.67)))*f)*pl+sp*lc[2])*255;out[p+3]=cov[k]*255;}
-  return;}
- if(kind===5){const c1=C.tint,c2=C.tint2,mxs=T.mx,mys=T.my,mzs=T.mz,rxs=T.rx,rys=T.ry,rzs=T.rz,txs=T.tx,tys=T.ty,tzs=T.tz;
-  for(let k=0;k<n;k++){const qx=mxs[k],qy=mys[k],qz=mzs[k];
+}
+function passGlass(job,k0,k1){
+ const {out,S,tex,kind,T,mp,C,n,idx,nx,ny,nz,cov,SPEC,lx,ly,lz,hx,hy,hz,LI,lc,lr,lg,lb,AM,ar,ag,ab,m0,m1,m2,m3,m4,m5,m6,m7,m8,U,V}=job,PI=3.141592654;
+ const c1=C.tint,c2=C.tint2,mxs=T.mx,mys=T.my,mzs=T.mz,rxs=T.rx,rys=T.ry,rzs=T.rz,txs=T.tx,tys=T.ty,tzs=T.tz;
+  for(let k=k0;k<k1;k++){const qx=mxs[k],qy=mys[k],qz=mzs[k];
    const qx2=m0*qx+m3*qy+m6*qz,qy2=m1*qx+m4*qy+m7*qz,qz2=m2*qx+m5*qy+m8*qz,il=1/(Math.sqrt(qx2*qx2+qy2*qy2+qz2*qz2)||1),cy=qy2*il;
-   smp(mp,(Math.atan2(qz2,qx2)+PI)*U,Math.acos(cy<-1?-1:cy>1?1:cy)*V);
+   smp(mp,(fatan2(qz2,qx2)+PI)*U,facos(cy<-1?-1:cy>1?1:cy)*V);
    const a1=gA,sw=a1+gB*0.7>1?1:a1+gB*0.7,x=nx[k],y=ny[k],z=nz[k],d=Math.max(0,x*lx+y*ly+z*lz),o=1-z,fr=o*o*o,nh=x*hx+y*hy+z*hz,sp=lut(SPEC,nh>=1?0:nh<=0?1:Math.sqrt(1-nh))*LI;
    const ct=-(txs[k]*lx+tys[k]*ly+tzs[k]*lz),ca=ct>0?ct*ct*ct*ct*ct*LI:0,lum=0.2*AM+0.86*d*LI,body=0.55+0.5*lum,w1=a1/(sw+1e-3),w2=1-w1;
    const rd=rxs[k]*lx+rys[k]*ly+rzs[k]*lz,ev=(lut(ENVL,(rys[k]+1)*0.5)+lut(BKL,(rxs[k]*0.62-rys[k]*0.3+rzs[k]*0.72+1)*0.5))*AM+lut(SBL,Math.sqrt(Math.max(0,(1-rd)*0.5)))*LI;
@@ -493,17 +508,18 @@ function renderBallPixels(out,S,tex,hue,M){
    const B=(1.0*cl*ic+(c1[2]*w1+c2[2]*w2)*body*sw+rim+sp+ca*0.5*(0.6+c1[2]*0.4))*lc[2];
    let al=0.1+0.17*d*LI+0.6*sw+0.7*fr+0.55*sp+0.22*ca;al=al>1?1:al;
    out[p]=R*255;out[p+1]=G*255;out[p+2]=B*255;out[p+3]=al*cov[k]*255;}
-  return;}
- // ---- relief textures: pass 1 = sample the map and build the height buffer ----
- const rel=S>16?FX.relief:0,Rpx=S/2-1,hs=rel*Rpx*(AMP[tex]||0.1),SA=SCR.A,SB=SCR.B,SC=SCR.C,SH=SCR.H,SY=SCR.Y;
- SH.fill(-1e9,0,S*S);
- for(let k=0;k<n;k++){const x=nx[k],y=ny[k],z=nz[k],oy=m1*x+m4*y+m7*z;
-  smp(mp,(Math.atan2(m2*x+m5*y+m8*z,m0*x+m3*y+m6*z)+PI)*U,Math.acos(oy<-1?-1:oy>1?1:oy)*V);
+}
+function pass1(job,k0,k1){
+ const {out,S,tex,kind,T,mp,C,n,idx,nx,ny,nz,cov,SPEC,lx,ly,lz,hx,hy,hz,LI,lc,lr,lg,lb,AM,ar,ag,ab,m0,m1,m2,m3,m4,m5,m6,m7,m8,U,V}=job,PI=3.141592654;
+ const {rel,bump,full,sstepsN,stepScale,cavK,f0,hs}=job,SA=job.sc.A,SB=job.sc.B,SC=job.sc.C,SH=job.sc.H,SY=job.sc.Y;
+ for(let k=k0;k<k1;k++){const x=nx[k],y=ny[k],z=nz[k],oy=m1*x+m4*y+m7*z;
+  smp(mp,(fatan2(m2*x+m5*y+m8*z,m0*x+m3*y+m6*z)+PI)*U,facos(oy<-1?-1:oy>1?1:oy)*V);
   SA[k]=gA;SB[k]=gB;SC[k]=gC;SY[k]=oy;SH[idx[k]]=(gH-0.5)*hs;}
- // ---- pass 2 = bump normal, cavity occlusion, horizon shadow toward the light, lighting ----
- const bump=rel>0,full=bump&&S>=40,sstepsN=S>=96?6:4,stepScale=Math.max(0.5,S/96),SS=[1.5,3,5,8,12,17];
- const cavK=Math.min(1,rel),f0=C.f0;
- for(let k=0;k<n;k++){const x=nx[k],y=ny[k],z=nz[k],p0=idx[k];
+}
+function pass2(job,k0,k1){
+ const {out,S,tex,kind,T,mp,C,n,idx,nx,ny,nz,cov,SPEC,lx,ly,lz,hx,hy,hz,LI,lc,lr,lg,lb,AM,ar,ag,ab,m0,m1,m2,m3,m4,m5,m6,m7,m8,U,V}=job,PI=3.141592654;
+ const {rel,bump,full,sstepsN,stepScale,cavK,f0,hs}=job,SA=job.sc.A,SB=job.sc.B,SC=job.sc.C,SH=job.sc.H,SY=job.sc.Y;
+ for(let k=k0;k<k1;k++){const x=nx[k],y=ny[k],z=nz[k],p0=idx[k];
   let nxp=x,nyp=y,nzp=z,sh=0,occl=1;
   if(bump){const hc=SH[p0];let hl=SH[p0-1],hr=SH[p0+1],hu=p0>=S?SH[p0-S]:-1e9,hd=SH[p0+S];
    if(!(hl>-1e8))hl=hc;if(!(hr>-1e8))hr=hc;if(!(hu>-1e8))hu=hc;if(!(hd>-1e8))hd=hc;
@@ -536,6 +552,16 @@ function renderBallPixels(out,S,tex,hue,M){
    R=(e0+(dc[0]-e0)*dkm)*dr+spc*lc[0];G=(e1+(dc[1]-e1)*dkm)*dg+spc*lc[1];B=(e2+(dc[2]-e2)*dkm)*db+spc*lc[2];}
   out[p]=R*255;out[p+1]=G*255;out[p+2]=B*255;out[p+3]=cov[k]*255;}
 }
+// run up to maxUnits pixel-passes (and maxMs of wall clock when a clock exists); returns true when the job is finished
+function jobRun(job,maxUnits,maxMs){const clk=typeof performance!=='undefined'&&performance.now?performance:null,t0=clk?clk.now():0;let used=0;
+ while(job.phase!==4&&used<maxUnits){const ph=job.phase,k0=job.k,k1=Math.min(job.n,k0+1536);
+  if(ph===3)passPearl(job,k0,k1);else if(ph===5)passGlass(job,k0,k1);else if(ph===1)pass1(job,k0,k1);else pass2(job,k0,k1);
+  used+=k1-k0;job.units+=k1-k0;job.k=k1;
+  if(k1>=job.n){job.k=0;if(ph===1)job.phase=2;else job.phase=4;}
+  if(clk&&maxMs&&job.phase!==4&&clk.now()-t0>maxMs)break;}
+ return job.phase===4;}
+function jobTotal(job){return job.kind===3||job.kind===5?job.n:job.n*2;}
+function renderBallPixels(out,S,tex,hue,M){jobInit(J0,out,S,tex,hue,M);jobRun(J0,1e9,0);}
 // quaternion helpers; q=[w,x,y,z]
 function qmat(q){const w=q[0],x=q[1],y=q[2],z=q[3];
  return[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y),2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x),2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)];}
@@ -571,35 +597,71 @@ function smoothCols(hue){const[h,sa,li]=hue;
  if(smVer!==LIGHT.ver){smC.clear();smVer=LIGHT.ver;}const key=h+','+sa+','+li;let c=smC.get(key);if(c)return c;
  const I=LIGHT.int,A=LIGHT.amb,lc=LIGHT.col,f=(l,k)=>{const r=hsl2rgb(h,sa,Math.max(0,Math.min(100,l)));return`rgb(${Math.min(255,r[0]*lc[0]*k*255)|0},${Math.min(255,r[1]*lc[1]*k*255)|0},${Math.min(255,r[2]*lc[2]*k*255)|0})`;};
  c=[f(Math.min(97,li+18*I),1),f(li*(1+(I-1)*0.35),1),f(li*0.3*(0.5+0.5*A),1)];if(smC.size>300)smC.clear();smC.set(key,c);return c;}
-// ---- sprite manager: one small offscreen canvas per textured ball, refreshed at a reduced rate ----
-let frameNo=0,texBudget=36000,texLeft=36000,texCap=96,texQ=1,spinDt=0.0167,emaDt=0.0167,VM=[1,0,0,0,1,0,0,0,1];
-const SPR_CAPS=[12,16,24,32,48,64,96,128,192,256,320],CAPLV=[96,128,192,256,320],LOADMAX=125000;
-// demand-driven sprite cap: one huge ball gets 320 px, several huge balls share the pixel budget (balls small on screen never need more)
-const NEEDPX=new Float32Array(4096),NEEDW=new Float32Array(4096);let nNeed=0,capLv=4;
-function capLoad(lv){let sum=0;for(let i=0;i<nNeed;i++){let p=NEEDPX[i];if(p>lv)p=lv;if(p<12)p=12;const ev=Math.max(1,Math.min(10,Math.round(70/(p*0.5*NEEDW[i]))));sum+=p*p/ev;}return sum;}
-function pickCap(){let k=capLv;while(k>0&&capLoad(CAPLV[k])>LOADMAX*1.1)k--;while(k<4&&capLoad(CAPLV[k+1])<=LOADMAX*0.85)k++;capLv=k;texCap=CAPLV[k];nNeed=0;}
-function capEff(){const lim=texCap*texQ;let c=SPR_CAPS[0];for(const v of SPR_CAPS)if(v<=lim+0.5)c=v;return Math.max(c,Math.min(96,texCap));}
+// ---- sprite manager: one offscreen canvas per textured ball; big sprites are rendered in slices over several frames (back buffer, then swap) within a per-frame millisecond budget ----
+const MOB=(typeof navigator!=='undefined'&&navigator.maxTouchPoints>0)||(typeof devicePixelRatio!=='undefined'&&devicePixelRatio>=3);
+let frameNo=0,msBase=MOB?4:5,texBudget=msBase,texLeft=msBase,texCap=MOB?192:320,texQ=1,spinDt=0.0167,emaDt=0.0167,VM=[1,0,0,0,1,0,0,0,1];
+let pxMs=MOB?0.00028:0.00016,fMs=0,fUnits=0;      // measured cost of one pixel-pass (ms), refined from real timings
+const SPR_CAPS=[12,16,24,32,48,64,96,128,192,256,320],CAPLV=[96,128,192,256,320],CHUNK_S=96,MAXJOBS=6,MINU=3072;
+const JOBPOOL=[];let jobsActive=0,SCRX=null;
+function nowMs(){return typeof performance!=='undefined'&&performance.now?performance.now():0;}
+function jobUnits(S){const k=KIND[ballTex];return S*S*0.785*(k===3||k===5?1:2);}
+function putUnits(S){return S*S*0.12;}
+function estMs(S){return(jobUnits(S)+putUnits(S))*pxMs;}
+function sprCost(S){return estMs(S);}
+function evOf(p,w){return Math.max(1,Math.min(12,Math.round((p>=128?160:70)/(p*0.5*w))));}
+// demand-driven sprite cap: the largest size whose rendering load (ms per frame, at the rate the rim needs) fits the budget
+const NEEDPX=new Float32Array(4096),NEEDW=new Float32Array(4096);let nNeed=0,capLv=MOB?2:4;
+function capLoad(lv){let sum=0;for(let i=0;i<nNeed;i++){let p=NEEDPX[i];if(p>lv)p=lv;if(p<12)p=12;sum+=estMs(p)/evOf(p,NEEDW[i]);}return sum;}
+function pickCap(){let k=capLv;while(k>0&&capLoad(CAPLV[k])>msBase*1.1)k--;while(k<4&&capLoad(CAPLV[k+1])<=msBase*0.85)k++;capLv=k;texCap=CAPLV[k];nNeed=0;}
+function capEff(){const lim=texCap*texQ;let c=SPR_CAPS[0];for(const v of SPR_CAPS)if(v<=lim+0.5)c=v;return Math.max(c,Math.min(32,texCap));}
 function sprBucket(px,prev){const caps=SPR_CAPS,ce=capEff();let b=caps[caps.length-1];for(let i=0;i<caps.length;i++)if(px<=caps[i]){b=caps[i];break;}if(b>ce)b=ce;
- if(prev&&prev>0){const p=prev>ce?ce:prev;if(b===p)return p;const i=caps.indexOf(p);if(b>p){if(px<p+Math.max(3,p*0.12))return p;const up=i<0?b:caps[Math.min(caps.length-1,i+1)];return up>ce?ce:up;}if(px>b-Math.max(2,b*0.12))return p;return i<=0?12:caps[i-1];}return b;}
-function sprCost(S){return Math.min(S*S*(HAS_H[ballTex]&&S>16?1.5:0.8),texBudget*0.6);}
-// refresh interval (frames) so that the rim of the ball moves about one pixel between two images: the smaller or slower the ball, the rarer the update
-function sprEvery(S,b){const w=b&&b.w?Math.hypot(b.w[0],b.w[1],b.w[2])*Math.min(2,ballSpeed)+0.25:1;return Math.max(1,Math.min(10,Math.round(70/(S*0.5*w))));}
+  if(prev&&prev>0){const p=prev>ce?ce:prev;if(b===p)return p;const i=caps.indexOf(p);if(b>p){if(px<p+Math.max(3,p*0.12))return p;return b;}if(px>b-Math.max(2,b*0.12))return p;return i<=0?12:caps[i-1];}return b;}
+// refresh interval (frames): the rim of the ball moves about one pixel (two for big sprites) between two images; the smaller or slower the ball, the rarer the update
+function sprEvery(S,b){const w=b&&b.w?Math.hypot(b.w[0],b.w[1],b.w[2])*Math.min(2,ballSpeed)+0.25:1;return evOf(S,w);}
+function rimMoved(t,b){const q=t.q,r=b.q;if(!q||!r)return 99;let d=Math.abs(q[0]*r[0]+q[1]*r[1]+q[2]*r[2]+q[3]*r[3]);if(d>1)d=1;return 2*Math.acos(d)*t.S*0.5;}
+function newImageData(S){if(!SCRX){const c=document.createElement('canvas');c.width=c.height=1;SCRX=c.getContext('2d');}return SCRX.createImageData(S,S);}
+function releaseJob(t){if(t&&t.job){t.job.job.phase=4;JOBPOOL.push(t.job.job);t.job=null;jobsActive=Math.max(0,jobsActive-1);}}
+// pre-build per-size tables and the first job buffers a little ahead of need, one per frame, so that growing a sprite never costs a hitch
+function warmUp(){if(ballTex==='smooth'||!mapReady(ballTex))return;if(!JOBPOOL.length&&jobsActive===0&&texLeft>1){JOBPOOL.push(newJob());texLeft-=0.6;return;}
+  const lim=CAPLV[Math.min(4,capLv+1)];for(const c of SPR_CAPS){if(c>lim)break;if(!TABS.has(c)){const est=c*c*0.00007;if(texLeft>est+0.5){getTab(c);texLeft-=est;}return;}}}
+function frameWorkMeasured(){if(fUnits>8000&&fMs>0){const m=fMs/fUnits;pxMs=Math.min(0.002,Math.max(0.00004,pxMs*0.85+m*0.15));}fUnits=fMs=0;}
+// advance a running job by this frame's share of the budget (at least a small slice so that it always progresses); swap the back buffer in when done
+function runJob(t,b){const jb=t.job,job=jb.job;let units=Math.floor(Math.max(0,texLeft)/pxMs);if(units<MINU)units=MINU;
+  const t0=nowMs(),u0=job.units;let done=jobRun(job,units,Math.max(1,texLeft*1.5+0.5)),ran=job.units-u0;
+  if(done){const S=jb.S;let cv=t.cv,x=t.x;
+   if(S!==t.S){cv=document.createElement('canvas');cv.width=cv.height=S;x=cv.getContext('2d');t.fx=null;}
+   x.putImageData(jb.id,0,0);ran+=putUnits(S);
+   t.spare=S===t.S?t.id:null;t.cv=cv;t.x=x;t.id=jb.id;t.S=S;t.q=jb.q;t.lr=jb.lr;t.key=jb.key;t.le=jb.le;t.ev=sprEvery(S,b);t.f=frameNo-((b.ph|0)%t.ev);releaseJob(t);}
+  fMs+=nowMs()-t0;fUnits+=ran;texLeft-=ran*pxMs;return t.cv;}
 function texSprite(b,hue,rad){
- if(typeof document==='undefined'||!document.createElement||!b.q)return b.tx?b.tx.cv:null;
- if(!mapReady(ballTex)){requestBake(ballTex);return b.tx?b.tx.cv:null;}
- const S=sprBucket(Math.max(0,rad*2*DPR),b.tx&&b.tx.S),key=ballTex+'|'+Math.round(hue[0])+','+Math.round(hue[1])+','+Math.round(hue[2]);let t=b.tx,cost=sprCost(S);
- if(t&&t.S===S&&t.key===key&&t.le===LIGHT.epoch&&frameNo-t.f<t.ev)return t.cv;
- if(t&&texLeft<cost&&!(frameNo-t.f>2*t.ev+2))return t.cv;     // over budget: keep last image; a starving sprite is still refreshed every few frames
- let useS=S,useCost=cost;
- if(!t&&texLeft<cost){useS=12;for(const c of SPR_CAPS){if(c>S||c>capEff())break;const ct=sprCost(c);if(ct<=Math.max(0,texLeft)||c===12){useS=c;useCost=ct;}}}
- try{if(!t){const cv=document.createElement('canvas');cv.width=cv.height=useS;const x=cv.getContext('2d');if(!x||!x.createImageData)return null;
-   t={cv,x,id:x.createImageData(useS,useS),S:useS,key,f:0,ev:1};b.tx=t;}
-  else if(t.S!==useS){const cv=document.createElement('canvas');cv.width=cv.height=useS;const x=cv.getContext('2d');if(!x||!x.createImageData)return t.cv;
-   const id=x.createImageData(useS,useS);const qv=stepVisQ(b,useS,frameNo-(t.lr||frameNo));renderBallPixels(id.data,useS,ballTex,hue,mmul(VM,qmat(qv)));x.putImageData(id,0,0);t.q=qv.slice();t.lr=frameNo;
-   t.cv=cv;t.x=x;t.id=id;t.S=useS;t.fx=null;t.key=key;t.le=LIGHT.epoch;t.ev=sprEvery(useS,b);t.f=frameNo-((b.ph|0)%t.ev);texLeft-=useCost;return t.cv;}
-  const qv=stepVisQ(b,t.S,frameNo-(t.lr||frameNo));renderBallPixels(t.id.data,t.S,ballTex,hue,mmul(VM,qmat(qv)));t.x.putImageData(t.id,0,0);t.q=qv.slice();t.lr=frameNo;
-  t.key=key;t.le=LIGHT.epoch;t.ev=sprEvery(t.S,b);t.f=frameNo-((b.ph|0)%t.ev);texLeft-=useCost;return t.cv;}catch(err){return t&&t.cv?t.cv:null;}}
-function dropSprites(){for(const S of spheres)for(const b of S.balls)b.tx=null;}
+  if(typeof document==='undefined'||!document.createElement||!b.q)return b.tx?b.tx.cv:null;
+  if(!mapReady(ballTex)){requestBake(ballTex);return b.tx?b.tx.cv:null;}
+  let t=b.tx;
+  try{
+   if(t&&t.job)return runJob(t,b);
+   const S=sprBucket(Math.max(0,rad*2*DPR),t&&t.S),key=ballTex+'|'+Math.round(hue[0])+','+Math.round(hue[1])+','+Math.round(hue[2]);
+   if(!t){   // first image: a degraded size that fits the budget; it grows later through ordinary jobs
+    const lim=Math.max(0.03,Math.min(texLeft,2.5));let useS=12;for(const c of SPR_CAPS){if(c>S||c>capEff())break;if(c<=12||estMs(c)<=lim)useS=c;}
+    const cv=document.createElement('canvas');cv.width=cv.height=useS;const x=cv.getContext('2d');if(!x||!x.createImageData)return null;
+    const qv=stepVisQ(b,useS,1),id=x.createImageData(useS,useS);jobInit(J0,id.data,useS,ballTex,hue,mmul(VM,qmat(qv)));jobRun(J0,1e9,0);x.putImageData(id,0,0);
+    t=b.tx={cv,x,id,S:useS,key,f:0,ev:1,le:LIGHT.epoch,q:qv.slice(),lr:frameNo,fx:null,spare:null,job:null};t.ev=sprEvery(useS,b);t.f=frameNo-((b.ph|0)%t.ev);
+    const u=jobUnits(useS)+putUnits(useS);fUnits+=u;texLeft-=u*pxMs;return cv;}
+   const changed=t.S!==S||t.key!==key||t.le!==LIGHT.epoch,age=frameNo-t.f,starving=age>2*t.ev+2;
+   if(!changed){if(age<t.ev)return t.cv;if(rimMoved(t,b)<0.8)return t.cv;}   // not due, or the ball has hardly turned: keep the image
+   if(S<CHUNK_S){   // small sprite: rendered at once when the budget allows (a starving one is refreshed anyway, within a hard limit)
+    if(texLeft<estMs(S)&&!(starving&&texLeft>-2*msBase))return t.cv;
+    const qv=stepVisQ(b,S,frameNo-(t.lr||frameNo));let cv=t.cv,x=t.x,id=t.id;
+    if(S!==t.S){cv=document.createElement('canvas');cv.width=cv.height=S;x=cv.getContext('2d');if(!x||!x.createImageData)return t.cv;id=x.createImageData(S,S);}
+    const t0=nowMs();jobInit(J0,id.data,S,ballTex,hue,mmul(VM,qmat(qv)));jobRun(J0,1e9,0);x.putImageData(id,0,0);fMs+=nowMs()-t0;
+    if(S!==t.S){t.cv=cv;t.x=x;t.id=id;t.S=S;t.fx=null;t.spare=null;}
+    t.q=qv.slice();t.lr=frameNo;t.key=key;t.le=LIGHT.epoch;t.ev=sprEvery(S,b);t.f=frameNo-((b.ph|0)%t.ev);const u=jobUnits(S)+putUnits(S);fUnits+=u;texLeft-=u*pxMs;return t.cv;}
+   // big sprite: start a sliced job (at most MAXJOBS at a time, none when the budget is spent unless the sprite is starving)
+   if((texLeft<=0&&!starving)||jobsActive>=MAXJOBS)return t.cv;
+   const qv=stepVisQ(b,S,frameNo-(t.lr||frameNo)),jobO=JOBPOOL.pop()||newJob(),id=(t.spare&&t.spare.width===S)?t.spare:newImageData(S);t.spare=null;
+   jobInit(jobO,id.data,S,ballTex,hue,mmul(VM,qmat(qv)));t.job={job:jobO,id,S,q:qv.slice(),lr:frameNo,key,le:LIGHT.epoch};jobsActive++;
+   return runJob(t,b);
+  }catch(err){if(t&&t.job)releaseJob(t);return t&&t.cv?t.cv:null;}}
+function dropSprites(){for(const S of spheres)for(const b of S.balls){if(b.tx)releaseJob(b.tx);b.tx=null;}}
 function drawFlash(q,rad,w){if(!(w>0.001))return;const g2=ctx.createRadialGradient(q.x+L[0]*rad*0.45,q.y-L[1]*rad*0.45,rad*0.05,q.x,q.y,rad);
  g2.addColorStop(0,'hsl(0,90%,88%)');g2.addColorStop(0.35,'hsl(0,85%,52%)');g2.addColorStop(1,'hsl(0,80%,16%)');
  ctx.globalAlpha=w;ctx.fillStyle=g2;ctx.beginPath();ctx.arc(q.x,q.y,rad,0,6.2832);ctx.fill();ctx.globalAlpha=1;}
@@ -649,9 +711,9 @@ function drawSun(){if(!LIGHT.sun)return;const P=[L[0]*42,L[1]*42,L[2]*42],D=dist
  ctx.fillStyle=g2;ctx.beginPath();ctx.arc(q.x,q.y,rc,0,6.2832);ctx.fill();ctx.globalCompositeOperation='source-over';}
 let last=performance.now();
 function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;let dt=Math.min(raw,0.05);last=t;
- frameNo++;spinDt=dt;if(raw>0&&raw<0.5){emaDt=emaDt*0.9+raw*0.1;if(emaDt>0.026)texQ=Math.max(0.5,texQ*0.995);else if(emaDt<0.019)texQ=Math.min(1,texQ*1.002);if(emaDt>0.03)texBudget=Math.max(6000,texBudget*0.9);else if(emaDt<0.0185)texBudget=Math.min(110000,texBudget*1.02);}texLeft=texBudget;
+ frameNo++;spinDt=dt;frameWorkMeasured();if(raw>0&&raw<0.5){emaDt=emaDt*0.9+raw*0.1;if(emaDt>0.0195)texQ=Math.max(0.35,texQ*0.985);else if(emaDt<0.0175)texQ=Math.min(1,texQ*1.002);}texBudget=msBase*texQ;texLeft=texBudget;
  if(LIGHT.orbit){LIGHT.az+=dt*15;if(LIGHT.az>180)LIGHT.az-=360;applyLight(true);if((frameNo&7)===0){laziEl.value=Math.round(LIGHT.az);laziV.textContent=Math.round(LIGHT.az);}}
- if(ballTex!=='smooth'){bakeTick(6);pickCap();}
+ if(ballTex!=='smooth'){bakeTick(6);pickCap();warmUp();}
  if(!paused)for(let k=0;k<8;k++)step(dt/8);if(auto)yaw+=dt*0.15;
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
  if(ballTex!=='smooth')VM=viewMat();
