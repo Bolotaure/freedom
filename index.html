@@ -133,14 +133,14 @@ function hit(b,frac){b.flash=b.flash>0?Math.max(b.flash,0.8):1.0;b.phase='shrink
 function sizeUpdate(b,dt){if(b.flash>0)b.flash=Math.max(0,b.flash-dt);
  const k=b.sfrac==null?shrink:b.sfrac;
  // shrink by this impact's fraction of size at impact, then grow forever (no max) until the next impact
- if(b.phase==='shrink'){const target=b.from*(1-k);b.rad-=b.from*k/SHRINK_T*dt*sizeSpeed;if(b.rad<=target){b.rad=target;b.phase='grow';}}
+ if(b.phase==='shrink'){const target=Math.max(0.05,b.from*(1-k));b.rad-=b.from*k/SHRINK_T*dt*sizeSpeed;if(b.rad<=target){b.rad=target;b.phase='grow';}}
  else if(b.phase==='grow'){b.rad+=r*0.2/GROW_T*dt*sizeSpeed;}
  b.rad=Math.max(0.05,Math.min(b.rad,R*0.5));}
 function sphHit(S,frac){S.flash=S.flash>0?Math.max(S.flash,0.8):1.0;S.phase='shrink';S.from=S.rad;S.sfrac=frac==null?sphShrink:frac;}
 function sphUpdate(S,dt){if(S.flash>0)S.flash=Math.max(0,S.flash-dt);
  const k=S.sfrac==null?sphShrink:S.sfrac;
  // shrink by this impact's fraction, then grow back up to the original size R
- if(S.phase==='shrink'){const target=S.from*(1-k);S.rad-=S.from*k/SHRINK_T*dt*sphSizeSpeed;if(S.rad<=target){S.rad=target;S.phase='grow';}}
+ if(S.phase==='shrink'){const target=Math.max(1,S.from*(1-k));S.rad-=S.from*k/SHRINK_T*dt*sphSizeSpeed;if(S.rad<=target){S.rad=target;S.phase='grow';}}
  else if(S.phase==='grow'){S.rad+=R*0.2/GROW_T*dt*sphSizeSpeed;if(S.rad>=R){S.rad=R;S.phase='idle';}}
  S.rad=Math.max(1,S.rad);}
 function massOf(r,q){if(!q)return 1;return Math.pow(Math.max(0.05,r),q);}
