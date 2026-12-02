@@ -38,6 +38,7 @@ Total kinetic energy: <span id="ke"></span>
 <label><span>Ball size change speed: <b id="spv">1.0</b>x</span><input id="spd" type="range" min="0.1" max="5" step="0.1" value="1"></label>
 <label><span>Ball speed: <b id="bsv">1.0</b>x</span><input id="bspd" type="range" min="0" max="5" step="0.1" value="1"></label>
 <label><span>Ball damping: <b id="bdv">0</b>%</span><input id="bdamp" type="range" min="0" max="100" value="0"></label>
+<label><span>Mass ∝ size: <b id="bmasv">0.0</b></span><input id="bmass" type="range" min="0" max="3" step="0.1" value="0"><small class="hint">0 = equal, 3 = volume</small></label>
 </div></div>
 <div class="sec" id="sec-spheres"><button type="button" class="sec-t" id="sec-spheres-t" aria-expanded="true">SPHERES</button>
 <div class="sec-body">
@@ -48,13 +49,14 @@ Total kinetic energy: <span id="ke"></span>
 <label><span>Sphere size change speed: <b id="sszv">1.0</b>x</span><input id="sspdsz" type="range" min="0.1" max="5" step="0.1" value="1"></label>
 <label><span>Sphere speed: <b id="ssv">1.0</b>x</span><input id="sspd" type="range" min="0" max="5" step="0.1" value="1"></label>
 <label><span>Sphere damping: <b id="sdv">0</b>%</span><input id="sdamp" type="range" min="0" max="100" value="0"></label>
+<label><span>Mass ∝ size: <b id="smasv">0.0</b></span><input id="smass" type="range" min="0" max="3" step="0.1" value="0"><small class="hint">0 = equal, 3 = volume</small></label>
 </div></div></div></div>
 <canvas id="c"></canvas>
 <script>
 const R=10,RO=32,SSPEED=5,r=1,SPEED=8,SHRINK_T=0.35,GROW_T=1.6;
 // skin tone palette [hue, saturation %, lightness %], light to deep
 const SKIN=[[28,60,86],[25,55,78],[30,50,72],[24,48,64],[22,45,56],[26,48,48],[20,42,40],[18,40,32],[16,38,25],[22,35,20]];
-let sphShrink=0.2,NS=4,N=10,shrink=0.2,ballDiff=1,sphDiff=1,sizeSpeed=1,sphSizeSpeed=1,ballSpeed=1,sphSpeed=1,ballDamp=0,sphDamp=0;
+let sphShrink=0.2,NS=4,N=10,shrink=0.2,ballDiff=1,sphDiff=1,ballMassQ=0,sphMassQ=0,sizeSpeed=1,sphSizeSpeed=1,ballSpeed=1,sphSpeed=1,ballDamp=0,sphDamp=0;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W,H,DPR;
 function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';}
@@ -143,24 +145,27 @@ function sphUpdate(S,dt){if(S.flash>0)S.flash=Math.max(0,S.flash-dt);
  if(S.phase==='shrink'){const target=S.from*(1-k);S.rad-=S.from*k/SHRINK_T*dt*sphSizeSpeed;if(S.rad<=target){S.rad=target;S.phase='grow';}}
  else if(S.phase==='grow'){S.rad+=R*0.2/GROW_T*dt*sphSizeSpeed;if(S.rad>=R){S.rad=R;S.phase='idle';}}
  S.rad=Math.max(1,S.rad);}
-function collideSet(list,getR,e,onHit){
+function massOf(r,q){if(!q)return 1;return Math.pow(Math.max(0.05,r),q);}
+function massPair(ra,rb,q){let ma=massOf(ra,q),mb=massOf(rb,q);const ratio=ma/mb;if(ratio<1e-4)ma=mb*1e-4;else if(ratio>1e4)ma=mb*1e4;return[ma,mb];}
+function collideSet(list,getR,e,q,onHit){
  for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j];
   const n=[b.p[0]-a.p[0],b.p[1]-a.p[1],b.p[2]-a.p[2]],d=Math.hypot(...n),rs=getR(a)+getR(b);
-  if(d<rs&&d>1e-9){for(let k=0;k<3;k++)n[k]/=d;const o=(rs-d)/2;
-   for(let k=0;k<3;k++){a.p[k]-=n[k]*o;b.p[k]+=n[k]*o;}
+  if(d<rs&&d>1e-9){for(let k=0;k<3;k++)n[k]/=d;
+   const[ma,mb]=massPair(getR(a),getR(b),q),invA=1/ma,invB=1/mb,invS=invA+invB,o=rs-d;
+   for(let k=0;k<3;k++){a.p[k]-=n[k]*o*(invA/invS);b.p[k]+=n[k]*o*(invB/invS);}
    const vn=(a.v[0]-b.v[0])*n[0]+(a.v[1]-b.v[1])*n[1]+(a.v[2]-b.v[2])*n[2];
-   if(vn>0){const j=vn*(1+e)/2;for(let k=0;k<3;k++){a.v[k]-=j*n[k];b.v[k]+=j*n[k];}onHit(a,b,vn);}}}}
+   if(vn>0){const j=(1+e)*vn/invS;for(let k=0;k<3;k++){a.v[k]-=j*invA*n[k];b.v[k]+=j*invB*n[k];}onHit(a,b,vn);}}}}
 function wall(list,getR,Rw,e,onHit){for(const b of list){const d=Math.hypot(...b.p),lim=Rw-getR(b);if(d>lim){const n=b.p.map(x=>x/d);for(let k=0;k<3;k++)b.p[k]=n[k]*lim;
   const vn=b.v[0]*n[0]+b.v[1]*n[1]+b.v[2]*n[2];if(vn>0){for(let k=0;k<3;k++)b.v[k]-=(1+e)*vn*n[k];onHit(b,vn);}}}}
 function step(dt){
  // medium spheres move inside the outer sphere (p aliases c)
  for(const S of spheres){S.p=S.c;for(let k=0;k<3;k++)S.c[k]+=S.v[k]*dt;sphUpdate(S,dt);}
- collideSet(spheres,S=>S.rad,1-sphDamp,(a,b,vn)=>{sphHit(a,shrinkFrac(a.rad,b.rad,sphShrink,sphDiff));sphHit(b,shrinkFrac(b.rad,a.rad,sphShrink,sphDiff));if(collSnd)bigSound('coll',0.08+vn*0.03);});
+ collideSet(spheres,S=>S.rad,1-sphDamp,sphMassQ,(a,b,vn)=>{sphHit(a,shrinkFrac(a.rad,b.rad,sphShrink,sphDiff));sphHit(b,shrinkFrac(b.rad,a.rad,sphShrink,sphDiff));if(collSnd)bigSound('coll',0.08+vn*0.03);});
  wall(spheres,S=>S.rad,RO,1-sphDamp,(b,vn)=>{if(outerSnd)bigSound('outer',0.1+vn*0.04);});
  // balls move in their own sphere's frame
  for(const S of spheres){const balls=S.balls;
   for(const b of balls){for(let k=0;k<3;k++)b.p[k]+=b.v[k]*dt;sizeUpdate(b,dt);}
-  collideSet(balls,b=>Math.min(b.rad,S.rad*0.5),1-ballDamp,(a,b,vn)=>{hit(a,shrinkFrac(a.rad,b.rad,shrink,ballDiff));hit(b,shrinkFrac(b.rad,a.rad,shrink,ballDiff));if(ballSnd)ping(880/((a.rad+b.rad)/2),0.04+vn*0.012);});
+  collideSet(balls,b=>Math.min(b.rad,S.rad*0.5),1-ballDamp,ballMassQ,(a,b,vn)=>{hit(a,shrinkFrac(a.rad,b.rad,shrink,ballDiff));hit(b,shrinkFrac(b.rad,a.rad,shrink,ballDiff));if(ballSnd)ping(880/((a.rad+b.rad)/2),0.04+vn*0.012);});
   wall(balls,b=>Math.min(b.rad,S.rad*0.5),S.rad,1-ballDamp,(b,vn)=>{if(wallSnd)ping(330/b.rad,0.02+vn*0.006);});}
 }
 const spEl=document.getElementById('spd');spEl.oninput=()=>{sizeSpeed=+spEl.value;document.getElementById('spv').textContent=(+spEl.value).toFixed(1);};
@@ -184,6 +189,8 @@ const sshEl=document.getElementById('sshrink');sshEl.oninput=()=>{sphShrink=sshE
 const sdifEl=document.getElementById('sdiff');sdifEl.oninput=()=>{sphDiff=+sdifEl.value;document.getElementById('sdifv').textContent=(+sdifEl.value).toFixed(1);};
 const bdEl=document.getElementById('bdamp');bdEl.oninput=()=>{ballDamp=bdEl.value/100;document.getElementById('bdv').textContent=bdEl.value;};
 const sdEl=document.getElementById('sdamp');sdEl.oninput=()=>{sphDamp=sdEl.value/100;document.getElementById('sdv').textContent=sdEl.value;};
+const bmassEl=document.getElementById('bmass');bmassEl.oninput=()=>{ballMassQ=+bmassEl.value;document.getElementById('bmasv').textContent=(+bmassEl.value).toFixed(1);};
+const smassEl=document.getElementById('smass');smassEl.oninput=()=>{sphMassQ=+smassEl.value;document.getElementById('smasv').textContent=(+smassEl.value).toFixed(1);};
 numEl.oninput=()=>{setCount(+numEl.value);document.getElementById('nv').textContent=numEl.value;};
 let yaw=0,pitch=0.25,dist=100,auto=true;const pts=new Map();let p0=0,d0=dist;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});auto=false;
@@ -261,7 +268,8 @@ function frame(t){requestAnimationFrame(frame);let dt=Math.min((t-last)/1000,0.0
   const vs=S.balls.map(b=>({v:view([b.p[0]+S.c[0],b.p[1]+S.c[1],b.p[2]+S.c[2]]),h:b.hue,r:Math.min(b.rad,S.rad*0.5),w:redW(b.flash||0)})).sort((a,b)=>a.v[2]-b.v[2]);
   for(const o of vs)drawBall(o.v,o.h,o.r,o.w);
   drawGlass(S.c,S.rad,1,redW(S.flash));drawShell(S.c,S.rad,true);
-  for(const b of S.balls)ke+=0.5*(b.v[0]**2+b.v[1]**2+b.v[2]**2);}
+  ke+=0.5*massOf(S.rad,sphMassQ)*(S.v[0]**2+S.v[1]**2+S.v[2]**2);
+  for(const b of S.balls)ke+=0.5*massOf(Math.min(b.rad,S.rad*0.5),ballMassQ)*(b.v[0]**2+b.v[1]**2+b.v[2]**2);}
  drawGlass(O,RO,0.6);drawShell(O,RO,true,true);
  keEl.textContent=ke.toFixed(2);}
 requestAnimationFrame(frame);
