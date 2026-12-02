@@ -25,37 +25,67 @@ select{background:#1b2436;color:#cfe0ff;border:1px solid #33425f;border-radius:6
 button{background:#1b2436;color:#cfe0ff;border:1px solid #33425f;border-radius:6px;padding:4px 10px;margin-right:6px;touch-action:manipulation}
 canvas{display:block;touch-action:none;position:relative;z-index:0}
 input[type=range]{width:180px;flex:1 1 100px;min-width:80px;max-width:180px;touch-action:pan-x;margin:0}
-@media (max-width:700px),(max-height:800px){#hud{font-size:12px;line-height:1.3}#hudbar .title{font-size:16px}.sec{margin-top:4px;padding-top:3px}button{padding:3px 8px}input[type=range]{max-width:140px}}</style></head><body>
-<div id="hud"><div id="hudbar"><div class="title">FREEDOM</div><button type="button" id="hudtog" aria-expanded="true">Hide controls</button></div><div id="panel">Drag to rotate, pinch or scroll to zoom.<br><button id="pause">Pause</button><button id="reset">Reset</button><button id="snd">Sound: off</button><button id="grid">Grid: on</button><br>
-<label>Sound: <select id="sstyle"><option value="ping">Ping</option><option value="marimba">Marimba</option><option value="bell">Bell</option><option value="drop">Water drop</option><option value="click">Wood click</option><option value="synth">Synth</option><option value="gong">Gong</option><option value="bowl">Singing bowl</option><option value="crystal">Crystal</option><option value="kalimba">Kalimba</option><option value="steel">Steel drum</option></select></label><br>
-Total kinetic energy: <span id="ke"></span>
+button.ibtn{flex:0 0 auto;width:28px;height:28px;min-width:28px;min-height:28px;padding:0;margin:0 0 0 2px;border-radius:50%;background:#1b2436;color:#cfe0ff;border:1px solid #33425f;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;box-sizing:border-box}
+button.ibtn:hover,button.ibtn:focus{color:#e6eeff;border-color:#6a82ab}
+.ctlrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:2px 0}
+.ctlrow>button{margin-right:0}
+.ctlrow>button.ibtn{margin:0 10px 0 2px}
+#info-ov{display:none;position:fixed;inset:0;z-index:20;background:rgba(4,6,12,.62);touch-action:none}
+#info-ov.open{display:block}
+#info-sheet{position:absolute;left:0;right:0;bottom:0;max-height:min(80vh,80dvh);background:#121826;color:#cfe0ff;border-top:1px solid #33425f;border-radius:16px 16px 0 0;display:flex;flex-direction:column;box-shadow:0 -12px 40px rgba(0,0,0,.45);padding-bottom:env(safe-area-inset-bottom,0px)}
+#info-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 12px 8px 16px;flex:0 0 auto}
+#info-tit{margin:0;font-size:16px;line-height:1.3;color:#e6eeff;font-weight:600;letter-spacing:.3px}
+#info-x{width:36px;height:36px;min-width:36px;padding:0;margin:0;border-radius:50%;font-size:22px;line-height:1;flex:0 0 auto}
+#info-bd{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;min-height:0;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));font-size:14px;line-height:1.5}
+#info-bd p{margin:0 0 11px}
+#info-bd .tip{font-size:13px;opacity:.8}
+@media (min-width:720px) and (min-height:560px){#info-sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);max-height:80vh;border-radius:12px;border:1px solid #33425f;box-shadow:0 16px 50px rgba(0,0,0,.55)}}
+@media (max-width:700px),(max-height:800px){#hud{font-size:12px;line-height:1.3}#hudbar .title{font-size:16px}.sec{margin-top:4px;padding-top:3px}button{padding:3px 8px}button.ibtn{width:28px;height:28px;padding:0}input[type=range]{max-width:140px}}</style></head><body>
+<div id="hud"><div id="hudbar"><div class="title">FREEDOM</div><button type="button" id="hudtog" aria-expanded="true">Hide controls</button></div><div id="panel">Drag to rotate, pinch or scroll to zoom.<br>
+<div class="ctlrow"><button id="pause">Pause</button><button type="button" class="ibtn" id="info-pause" data-info="pause" aria-label="Info">ⓘ</button><button id="reset">Reset</button><button type="button" class="ibtn" id="info-reset" data-info="reset" aria-label="Info">ⓘ</button><button id="snd">Sound: off</button><button type="button" class="ibtn" id="info-snd" data-info="snd" aria-label="Info">ⓘ</button><button id="grid">Grid: on</button><button type="button" class="ibtn" id="info-grid" data-info="grid" aria-label="Info">ⓘ</button></div>
+<label>Sound: <select id="sstyle"><option value="ping">Ping</option><option value="marimba">Marimba</option><option value="bell">Bell</option><option value="drop">Water drop</option><option value="click">Wood click</option><option value="synth">Synth</option><option value="gong">Gong</option><option value="bowl">Singing bowl</option><option value="crystal">Crystal</option><option value="kalimba">Kalimba</option><option value="steel">Steel drum</option></select><button type="button" class="ibtn" id="info-sstyle" data-info="sstyle" aria-label="Info">ⓘ</button></label><br>
+Total kinetic energy: <span id="ke"></span><button type="button" class="ibtn" id="info-ke" data-info="ke" aria-label="Info">ⓘ</button>
 <div class="sec" id="sec-balls"><button type="button" class="sec-t" id="sec-balls-t" aria-expanded="true">BALLS</button>
 <div class="sec-body">
-<label><span>Balls per sphere: <b id="nv">10</b></span><input id="num" type="range" min="1" max="60" value="10"></label>
-<button id="bsnd">Ball↔ball: on</button><button id="wsnd">Ball→sphere: off</button><br>
-<label><span>Shrink on impact: <b id="shv">20</b>%</span><input id="shrink" type="range" min="0" max="80" value="20"></label>
-<label><span>Big-vs-small difference: <b id="bdifv">1.0</b></span><input id="bdiff" type="range" min="0" max="5" step="0.1" value="1"><small class="hint">0 = equal, 1 = proportional, &gt;1 = accentuated</small></label>
-<label><span>Ball size change speed: <b id="spv">1.0</b>x</span><input id="spd" type="range" min="0.1" max="5" step="0.1" value="1"></label>
-<label><span>Size smoothing: <b id="bsmv">1.0</b></span><input id="bsmooth" type="range" min="0" max="2" step="0.1" value="1"><small class="hint">0 = crisp, 2 = soft ease in and out</small></label>
-<label><span>Ball speed: <b id="bsv">1.0</b>x</span><input id="bspd" type="range" min="0" max="5" step="0.1" value="1"></label>
-<label><span>Mass ∝ size: <b id="bmasv">0.0</b></span><input id="bmass" type="range" min="0" max="3" step="0.1" value="0"><small class="hint">0 = equal, 3 = volume</small></label>
+<label><span>Balls per sphere: <b id="nv">10</b></span><button type="button" class="ibtn" id="info-num" data-info="num" aria-label="Info">ⓘ</button><input id="num" type="range" min="1" max="60" value="10"></label>
+<label>Colors: <select id="bcolor"><option value="skin" selected>Skin tones</option><option value="multi">Multicolor</option><option value="pastel">Pastel</option><option value="neon">Neon</option><option value="ocean">Ocean</option><option value="fire">Fire</option><option value="mono">Monochrome</option><option value="rainbow">Rainbow</option></select><button type="button" class="ibtn" id="info-bcolor" data-info="bcolor" aria-label="Info">ⓘ</button></label>
+<label>Texture: <select id="btex"><option value="smooth" selected>Smooth</option><option value="marble">Marble</option><option value="pearl">Pearl</option><option value="planet">Planet</option><option value="glass">Glass</option><option value="metal">Metal</option></select><button type="button" class="ibtn" id="info-btex" data-info="btex" aria-label="Info">ⓘ</button></label>
+<div class="ctlrow"><button id="bsnd">Ball↔ball: on</button><button type="button" class="ibtn" id="info-bsnd" data-info="bsnd" aria-label="Info">ⓘ</button><button id="wsnd">Ball→sphere: off</button><button type="button" class="ibtn" id="info-wsnd" data-info="wsnd" aria-label="Info">ⓘ</button></div>
+<label><span>Shrink on impact: <b id="shv">20</b>%</span><button type="button" class="ibtn" id="info-shrink" data-info="shrink" aria-label="Info">ⓘ</button><input id="shrink" type="range" min="0" max="80" value="20"></label>
+<label><span>Big-vs-small difference: <b id="bdifv">1.0</b></span><button type="button" class="ibtn" id="info-bdiff" data-info="bdiff" aria-label="Info">ⓘ</button><input id="bdiff" type="range" min="0" max="5" step="0.1" value="1"><small class="hint">0 = equal, 1 = proportional, &gt;1 = accentuated</small></label>
+<label><span>Ball size change speed: <b id="spv">1.0</b>x</span><button type="button" class="ibtn" id="info-spd" data-info="spd" aria-label="Info">ⓘ</button><input id="spd" type="range" min="0.1" max="5" step="0.1" value="1"></label>
+<label><span>Size smoothing: <b id="bsmv">1.0</b></span><button type="button" class="ibtn" id="info-bsmooth" data-info="bsmooth" aria-label="Info">ⓘ</button><input id="bsmooth" type="range" min="0" max="2" step="0.1" value="1"><small class="hint">0 = crisp, 2 = soft ease in and out</small></label>
+<label><span>Ball speed: <b id="bsv">1.0</b>x</span><button type="button" class="ibtn" id="info-bspd" data-info="bspd" aria-label="Info">ⓘ</button><input id="bspd" type="range" min="0" max="5" step="0.1" value="1"></label>
+<label><span>Mass ∝ size: <b id="bmasv">0.0</b></span><button type="button" class="ibtn" id="info-bmass" data-info="bmass" aria-label="Info">ⓘ</button><input id="bmass" type="range" min="0" max="3" step="0.1" value="0"><small class="hint">0 = equal, 3 = volume</small></label>
 </div></div>
 <div class="sec" id="sec-spheres"><button type="button" class="sec-t" id="sec-spheres-t" aria-expanded="true">SPHERES</button>
 <div class="sec-body">
-<label><span>Number of spheres: <b id="nsv">4</b></span><input id="nsph" type="range" min="1" max="10" value="4"></label>
-<button id="osnd">Sphere→outer: on</button><button id="csnd">Sphere↔sphere: on</button><br>
-<label><span>Sphere shrink on impact: <b id="sshv">20</b>%</span><input id="sshrink" type="range" min="0" max="80" value="20"></label>
-<label><span>Big-vs-small difference: <b id="sdifv">1.0</b></span><input id="sdiff" type="range" min="0" max="5" step="0.1" value="1"><small class="hint">0 = equal, 1 = proportional, &gt;1 = accentuated</small></label>
-<label><span>Sphere size change speed: <b id="sszv">1.0</b>x</span><input id="sspdsz" type="range" min="0.1" max="5" step="0.1" value="1"></label>
-<label><span>Size smoothing: <b id="ssmv">1.0</b></span><input id="ssmooth" type="range" min="0" max="2" step="0.1" value="1"><small class="hint">0 = crisp, 2 = soft ease in and out</small></label>
-<label><span>Sphere speed: <b id="ssv">1.0</b>x</span><input id="sspd" type="range" min="0" max="5" step="0.1" value="1"></label>
-<label><span>Mass ∝ size: <b id="smasv">0.0</b></span><input id="smass" type="range" min="0" max="3" step="0.1" value="0"><small class="hint">0 = equal, 3 = volume</small></label>
+<label><span>Number of spheres: <b id="nsv">4</b></span><button type="button" class="ibtn" id="info-nsph" data-info="nsph" aria-label="Info">ⓘ</button><input id="nsph" type="range" min="1" max="10" value="4"></label>
+<div class="ctlrow"><button id="csnd">Sphere↔sphere: on</button><button type="button" class="ibtn" id="info-csnd" data-info="csnd" aria-label="Info">ⓘ</button><button id="osnd">Sphere→outer: off</button><button type="button" class="ibtn" id="info-osnd" data-info="osnd" aria-label="Info">ⓘ</button></div>
+<label><span>Sphere shrink on impact: <b id="sshv">20</b>%</span><button type="button" class="ibtn" id="info-sshrink" data-info="sshrink" aria-label="Info">ⓘ</button><input id="sshrink" type="range" min="0" max="80" value="20"></label>
+<label><span>Big-vs-small difference: <b id="sdifv">1.0</b></span><button type="button" class="ibtn" id="info-sdiff" data-info="sdiff" aria-label="Info">ⓘ</button><input id="sdiff" type="range" min="0" max="5" step="0.1" value="1"><small class="hint">0 = equal, 1 = proportional, &gt;1 = accentuated</small></label>
+<label><span>Sphere size change speed: <b id="sszv">1.0</b>x</span><button type="button" class="ibtn" id="info-sspdsz" data-info="sspdsz" aria-label="Info">ⓘ</button><input id="sspdsz" type="range" min="0.1" max="5" step="0.1" value="1"></label>
+<label><span>Size smoothing: <b id="ssmv">1.0</b></span><button type="button" class="ibtn" id="info-ssmooth" data-info="ssmooth" aria-label="Info">ⓘ</button><input id="ssmooth" type="range" min="0" max="2" step="0.1" value="1"><small class="hint">0 = crisp, 2 = soft ease in and out</small></label>
+<label><span>Sphere speed: <b id="ssv">1.0</b>x</span><button type="button" class="ibtn" id="info-sspd" data-info="sspd" aria-label="Info">ⓘ</button><input id="sspd" type="range" min="0" max="5" step="0.1" value="1"></label>
+<label><span>Mass ∝ size: <b id="smasv">0.0</b></span><button type="button" class="ibtn" id="info-smass" data-info="smass" aria-label="Info">ⓘ</button><input id="smass" type="range" min="0" max="3" step="0.1" value="0"><small class="hint">0 = equal, 3 = volume</small></label>
 </div></div></div></div>
+<div id="info-ov" aria-hidden="true"><div id="info-sheet" lang="fr" role="dialog" aria-modal="true" aria-labelledby="info-tit"><div id="info-hd"><h2 id="info-tit"></h2><button type="button" id="info-x" aria-label="Fermer">×</button></div><div id="info-bd"></div></div></div>
 <canvas id="c"></canvas>
 <script>
 const R=10,RO=32,SSPEED=5,r=1,SPEED=8,SHRINK_T=0.35,GROW_T=1.6;
 // skin tone palette [hue, saturation %, lightness %], light to deep
 const SKIN=[[28,60,86],[25,55,78],[30,50,72],[24,48,64],[22,45,56],[26,48,48],[20,42,40],[18,40,32],[16,38,25],[22,35,20]];
+const PAL={skin:SKIN,
+ multi:[[12,85,56],[32,90,55],[55,88,54],[95,70,48],[165,70,48],[200,80,52],[230,75,56],[275,70,55],[320,75,56]],
+ pastel:[[350,38,82],[28,42,82],[52,40,82],[95,32,78],[170,32,80],[210,35,82],[265,30,82],[310,32,82]],
+ neon:[[320,100,58],[275,100,58],[190,100,52],[130,100,52],[58,100,54],[32,100,55],[0,100,56],[85,100,52]],
+ ocean:[[186,55,78],[196,70,62],[204,80,50],[210,75,40],[188,45,48],[172,42,56],[222,60,36],[200,30,70]],
+ fire:[[42,100,62],[28,100,56],[16,95,50],[8,90,44],[0,85,40],[35,90,58],[48,85,52],[14,80,36]],
+ mono:[[0,0,90],[0,0,76],[0,0,64],[0,0,52],[0,0,40],[0,0,28],[0,0,18],[0,0,8]]};
+let ballPal='skin',ballTex='smooth';
+const texCache=new Map();
+function hueOf(i,n){if(ballPal==='rainbow'){const k=Math.max(n||8,1);return[(i*360/k)%360,78,56];}const pal=PAL[ballPal]||SKIN;return pal[i%pal.length].slice();}
+function paintBalls(){for(const S of spheres){const n=S.balls.length;S.balls.forEach((b,i)=>{b.hue=hueOf(i,n);});}texCache.clear();}
 let sphShrink=0.2,NS=4,N=10,shrink=0.2,ballDiff=1,sphDiff=1,ballMassQ=0,sphMassQ=0,sizeSpeed=1,sphSizeSpeed=1,ballSpeed=1,sphSpeed=1,ballSmooth=1,sphSmooth=1;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W,H,DPR;
@@ -66,8 +96,8 @@ function rdir(){const u=Math.random()*2-1,t=Math.random()*6.2832,s=Math.sqrt(1-u
 function dist3(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);}
 function newBall(i,balls,hostR){const hr=Math.max(hostR||R,r+0.2);let p,tries=0;do{const d=rdir(),k=Math.cbrt(Math.random())*(hr-r-0.01);p=d.map(x=>x*k);tries++;}
  while(tries<500&&!balls.every(b=>dist3(b.p,p)>b.rad+r+0.05));
- return{p,v:rdir().map(x=>x*SPEED*ballSpeed),hue:SKIN[i%SKIN.length],rad:r,phase:'grow',from:r};}
-function fillBalls(S){while(S.balls.length>N)S.balls.pop();while(S.balls.length<N)S.balls.push(newBall(S.balls.length,S.balls,S.rad));}
+ return{p,v:rdir().map(x=>x*SPEED*ballSpeed),hue:hueOf(i,Math.max(N,balls.length+1)),rad:r,phase:'grow',from:r};}
+function fillBalls(S){while(S.balls.length>N)S.balls.pop();while(S.balls.length<N)S.balls.push(newBall(S.balls.length,S.balls,S.rad));S.balls.forEach((b,i)=>{b.hue=hueOf(i,S.balls.length);});}
 function rot3(p,ax,ay,az){const cx=Math.cos(ax),sx=Math.sin(ax),cy=Math.cos(ay),sy=Math.sin(ay),cz=Math.cos(az),sz=Math.sin(az);
  let x=p[0],y=cx*p[1]-sx*p[2],z=sx*p[1]+cx*p[2];const x2=cy*x+sy*z,z2=-sy*x+cy*z;return[cz*x2-sz*y,sz*x2+cz*y,z2];}
 function fibShell(n,rad){const pts=[],g=Math.PI*(3-Math.sqrt(5)),ax=Math.random()*6.2832,ay=Math.random()*6.2832,az=Math.random()*6.2832;
@@ -88,7 +118,7 @@ function reset(){spheres=[];
  if(NS<=1){setSpheres(NS);return;}
  for(const c of fibShell(NS,21)){const S={c,v:rdir().map(x=>x*SSPEED*sphSpeed),balls:[],rad:R,phase:'idle',from:R,flash:0};fillBalls(S);spheres.push(S);}}
 reset();
-let actx=null,soundOn=false,lastSnd=0,wallSnd=false,ballSnd=true,outerSnd=true,collSnd=true,lastBig=0;
+let actx=null,soundOn=false,lastSnd=0,wallSnd=false,ballSnd=true,outerSnd=false,collSnd=true,lastBig=0;
 let sstyle='ping';
 let voices=0,VOICE_MAX=16;
 function tone(type,f0,f1,dur,vol,t,detune){if(!actx||voices>=VOICE_MAX)return;f0=Math.max(60,Math.min(5000,f0));if(f1)f1=Math.max(60,Math.min(5000,f1));
@@ -117,6 +147,8 @@ function ping(freq,vol){if(!soundOn||!actx)return;const t=actx.currentTime;if(t-
   default:tone('sine',freq,freq*0.7,0.3,vol,t);}
 }
 document.getElementById('sstyle').onchange=e=>{sstyle=e.target.value;};
+document.getElementById('bcolor').onchange=e=>{ballPal=e.target.value;paintBalls();};
+document.getElementById('btex').onchange=e=>{ballTex=e.target.value;texCache.clear();};
 document.getElementById('snd').onclick=e=>{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();actx.resume();
  soundOn=!soundOn;e.target.textContent='Sound: '+(soundOn?'on':'off');};
 document.getElementById('bsnd').onclick=e=>{ballSnd=!ballSnd;e.target.textContent='Ball↔ball: '+(ballSnd?'on':'off');};
@@ -135,6 +167,7 @@ function shrinkFrac(ra,rb,k,p){p=p==null?1:+p;const ap=p===0?1:Math.pow(Math.max
 // shrink starts at once at that cruise (no ease-in, no 2×/3× burst), cruises, then ease-out only in a soft zone near the target.
 // regrow fades in from 0 to the same cruise, cruises, and eases out at the cap. The soft-zone size follows the smoothing slider and is shared by shrink and grow.
 // spheres have no fixed cap at R: they keep growing toward RO. The outer wall never shrinks a sphere; it only bounces it and pushes the center inward so |c|≤RO−r. Growth pauses at r=RO. Only a hit on another sphere starts a shrink (and the red flash).
+// balls follow the same idea: they grow until they hit another ball. The only cap is the host sphere (r≤host radius). The host wall never shrinks a ball; if the host itself shrinks below a ball, the ball is clamped to the host radius.
 function easeOut(t,s){if(t<=0)return 0;if(t>=1)return 1;const p=1+Math.max(0,s);return p<=1+1e-12?t:1-Math.pow(1-t,p);}
 function easeInOut(t,s){if(t<=0)return 0;if(t>=1)return 1;const p=1+Math.max(0,s);if(p<=1+1e-12)return t;return t<.5?.5*Math.pow(2*t,p):1-.5*Math.pow(2*(1-t),p);}
 function sphMaxRad(){return RO;}
@@ -164,8 +197,8 @@ function sizeStep(o,dt,spd,smooth,minR,maxR,rate){if(o.flash>0)o.flash=Math.max(
  if(!isFinite(o.rad))o.rad=Math.max(minR,o.from||minR);
  // hard cap only; do not shrink to a position-dependent limit
  o.rad=Math.max(minR,Math.min(o.rad,cap()));}
-function hit(b,frac){b.flash=b.flash>0?Math.max(b.flash,0.8):1.0;sizeBeginShrink(b,frac==null?shrink:frac,0.05,R*0.5,r*0.2/GROW_T);}
-function sizeUpdate(b,dt){sizeStep(b,dt,sizeSpeed,ballSmooth,0.05,R*0.5,r*0.2/GROW_T);}
+function hit(b,frac,hostR){b.flash=b.flash>0?Math.max(b.flash,0.8):1.0;sizeBeginShrink(b,frac==null?shrink:frac,0.05,hostR==null?R:hostR,r*0.2/GROW_T);}
+function sizeUpdate(b,dt,hostR){sizeStep(b,dt,sizeSpeed,ballSmooth,0.05,hostR==null?R:hostR,r*0.2/GROW_T);}
 function sphHit(S,frac){S.flash=S.flash>0?Math.max(S.flash,0.8):1.0;sizeBeginShrink(S,frac==null?sphShrink:frac,1,sphMaxRad,R*0.2/GROW_T);}
 function sphUpdate(S,dt){sizeStep(S,dt,sphSizeSpeed,sphSmooth,1,sphMaxRad,R*0.2/GROW_T);}
 function massOf(r,q){if(!q)return 1;return Math.pow(Math.max(0.05,r),q);}
@@ -197,9 +230,9 @@ function step(dt){
  wall(spheres,S=>S.rad,RO,(b,vn)=>{if(outerSnd)bigSound('outer',0.1+vn*0.04);});
  // balls move in their own sphere's frame
  for(const S of spheres){const balls=S.balls;
-  for(const b of balls){for(let k=0;k<3;k++)b.p[k]+=b.v[k]*dt;sizeUpdate(b,dt);}
-  collideSet(balls,b=>Math.min(b.rad,S.rad*0.5),ballMassQ,(a,b,vn)=>{hit(a,shrinkFrac(a.rad,b.rad,shrink,ballDiff));hit(b,shrinkFrac(b.rad,a.rad,shrink,ballDiff));if(ballSnd)ping(880/((a.rad+b.rad)/2),0.04+vn*0.012);});
-  wall(balls,b=>Math.min(b.rad,S.rad*0.5),S.rad,(b,vn)=>{if(wallSnd)ping(330/b.rad,0.02+vn*0.006);});
+  for(const b of balls){for(let k=0;k<3;k++)b.p[k]+=b.v[k]*dt;sizeUpdate(b,dt,S.rad);}
+  collideSet(balls,b=>Math.min(b.rad,S.rad),ballMassQ,(a,b,vn)=>{hit(a,shrinkFrac(a.rad,b.rad,shrink,ballDiff),S.rad);hit(b,shrinkFrac(b.rad,a.rad,shrink,ballDiff),S.rad);if(ballSnd)ping(880/((a.rad+b.rad)/2),0.04+vn*0.012);});
+  wall(balls,b=>Math.min(b.rad,S.rad),S.rad,(b,vn)=>{if(wallSnd)ping(330/b.rad,0.02+vn*0.006);});
   const bn=SPEED*ballSpeed;for(const b of balls)guardObj(b,Math.max(bn,1)*10,Math.max(bn,1));govern(balls,bn,0.5,1.5);}
  const sn=SSPEED*sphSpeed;for(const S of spheres)guardObj(S,Math.max(sn,1)*10,Math.max(sn,1));govern(spheres,sn,0.5,1.5);
 }
@@ -251,7 +284,22 @@ bindSec('sec-balls');bindSec('sec-spheres');
 function hudPtr(e){e.stopPropagation();}
 hud.addEventListener('pointerdown',hudPtr,{passive:true});hud.addEventListener('touchstart',hudPtr,{passive:true});
 tog.addEventListener('click',e=>{e.stopPropagation();toggleHud();});
+const INFO={pause:{t:"Pause",p:"Met la simulation en pause ou la relance, sans changer les positions, les tailles ni les réglages.",c:"Pour observer un instant la vie des personnes et des groupes, ou ajuster les paramètres au calme."},reset:{t:"Reset",p:"Replace toutes les sphères et les balles à une taille de départ, avec le nombre actuel de groupes et de personnes. Les curseurs restent tels quels.",c:"Une nouvelle « société » reprend depuis le début, avec les mêmes règles de liberté."},snd:{t:"Son (général)",p:"Active ou coupe tout le son (défaut : off). Sur iPhone, l’audio ne part souvent qu’après une première pression sur ce bouton.",c:"Les rencontres peuvent aussi s’entendre : le contact devient un signal.",tip:"Allume d’abord ce bouton, puis les sons précis dans chaque section."},grid:{t:"Grille",p:"Affiche ou cache le grillage des sphères (défaut : on).",c:"Le grillage rend visible la limite de chaque groupe et de l’espace commun. Le cacher laisse voir surtout les personnes et les volumes.",tip:"Utile pour vérifier qu’une sphère touche le bord sans pour autant rapetisser."},sstyle:{t:"Timbre des balles",p:"Choisit le timbre des chocs entre balles : ping, marimba, cloche, goutte, clic, synthé, gong, bol, cristal, kalimba ou steel drum. Les sons des grandes sphères (gong entre groupes, thud contre le mur extérieur) restent indépendants de ce menu.",c:"Chaque rencontre entre personnes peut avoir une voix différente ; les groupes gardent la leur."},ke:{t:"Énergie cinétique totale",p:"Somme des énergies ½mv² de toutes les sphères et de toutes les balles, calculée avec les masses actuelles.",c:"Ce n’est pas un score. C’est un thermomètre du mouvement collectif.",tip:"Si « Masse ∝ taille » est à 0, l’énergie se conserve (chocs élastiques). Si l’exposant est positif, la valeur varie quand les tailles changent, car la masse suit r^q. Un régulateur de vitesse évite l’emballement."},num:{t:"Balles par sphère",p:"Nombre de balles dans chaque sphère, de 1 à 60 (défaut : 10). À 1, une seule personne dans le groupe ; à 60, un groupe très dense, donc beaucoup de contacts.",c:"Chaque balle est la zone de liberté d’une personne. Plus il y a de personnes dans le groupe, plus leurs libertés se rencontrent.",tip:"Avec beaucoup de balles, une vitesse de taille un peu plus basse rend le mouvement plus lisible."},bsnd:{t:"Son balles ↔ balles",p:"Son au choc entre deux balles (défaut : on). Ne s’entend que si le son général est allumé.",c:"C’est le moment où deux libertés se touchent et où chacune doit reculer."},wsnd:{t:"Son balle → sphère",p:"Son quand une balle touche le mur de sa sphère (défaut : off). Ce mur ne fait jamais rapetisser la balle : il la renvoie et pousse son centre vers l’intérieur.",c:"Le cadre du groupe contient la personne sans lui retirer sa liberté. Seul le contact avec une autre personne provoque un retrait.",tip:"À allumer si tu veux entendre la limite du groupe."},shrink:{t:"Retrait des balles au choc",p:"Pourcentage de rayon perdu par une balle au choc avec une autre, de 0 à 80 % (défaut : 20 %). À 0, pas de retrait ; à 80 %, un fort recul. La diminution part tout de suite à la même vitesse de croisière que la croissance, sans accélération initiale. Le lissage n’agit qu’à l’approche de la taille visée. Seul un choc avec une autre balle fait rapetisser — pas le mur de la sphère. Ensuite, la balle regrandit jusqu’au prochain contact, ou jusqu’à remplir sa sphère.",c:"« La liberté de chacun s’arrête là où celle d’autrui commence. » Qui empiète recule, puis peut réétendre sa liberté.",tip:"20 % donne un rythme lisible ; au-delà, les tailles varient très fort."},bdiff:{t:"Écart grand / petit (balles)",p:"Exposant qui répartit le retrait entre une grande et une petite balle, de 0 à 5 (défaut : 1). À 0, les deux perdent le même pourcentage (celui du curseur Shrink). À 1, le retrait est proportionnel à la taille. Au-delà, le plus grand cède nettement plus, le plus petit presque pas (chaque part est plafonnée à 95 %).",c:"Plus on a déjà étendu sa liberté, plus on doit céder si l’on empiète sur autrui."},spd:{t:"Vitesse de changement de taille (balles)",p:"Vitesse à laquelle les balles diminuent et regrandissent, de 0,1× à 5× (défaut : 1×). Les deux phases partagent la même vitesse en valeur absolue. À 0,1×, le mouvement est lent ; à 5×, il est très rapide.",c:"C’est le tempo auquel une personne recule, puis réétend sa liberté."},bsmooth:{t:"Lissage de taille (balles)",p:"Douceur des changements de taille, de 0 à 2 (défaut : 1). À 0, tout est linéaire, à la même vitesse. Plus la valeur est haute, plus la croissance démarre en souplesse et plus l’arrivée vers la taille visée est douce. Pas de lissage au contact : au choc, la diminution part tout de suite à la vitesse de croisière.",c:"Le recul au contact est net ; c’est ensuite que le geste peut s’adoucir, comme une respiration.",tip:"1 est un bon équilibre visuel."},bspd:{t:"Vitesse des balles",p:"Vitesse de déplacement des balles dans leur sphère, de 0 à 5× (défaut : 1×). À 0, elles ne se déplacent plus (elles peuvent encore changer de taille) ; à 5×, elles s’agitent et se rencontrent souvent.",c:"Des personnes plus vives se croisent plus souvent, donc ajustent plus souvent leur liberté."},bmass:{t:"Masse ∝ taille (balles)",p:"Masse selon m = r^q, de 0 à 3 (défaut : 0). À 0, toutes les balles ont la même masse. À 3, la masse suit le volume : les plus grandes pèsent beaucoup plus. Un régulateur de vitesse empêche l’énergie de s’emballer quand les masses changent.",c:"Une liberté déjà vaste a plus d’inertie : plus difficile à dévier, elle déplace plus facilement les plus petites.",tip:"Laisse à 0 pour un jeu égal ; monte vers 2 ou 3 pour sentir le poids des plus grandes."},bcolor:{t:"Couleurs des balles",p:"Choisit la palette des personnes. Teintes de peau (défaut) reprend la palette actuelle. Multicolore, pastels, néon, océan, feu, monochrome, ou arc-en-ciel (une teinte par personne, selon son rang dans le groupe). Le changement recolore les balles tout de suite, sans tout recommencer.",c:"Chaque personne garde sa zone de liberté ; seule la manière de les reconnaître change.",tip:"L’arc-en-ciel aide à suivre une personne dans le groupe."},btex:{t:"Texture des balles",p:"Apparence de la surface, dessinée en direct (pas d’image importée). Lisse (défaut) est le rendu actuel. Marbre, perle (reflets irisés), planète (bandes et continents), verre (transparent avec un éclat) ou métal (reflet franc). Le flash rouge au choc reste visible par-dessus.",c:"Une même liberté peut avoir bien des visages ; la texture ne change pas les règles du recul.",tip:"Le verre et le métal sont plus contrastés ; le lisse reste le plus léger s’il y a beaucoup de balles à l’écran."},nsph:{t:"Nombre de sphères",p:"Nombre de sphères, de 1 à 10 (défaut : 4). À 1, un seul groupe dans l’espace commun ; à 10, de nombreux groupes qui se rencontrent.",c:"Chaque sphère est un groupe de personnes. Les groupes grandissent jusqu’au contact avec un autre groupe, puis reculent. Le mur extérieur les contient sans les faire rapetisser."},csnd:{t:"Son sphères ↔ sphères",p:"Son au choc entre deux sphères (défaut : on). Ne s’entend que si le son général est allumé.",c:"C’est le moment où deux groupes se rencontrent et reculent : la liberté d’un groupe s’arrête où commence celle d’un autre."},osnd:{t:"Son sphère → extérieur",p:"Son quand une sphère rebondit sur la grande sphère extérieure (défaut : off). Ce mur ne réduit jamais le rayon d’une sphère : il la renvoie et pousse son centre vers l’intérieur.",c:"L’espace commun a une limite. Elle encadre les groupes sans les diminuer.",tip:"Si une sphère semble rapetisser au bord, ce n’est pas ce mur : seules les autres sphères provoquent un retrait."},sshrink:{t:"Retrait des sphères au choc",p:"Pourcentage de rayon perdu par une sphère au choc avec une autre, de 0 à 80 % (défaut : 20 %). À 0, pas de retrait ; à 80 %, un fort recul. La diminution part tout de suite à la même vitesse de croisière que la croissance. Le lissage n’agit qu’à l’approche de la taille visée. Seul un choc avec une autre sphère fait rapetisser — pas le mur extérieur. Ensuite, le groupe regrandit jusqu’au prochain contact, sans plafond fixe autre que l’espace commun (rayon 32).",c:"La même règle, à l’échelle des groupes : « la liberté de chacun s’arrête là où celle d’autrui commence. »",tip:"20 % donne un rythme lisible entre les groupes."},sdiff:{t:"Écart grand / petit (sphères)",p:"Exposant qui répartit le retrait entre une grande et une petite sphère, de 0 à 5 (défaut : 1). À 0, les deux perdent le même pourcentage. À 1, le retrait est proportionnel à la taille. Au-delà, le plus grand groupe cède nettement plus, le plus petit presque pas (chaque part est plafonnée à 95 %).",c:"Un groupe déjà vaste doit céder davantage s’il empiète sur un autre."},sspdsz:{t:"Vitesse de changement de taille (sphères)",p:"Vitesse à laquelle les sphères diminuent et regrandissent, de 0,1× à 5× (défaut : 1×). Les deux phases partagent la même vitesse en valeur absolue. À 0,1×, le mouvement est lent ; à 5×, il est très rapide.",c:"C’est le tempo auquel un groupe recule, puis réétend sa place."},ssmooth:{t:"Lissage de taille (sphères)",p:"Douceur des changements de taille, de 0 à 2 (défaut : 1). À 0, tout est linéaire, à la même vitesse. Plus la valeur est haute, plus la croissance démarre en souplesse et plus l’arrivée vers la taille visée est douce. Pas de lissage au contact : au choc, la diminution part tout de suite à la vitesse de croisière.",c:"Le recul au contact entre groupes est net ; la reprise peut ensuite s’adoucir.",tip:"1 est un bon équilibre visuel."},sspd:{t:"Vitesse des sphères",p:"Vitesse de déplacement des sphères dans l’espace commun, de 0 à 5× (défaut : 1×). À 0, les groupes ne se déplacent plus (ils peuvent encore changer de taille) ; à 5×, ils se rencontrent souvent.",c:"Des groupes plus mobiles croisent plus souvent les autres, donc ajustent plus souvent leurs frontières."},smass:{t:"Masse ∝ taille (sphères)",p:"Masse selon m = r^q, de 0 à 3 (défaut : 0). À 0, toutes les sphères ont la même masse. À 3, la masse suit le volume : les plus grands groupes pèsent beaucoup plus. Un régulateur de vitesse empêche l’énergie de s’emballer quand les masses changent.",c:"Un groupe déjà vaste a plus d’inertie : plus difficile à dévier, il déplace plus facilement les plus petits.",tip:"Laisse à 0 pour un jeu égal entre groupes ; monte vers 2 ou 3 pour sentir le poids des plus grands."}};
+
+const infoOv=document.getElementById('info-ov'),infoSheet=document.getElementById('info-sheet'),infoTit=document.getElementById('info-tit'),infoBd=document.getElementById('info-bd'),infoX=document.getElementById('info-x');
+function openInfo(key){const d=INFO[key];if(!d)return;infoTit.textContent=d.t;infoBd.innerHTML='<p>'+d.p+'</p><p>'+d.c+'</p>'+(d.tip?'<p class="tip"><b>Astuce.</b> '+d.tip+'</p>':'');infoOv.classList.add('open');infoOv.setAttribute('aria-hidden','false');}
+function closeInfo(){infoOv.classList.remove('open');infoOv.setAttribute('aria-hidden','true');}
+infoX.onclick=e=>{e.stopPropagation();closeInfo();};
+infoOv.onclick=e=>{if(e.target===infoOv)closeInfo();};
+if(infoSheet)infoSheet.onclick=e=>e.stopPropagation();
+infoOv.onpointerdown=e=>e.stopPropagation();
+infoX.onpointerdown=e=>e.stopPropagation();
+for(const k of Object.keys(INFO)){const b=document.getElementById('info-'+k);if(!b)continue;
+ b.onclick=e=>{e.preventDefault();e.stopPropagation();openInfo(k);};
+ b.onpointerdown=e=>e.stopPropagation();}
+
 addEventListener('keydown',e=>{
+ if(e.key==='Escape'||e.key==='Esc'){if(infoOv.classList.contains('open')){e.preventDefault();closeInfo();return;}}
  if(e.key!=='h'&&e.key!=='H')return;
  if(e.metaKey||e.ctrlKey||e.altKey)return;
  const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA'))return;
@@ -264,13 +312,59 @@ function proj(v){const f=Math.min(W,H)*1.1;const s=f/(dist-v[2]);return{x:W/2+v[
 const L=(()=>{const l=[-0.5,0.6,0.62],m=Math.hypot(...l);return l.map(x=>x/m)})();
 // red weight over the 1 s flash: fade in 0.2 s, hold, fade out 0.4 s (smoothstep)
 function redW(f){if(f<=0)return 0;const e=1-f;const sm=x=>x*x*(3-2*x);if(e<0.2)return sm(e/0.2);if(f<0.4)return sm(f/0.4);return 1;}
+function hslA(h,s,l,a){return a==null||a>=1?`hsl(${h},${s}%,${l}%)`:`hsla(${h},${s}%,${l}%,${a})`;}
+function hueKey(hue){return Math.round(hue[0]/6)*6+','+Math.round(hue[1]/4)*4+','+Math.round(hue[2]/4)*4;}
+function radBucket(r){let b=16;while(b<128&&b<r*2)b*=2;return Math.min(128,b);}
+function shadeBase(x,cx,cy,R,h,sa,li,a){const hx=cx+L[0]*R*0.45,hy=cy-L[1]*R*0.45,g=x.createRadialGradient(hx,hy,R*0.05,cx,cy,R);
+ g.addColorStop(0,hslA(h,sa,Math.min(95,li+18),a));g.addColorStop(0.35,hslA(h,sa,li,a));g.addColorStop(1,hslA(h,sa,li*0.3,a));
+ x.fillStyle=g;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();}
+function paintTex(x,cx,cy,R,hue,tex){const[h,sa,li]=hue;x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();
+ if(tex==='glass'){shadeBase(x,cx,cy,R,h,Math.min(sa,40),Math.min(90,li+10),0.28);
+  const g=x.createRadialGradient(cx,cy,R*0.55,cx,cy,R);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,hslA(h,20,90,0.55));
+  x.fillStyle=g;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();
+  const hx=cx+L[0]*R*0.35,hy=cy-L[1]*R*0.35,g2=x.createRadialGradient(hx,hy,0,hx,hy,R*0.35);
+  g2.addColorStop(0,'rgba(255,255,255,0.85)');g2.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g2;x.beginPath();x.arc(hx,hy,R*0.35,0,7);x.fill();}
+ else if(tex==='metal'){shadeBase(x,cx,cy,R,h,Math.max(0,sa-20),Math.max(12,li-8),1);
+  const hx=cx+L[0]*R*0.4,hy=cy-L[1]*R*0.4,g=x.createRadialGradient(hx,hy,0,hx,hy,R*0.55);
+  g.addColorStop(0,hslA(h,10,98,1));g.addColorStop(0.18,hslA(h,20,88,0.85));g.addColorStop(0.45,hslA(h,sa,li,0.15));g.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=g;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();
+  const g2=x.createRadialGradient(cx,cy,R*0.7,cx,cy,R);g2.addColorStop(0,'rgba(0,0,0,0)');g2.addColorStop(1,hslA(h+200,30,70,0.35));x.fillStyle=g2;x.fill();}
+ else if(tex==='pearl'){shadeBase(x,cx,cy,R,h,Math.max(8,sa-20),Math.min(90,li+8),1);
+  x.save();x.translate(cx,cy);x.rotate(-0.6);const g=x.createLinearGradient(-R,-R,R,R);
+  g.addColorStop(0,hslA(h+80,60,80,0.35));g.addColorStop(0.45,hslA(h+180,50,80,0.12));g.addColorStop(1,hslA(h-60,60,78,0.35));
+  x.fillStyle=g;x.beginPath();x.arc(0,0,R,0,7);x.fill();x.restore();
+  const hx=cx+L[0]*R*0.38,hy=cy-L[1]*R*0.38,g2=x.createRadialGradient(hx,hy,0,hx,hy,R*0.4);
+  g2.addColorStop(0,'rgba(255,255,255,0.8)');g2.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g2;x.beginPath();x.arc(hx,hy,R*0.4,0,7);x.fill();}
+ else if(tex==='planet'){shadeBase(x,cx,cy,R,h+8,Math.min(90,sa+10),Math.max(18,li-12),1);
+  for(let i=-5;i<=5;i++){x.fillStyle=hslA(h+(i%2?12:-6),sa,li+i*2,0.45);x.fillRect(cx-R,cy+i*R*0.16+Math.sin(i*1.7)*R*0.03,R*2,R*0.14);}
+  x.fillStyle=hslA(h+25,Math.min(80,sa),li+6,0.7);
+  for(const t of [[-0.25,-0.1,0.45,0.28],[0.3,0.2,0.35,0.22],[-0.15,0.35,0.28,0.18],[0.2,-0.35,0.22,0.16]]){x.beginPath();x.ellipse(cx+t[0]*R,cy+t[1]*R,t[2]*R,t[3]*R,t[0],0,7);x.fill();}
+  const g=x.createRadialGradient(cx+L[0]*R*0.3,cy-L[1]*R*0.3,R*0.15,cx,cy,R);
+  g.addColorStop(0,'rgba(255,255,255,0.12)');g.addColorStop(0.55,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.45)');
+  x.fillStyle=g;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();}
+ else if(tex==='marble'){shadeBase(x,cx,cy,R,h,Math.max(5,sa-15),li,1);
+  x.strokeStyle=hslA(h,Math.max(0,sa-20),Math.min(95,li+22),0.55);x.lineWidth=Math.max(1,R*0.045);x.lineCap='round';
+  for(let i=0;i<8;i++){const a=i*0.7,off=(i-3)*R*0.12;x.beginPath();x.moveTo(cx-R,cy+off);x.bezierCurveTo(cx-R*0.3,cy+off+Math.sin(a)*R*0.5,cx+R*0.3,cy+off-Math.cos(a)*R*0.45,cx+R,cy+off+Math.sin(a*1.3)*R*0.2);x.stroke();}
+  x.strokeStyle=hslA(h,sa,Math.max(8,li-22),0.35);x.lineWidth=Math.max(1,R*0.025);
+  for(let i=0;i<5;i++){const off=(i-2)*R*0.18;x.beginPath();x.moveTo(cx-R*0.9,cy+off+R*0.1);x.bezierCurveTo(cx-R*0.2,cy+off-R*0.35,cx+R*0.4,cy+off+R*0.3,cx+R*0.95,cy+off);x.stroke();}
+  const g=x.createRadialGradient(cx+L[0]*R*0.4,cy-L[1]*R*0.4,R*0.08,cx,cy,R);
+  g.addColorStop(0,'rgba(255,255,255,0.18)');g.addColorStop(0.5,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.35)');
+  x.fillStyle=g;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();}
+ else shadeBase(x,cx,cy,R,h,sa,li,1);
+ x.restore();}
+function getSprite(hue,rad){if(typeof document==='undefined'||!document.createElement)return null;
+ const b=radBucket(rad),key=ballTex+'|'+hueKey(hue)+'|'+b;let c=texCache.get(key);if(c)return c;
+ try{c=document.createElement('canvas');const s=b*2;c.width=s;c.height=s;const x=c.getContext('2d');if(!x)return null;
+  paintTex(x,s/2,s/2,s/2-1,hue,ballTex);if(texCache.size>160)texCache.delete(texCache.keys().next().value);texCache.set(key,c);return c;}catch(err){return null;}}
+function drawFlash(q,rad,w){if(!(w>0.001))return;const g2=ctx.createRadialGradient(q.x+L[0]*rad*0.45,q.y-L[1]*rad*0.45,rad*0.05,q.x,q.y,rad);
+ g2.addColorStop(0,'hsl(0,90%,88%)');g2.addColorStop(0.35,'hsl(0,85%,52%)');g2.addColorStop(1,'hsl(0,80%,16%)');
+ ctx.globalAlpha=w;ctx.fillStyle=g2;ctx.beginPath();ctx.arc(q.x,q.y,rad,0,6.2832);ctx.fill();ctx.globalAlpha=1;}
 function drawBall(v,hue,br,w){const q=proj(v),D=dist-v[2],rad=Math.min(W,H)*1.1*br/Math.sqrt(Math.max(1e-3,D*D-br*br));
+ if(ballTex!=='smooth'){const spr=getSprite(hue,rad);if(spr){ctx.drawImage(spr,q.x-rad,q.y-rad,rad*2,rad*2);drawFlash(q,rad,w);return;}}
  const g=ctx.createRadialGradient(q.x+L[0]*rad*0.45,q.y-L[1]*rad*0.45,rad*0.05,q.x,q.y,rad);
  const[h,sa,li]=hue;g.addColorStop(0,`hsl(${h},${sa}%,${Math.min(95,li+18)}%)`);g.addColorStop(0.35,`hsl(${h},${sa}%,${li}%)`);g.addColorStop(1,`hsl(${h},${sa}%,${li*0.3}%)`);
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,rad,0,6.2832);ctx.fill();
- if(w>0.001){const g2=ctx.createRadialGradient(q.x+L[0]*rad*0.45,q.y-L[1]*rad*0.45,rad*0.05,q.x,q.y,rad);
-  g2.addColorStop(0,'hsl(0,90%,88%)');g2.addColorStop(0.35,'hsl(0,85%,52%)');g2.addColorStop(1,'hsl(0,80%,16%)');
-  ctx.globalAlpha=w;ctx.fillStyle=g2;ctx.beginPath();ctx.arc(q.x,q.y,rad,0,6.2832);ctx.fill();ctx.globalAlpha=1;}}
+ drawFlash(q,rad,w);}
 let showGrid=true;document.getElementById('grid').onclick=e=>{showGrid=!showGrid;e.target.textContent='Grid: '+(showGrid?'on':'off');};
 function drawShell(C,Rs,front,outer){if(!showGrid)return;const vc=view(C);
  // back/front halves of wire circles (latitudes & longitudes)
@@ -300,11 +394,11 @@ function frame(t){requestAnimationFrame(frame);let dt=Math.min((t-last)/1000,0.0
  let ke=0;
  for(const {S} of order){
   drawShell(S.c,S.rad,false);
-  const vs=S.balls.map(b=>({v:view([b.p[0]+S.c[0],b.p[1]+S.c[1],b.p[2]+S.c[2]]),h:b.hue,r:Math.min(b.rad,S.rad*0.5),w:redW(b.flash||0)})).sort((a,b)=>a.v[2]-b.v[2]);
+  const vs=S.balls.map(b=>({v:view([b.p[0]+S.c[0],b.p[1]+S.c[1],b.p[2]+S.c[2]]),h:b.hue,r:Math.min(b.rad,S.rad),w:redW(b.flash||0)})).sort((a,b)=>a.v[2]-b.v[2]);
   for(const o of vs)drawBall(o.v,o.h,o.r,o.w);
   drawGlass(S.c,S.rad,1,redW(S.flash));drawShell(S.c,S.rad,true);
   ke+=0.5*massOf(S.rad,sphMassQ)*(S.v[0]**2+S.v[1]**2+S.v[2]**2);
-  for(const b of S.balls)ke+=0.5*massOf(Math.min(b.rad,S.rad*0.5),ballMassQ)*(b.v[0]**2+b.v[1]**2+b.v[2]**2);}
+  for(const b of S.balls)ke+=0.5*massOf(Math.min(b.rad,S.rad),ballMassQ)*(b.v[0]**2+b.v[1]**2+b.v[2]**2);}
  drawGlass(O,RO,0.6);drawShell(O,RO,true,true);
  keEl.textContent=ke.toFixed(2);}
 requestAnimationFrame(frame);
