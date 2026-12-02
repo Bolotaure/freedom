@@ -132,23 +132,42 @@ function bigSound(kind,vol){if(!soundOn||!actx)return;const t=actx.currentTime;i
 // shrink fraction for A vs B: slider% when equal, more for the bigger, less for the smaller; clamp [0, 0.95]
 function shrinkFrac(ra,rb,k,p){p=p==null?1:+p;const ap=p===0?1:Math.pow(Math.max(0,ra),p),bp=p===0?1:Math.pow(Math.max(0,rb),p),s=ap+bp;return Math.max(0,Math.min(0.95,k*(s>1e-12?ap/s:0.5)*2));}
 // size easing: s=0 is linear (crisp, no overshoot); s>0 uses power p=1+s.
-// shrink is ease-out (full rate at impact, rate and, for p>1, velocity → 0 at the target).
-// regrow is ease-in-out (starts and ends at 0 rate when s>0). A new impact restarts shrink immediately from the current radius, with no carried velocity.
+// shrink is ease-out (full rate at impact, velocity → 0 at the target). A new impact restarts shrink immediately from the current radius, with no carried velocity.
+// balls regrow with ease-in-out toward R*0.5. spheres have no fixed size cap: they keep growing (ease-in to a cruise rate, ease-out only at the outer wall) until they hit a neighbor (then shrink) or fill the room to the outer sphere. If more room appears, growth resumes — the target is not ratcheted down.
 function easeOut(t,s){if(t<=0)return 0;if(t>=1)return 1;const p=1+Math.max(0,s);return p<=1+1e-12?t:1-Math.pow(1-t,p);}
 function easeInOut(t,s){if(t<=0)return 0;if(t>=1)return 1;const p=1+Math.max(0,s);if(p<=1+1e-12)return t;return t<.5?.5*Math.pow(2*t,p):1-.5*Math.pow(2*(1-t),p);}
-function sizeBeginGrow(o,minR,maxR,rate){o.phase='grow';o.from=o.rad;o.target=maxR;o.age=0;const d=o.target-o.from;if(d<=1e-12){o.rad=Math.max(minR,Math.min(o.target,maxR));o.phase='idle';o.dur=0;return;}o.dur=d/rate;}
+function sphMaxRad(S){const c=S.c||S.p;const d=c?Math.hypot(c[0],c[1],c[2]):0;return Math.max(1,RO-d);}
+function capOf(o,maxR){return typeof maxR==='function'?maxR(o):maxR;}
+function sizeBeginGrow(o,minR,maxR,rate){o.phase='grow';o.from=o.rad;o.age=0;o.arrDur=0;const cap=capOf(o,maxR);o.target=cap;const d=cap-o.rad;if(d<=1e-12){o.rad=Math.max(minR,Math.min(o.rad,cap));o.phase='idle';o.dur=0;return;}o.dur=d/rate;}
 function sizeStep(o,dt,spd,smooth,minR,maxR,rate){if(o.flash>0)o.flash=Math.max(0,o.flash-dt);
+ const cap=()=>capOf(o,maxR);
+ // resume growth if more room appeared (no permanent size cap)
+ if(o.phase==='idle'){const m=cap();if(o.rad>m)o.rad=m;else if(m>o.rad+1e-9)sizeBeginGrow(o,minR,maxR,rate);}
  if(o.phase==='shrink'){o.age=(o.age||0)+dt*spd;const T=o.dur>1e-12?o.dur:SHRINK_T,t=o.age>=T?1:o.age/T;
   o.rad=o.from+(o.target-o.from)*easeOut(t,smooth);if(t>=1){o.rad=o.target;sizeBeginGrow(o,minR,maxR,rate);}}
- else if(o.phase==='grow'){if(o.dur==null||o.target==null){sizeBeginGrow(o,minR,maxR,rate);if(o.phase!=='grow'){o.rad=Math.max(minR,Math.min(o.rad,maxR));return;}}
+ else if(o.phase==='grow'&&typeof maxR==='function'){
+  // live cap = room to the outer wall; cruise until contact with a neighbor or that cap
+  const m=cap();o.target=m;if(o.rad>m){o.rad=m;o.arrDur=0;}
+  const room=m-o.rad;
+  if(room<=1e-9){o.rad=m;o.phase='idle';o.arrDur=0;}
+  else{o.age=(o.age||0)+dt*spd;const cruise=rate*Math.max(0,spd);
+   let fade=1;if(smooth>1e-12){const Tin=GROW_T;fade=o.age>=Tin?1:easeInOut(o.age/Tin,smooth);}
+   const dSoft=smooth>1e-12?rate*GROW_T*smooth:0;
+   if(dSoft>1e-9&&room<=dSoft){
+    if(!(o.arrDur>0)){o.arrFrom=o.rad;o.arrAge=0;o.arrDur=(1+smooth)*GROW_T*smooth;}
+    o.arrAge=(o.arrAge||0)+dt*spd;const T=o.arrDur,t=o.arrAge>=T?1:o.arrAge/T;
+    o.rad=o.arrFrom+(m-o.arrFrom)*easeOut(t,smooth);
+    if(t>=1){o.rad=m;o.phase='idle';o.arrDur=0;}}
+   else{o.arrDur=0;o.rad+=cruise*fade*dt;if(o.rad>=m){o.rad=m;o.phase='idle';}}}}
+ else if(o.phase==='grow'){if(o.dur==null||o.target==null){sizeBeginGrow(o,minR,maxR,rate);if(o.phase!=='grow'){o.rad=Math.max(minR,Math.min(o.rad,cap()));return;}}
   o.age=(o.age||0)+dt*spd;const T=o.dur>1e-12?o.dur:1,t=o.age>=T?1:o.age/T;
   o.rad=o.from+(o.target-o.from)*easeInOut(t,smooth);if(t>=1){o.rad=o.target;o.phase='idle';}}
  if(!isFinite(o.rad))o.rad=Math.max(minR,o.from||minR);
- o.rad=Math.max(minR,Math.min(o.rad,maxR));}
+ o.rad=Math.max(minR,Math.min(o.rad,cap()));}
 function hit(b,frac){b.flash=b.flash>0?Math.max(b.flash,0.8):1.0;b.phase='shrink';b.from=b.rad;b.sfrac=frac==null?shrink:frac;b.target=Math.max(0.05,b.from*(1-b.sfrac));b.age=0;b.dur=SHRINK_T;if(b.target>=b.from-1e-12)sizeBeginGrow(b,0.05,R*0.5,r*0.2/GROW_T);}
 function sizeUpdate(b,dt){sizeStep(b,dt,sizeSpeed,ballSmooth,0.05,R*0.5,r*0.2/GROW_T);}
-function sphHit(S,frac){S.flash=S.flash>0?Math.max(S.flash,0.8):1.0;S.phase='shrink';S.from=S.rad;S.sfrac=frac==null?sphShrink:frac;S.target=Math.max(1,S.from*(1-S.sfrac));S.age=0;S.dur=SHRINK_T;if(S.target>=S.from-1e-12)sizeBeginGrow(S,1,R,R*0.2/GROW_T);}
-function sphUpdate(S,dt){sizeStep(S,dt,sphSizeSpeed,sphSmooth,1,R,R*0.2/GROW_T);}
+function sphHit(S,frac){S.flash=S.flash>0?Math.max(S.flash,0.8):1.0;S.phase='shrink';S.from=S.rad;S.sfrac=frac==null?sphShrink:frac;S.target=Math.max(1,S.from*(1-S.sfrac));S.age=0;S.dur=SHRINK_T;if(S.target>=S.from-1e-12)sizeBeginGrow(S,1,sphMaxRad,R*0.2/GROW_T);}
+function sphUpdate(S,dt){sizeStep(S,dt,sphSizeSpeed,sphSmooth,1,sphMaxRad,R*0.2/GROW_T);}
 function massOf(r,q){if(!q)return 1;return Math.pow(Math.max(0.05,r),q);}
 // speed governor: with mass-by-size, growing/shrinking changes mass at fixed velocity and collisions between light and heavy
 // objects can pump speed up without limit. Keep each population's RMS speed within a band around the slider's nominal speed
