@@ -197,10 +197,11 @@ function sizeStep(o,dt,spd,smooth,minR,maxR,rate){if(o.flash>0)o.flash=Math.max(
  if(!isFinite(o.rad))o.rad=Math.max(minR,o.from||minR);
  // hard cap only; do not shrink to a position-dependent limit
  o.rad=Math.max(minR,Math.min(o.rad,cap()));}
-function hit(b,frac,hostR){b.flash=b.flash>0?Math.max(b.flash,0.8):1.0;sizeBeginShrink(b,frac==null?shrink:frac,0.05,hostR==null?R:hostR,r*0.2/GROW_T);}
-function sizeUpdate(b,dt,hostR){sizeStep(b,dt,sizeSpeed,ballSmooth,0.05,hostR==null?R:hostR,r*0.2/GROW_T);}
-function sphHit(S,frac){S.flash=S.flash>0?Math.max(S.flash,0.8):1.0;sizeBeginShrink(S,frac==null?sphShrink:frac,1,sphMaxRad,R*0.2/GROW_T);}
-function sphUpdate(S,dt){sizeStep(S,dt,sphSizeSpeed,sphSmooth,1,sphMaxRad,R*0.2/GROW_T);}
+function cruiseRate(){return R*0.2/GROW_T;}
+function hit(b,frac,hostR){b.flash=b.flash>0?Math.max(b.flash,0.8):1.0;sizeBeginShrink(b,frac==null?shrink:frac,0.05,hostR==null?R:hostR,cruiseRate());}
+function sizeUpdate(b,dt,hostR){sizeStep(b,dt,sizeSpeed,ballSmooth,0.05,hostR==null?R:hostR,cruiseRate());}
+function sphHit(S,frac){S.flash=S.flash>0?Math.max(S.flash,0.8):1.0;sizeBeginShrink(S,frac==null?sphShrink:frac,1,sphMaxRad,cruiseRate());}
+function sphUpdate(S,dt){sizeStep(S,dt,sphSizeSpeed,sphSmooth,1,sphMaxRad,cruiseRate());}
 function massOf(r,q){if(!q)return 1;return Math.pow(Math.max(0.05,r),q);}
 // speed governor: with mass-by-size, growing/shrinking changes mass at fixed velocity and collisions between light and heavy
 // objects can pump speed up without limit. Keep each population's RMS speed within a band around the slider's nominal speed
