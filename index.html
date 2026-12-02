@@ -106,8 +106,8 @@ function rdir(){const u=Math.random()*2-1,t=Math.random()*6.2832,s=Math.sqrt(1-u
 function dist3(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);}
 function newBall(i,balls,hostR){const hr=Math.max(hostR||R,r+0.2);let p,tries=0;do{const d=rdir(),k=Math.cbrt(Math.random())*(hr-r-0.01);p=d.map(x=>x*k);tries++;}
  while(tries<500&&!balls.every(b=>dist3(b.p,p)>b.rad+r+0.05));
- return{p,v:rdir().map(x=>x*SPEED*ballSpeed),hue:hueOf(i,Math.max(N,balls.length+1)),rad:r,phase:'grow',from:r,q:randQuat(),w:randSpin(),tv:Math.floor(Math.random()*3),ph:Math.floor(Math.random()*4)};}
-function fillBalls(S){while(S.balls.length>N)S.balls.pop();while(S.balls.length<N)S.balls.push(newBall(S.balls.length,S.balls,S.rad));S.balls.forEach((b,i)=>{b.hue=hueOf(i,S.balls.length);});}
+ const w0=randSpin();return{p,v:rdir().map(x=>x*SPEED*ballSpeed),hue:hueOf(i,Math.max(N,balls.length+1)),rad:r,phase:'grow',from:r,q:randQuat(),qv:null,w:w0,wT:w0.slice(),tv:Math.floor(Math.random()*3),ph:Math.floor(Math.random()*4)};}
+function fillBalls(S){while(S.balls.length>N)S.balls.pop();while(S.balls.length<N)S.balls.push(newBall(S.balls.length,S.balls,S.rad));}
 function rot3(p,ax,ay,az){const cx=Math.cos(ax),sx=Math.sin(ax),cy=Math.cos(ay),sy=Math.sin(ay),cz=Math.cos(az),sz=Math.sin(az);
  let x=p[0],y=cx*p[1]-sx*p[2],z=sx*p[1]+cx*p[2];const x2=cy*x+sy*z,z2=-sy*x+cy*z;return[cz*x2-sz*y,sz*x2+cz*y,z2];}
 function fibShell(n,rad){const pts=[],g=Math.PI*(3-Math.sqrt(5)),ax=Math.random()*6.2832,ay=Math.random()*6.2832,az=Math.random()*6.2832;
@@ -242,7 +242,7 @@ function step(dt){
  // balls move in their own sphere's frame
  for(const S of spheres){const balls=S.balls;
   for(const b of balls){for(let k=0;k<3;k++)b.p[k]+=b.v[k]*dt;sizeUpdate(b,dt,S.rad);}
-  if(ballTex!=='smooth'){const ds=dt*Math.min(2,ballSpeed);for(const b of balls)spinBall(b,ds);}
+  if(ballTex!=='smooth'){const ds=dt*Math.min(2,ballSpeed);for(const b of balls){spinEase(b,ds);spinBall(b,ds);}}
   collideSet(balls,b=>Math.min(b.rad,S.rad),ballMassQ,(a,b,vn)=>{hit(a,shrinkFrac(a.rad,b.rad,shrink,ballDiff),S.rad);hit(b,shrinkFrac(b.rad,a.rad,shrink,ballDiff),S.rad);if(ballTex!=='smooth'){spinKick(a,vn,0.5);spinKick(b,vn,0.5);}if(ballSnd)ping(880/((a.rad+b.rad)/2),0.04+vn*0.012);});
   wall(balls,b=>Math.min(b.rad,S.rad),S.rad,(b,vn)=>{if(ballTex!=='smooth')spinKick(b,vn,0.3);if(wallSnd)ping(330/b.rad,0.02+vn*0.006);});
   const bn=SPEED*ballSpeed;for(const b of balls)guardObj(b,Math.max(bn,1)*10,Math.max(bn,1));govern(balls,bn,0.5,1.5);}
@@ -552,7 +552,16 @@ function spinBall(b,dt){const w=b.w;if(!w)return;const q=b.q,wx=w[0]*dt*0.5,wy=w
 // a hit redirects the spin so the ball seems to roll off what it touched
 function spinKick(b,vn,amt){if(!b.w)return;const v=b.v,m=Math.hypot(v[0],v[1],v[2])||1,d=rdir(),
  cx=v[1]/m*d[2]-v[2]/m*d[1],cy=v[2]/m*d[0]-v[0]/m*d[2],cz=v[0]/m*d[1]-v[1]/m*d[0],cm=Math.hypot(cx,cy,cz)||1,mag=(0.9+Math.min(vn,12)*0.12)*(Math.random()<0.5?-1:1);
- b.w[0]=b.w[0]*(1-amt)+cx/cm*mag*amt;b.w[1]=b.w[1]*(1-amt)+cy/cm*mag*amt;b.w[2]=b.w[2]*(1-amt)+cz/cm*mag*amt;}
+ if(!b.wT)b.wT=b.w.slice();b.wT[0]=b.w[0]*(1-amt)+cx/cm*mag*amt;b.wT[1]=b.w[1]*(1-amt)+cy/cm*mag*amt;b.wT[2]=b.w[2]*(1-amt)+cz/cm*mag*amt;}
+function spinEase(b,dt){if(!b.w)return;if(!b.wT)b.wT=b.w.slice();const k=1-Math.exp(-dt/0.3);
+ b.w[0]+=(b.wT[0]-b.w[0])*k;b.w[1]+=(b.wT[1]-b.w[1])*k;b.w[2]+=(b.wT[2]-b.w[2])*k;}
+function qdot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];}
+function qnorm(q){const n=Math.hypot(q[0],q[1],q[2],q[3])||1;q[0]/=n;q[1]/=n;q[2]/=n;q[3]/=n;return q;}
+// Move `from` toward `to` by at most maxAng radians (shortest arc), so a late sprite refresh never jumps.
+function slerpMax(from,to,maxAng){let d=qdot(from,to);const b=d<0?[-to[0],-to[1],-to[2],-to[3]]:to;if(d<0)d=-d;if(d>0.999999)return qnorm([b[0],b[1],b[2],b[3]]);
+ const ang=Math.acos(d>1?1:d),maxH=maxAng*0.5,t=ang<=maxH?1:maxH/ang,s=Math.sin((1-t)*ang),s2=Math.sin(t*ang),is=1/Math.sin(ang);
+ return qnorm([s*from[0]*is+s2*b[0]*is,s*from[1]*is+s2*b[1]*is,s*from[2]*is+s2*b[2]*is,s*from[3]*is+s2*b[3]*is]);}
+function stepVisQ(b,S){if(!b.qv)b.qv=b.q.slice();const maxAng=Math.min(0.18,2.2/(0.5*Math.max(8,S)));b.qv=slerpMax(b.qv,b.q,maxAng);return b.qv;}
 
 
 // Smooth balls: the original hsl gradient at default light; otherwise lit by intensity / ambient / colour temperature
@@ -564,22 +573,26 @@ function smoothCols(hue){const[h,sa,li]=hue;
  c=[f(Math.min(97,li+18*I),1),f(li*(1+(I-1)*0.35),1),f(li*0.3*(0.5+0.5*A),1)];if(smC.size>300)smC.clear();smC.set(key,c);return c;}
 // ---- sprite manager: one small offscreen canvas per textured ball, refreshed at a reduced rate ----
 let frameNo=0,texBudget=36000,texLeft=36000,texCap=96,emaDt=0.0167,VM=[1,0,0,0,1,0,0,0,1];
-function sprBucket(px){const b=px<=12?12:px<=16?16:px<=24?24:px<=32?32:px<=48?48:px<=64?64:px<=96?96:px<=128?128:192;return b>texCap?texCap:b;}
+function sprBucket(px,prev){const caps=[12,16,24,32,48,64,96,128,192];let b=192;for(let i=0;i<caps.length;i++)if(px<=caps[i]){b=caps[i];break;}if(b>texCap)b=texCap;
+ if(prev&&prev>0){const p=prev>texCap?texCap:prev;if(b===p)return p;const i=caps.indexOf(p);if(b>p){if(px<p+Math.max(3,p*0.12))return p;const up=i<0?b:caps[Math.min(caps.length-1,i+1)];return up>texCap?texCap:up;}if(px>b-Math.max(2,b*0.12))return p;return i<=0?12:caps[i-1];}return b;}
+function sprCost(S){return Math.min(S*S*(HAS_H[ballTex]&&S>16?1.5:0.8),texBudget*0.6);}
 // refresh interval (frames) so that the rim of the ball moves about one pixel between two images: the smaller or slower the ball, the rarer the update
 function sprEvery(S,b){const w=b&&b.w?Math.hypot(b.w[0],b.w[1],b.w[2])*Math.min(2,ballSpeed)+0.25:1;return Math.max(1,Math.min(10,Math.round(70/(S*0.5*w))));}
 function texSprite(b,hue,rad){
- if(typeof document==='undefined'||!document.createElement||!b.q||rad<1.2)return null;
- if(!mapReady(ballTex)){requestBake(ballTex);return null;}                // map still baking: smooth fallback
- const S=sprBucket(rad*2*DPR),key=ballTex+'|'+Math.round(hue[0])+','+Math.round(hue[1])+','+Math.round(hue[2]);let t=b.tx;
- const ok=t&&t.S===S&&t.key===key,cost=Math.min(S*S*(HAS_H[ballTex]&&S>16?1.5:0.8),texBudget*0.6);
- if(ok&&frameNo-t.f<t.ev&&t.le===LIGHT.epoch)return t.cv;                         // still fresh
- if(t&&texLeft<cost)return t.cv;                              // over the frame budget: keep the last image
- if(!t&&texLeft<cost-2*texBudget)return null;                 // brand-new sprites may borrow ahead; else smooth fallback
- try{if(!t){const cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d');if(!x||!x.createImageData)return null;
-   t={cv,x,id:x.createImageData(S,S),S,key,f:0,ev:1};b.tx=t;}
-  else if(t.S!==S){t.cv.width=t.cv.height=S;t.id=t.x.createImageData(S,S);t.S=S;}
-  renderBallPixels(t.id.data,S,ballTex,hue,mmul(VM,qmat(b.q)));t.x.putImageData(t.id,0,0);
-  t.key=key;t.le=LIGHT.epoch;t.ev=sprEvery(S,b);t.f=frameNo-((b.ph|0)%t.ev);texLeft-=cost;return t.cv;}catch(err){return null;}}
+ if(typeof document==='undefined'||!document.createElement||!b.q)return b.tx?b.tx.cv:null;
+ if(!mapReady(ballTex)){requestBake(ballTex);return b.tx?b.tx.cv:null;}
+ const S=sprBucket(Math.max(0,rad*2*DPR),b.tx&&b.tx.S),key=ballTex+'|'+Math.round(hue[0])+','+Math.round(hue[1])+','+Math.round(hue[2]);let t=b.tx,cost=sprCost(S);
+ if(t&&t.S===S&&t.key===key&&t.le===LIGHT.epoch&&frameNo-t.f<t.ev)return t.cv;
+ if(t&&texLeft<cost)return t.cv;                              // over budget: keep last image (visual spin will catch up in small steps)
+ let useS=S,useCost=cost;
+ if(!t&&texLeft<cost){useS=12;for(const c of [12,16,24,32,48,64,96,128,192]){if(c>S||c>texCap)break;const ct=sprCost(c);if(ct<=Math.max(0,texLeft)||c===12){useS=c;useCost=ct;}}}
+ try{if(!t){const cv=document.createElement('canvas');cv.width=cv.height=useS;const x=cv.getContext('2d');if(!x||!x.createImageData)return null;
+   t={cv,x,id:x.createImageData(useS,useS),S:useS,key,f:0,ev:1};b.tx=t;}
+  else if(t.S!==useS){const cv=document.createElement('canvas');cv.width=cv.height=useS;const x=cv.getContext('2d');if(!x||!x.createImageData)return t.cv;
+   const id=x.createImageData(useS,useS);const qv=stepVisQ(b,useS);renderBallPixels(id.data,useS,ballTex,hue,mmul(VM,qmat(qv)));x.putImageData(id,0,0);t.q=qv.slice();
+   t.cv=cv;t.x=x;t.id=id;t.S=useS;t.fx=null;t.key=key;t.le=LIGHT.epoch;t.ev=sprEvery(useS,b);t.f=frameNo-((b.ph|0)%t.ev);texLeft-=useCost;return t.cv;}
+  const qv=stepVisQ(b,t.S);renderBallPixels(t.id.data,t.S,ballTex,hue,mmul(VM,qmat(qv)));t.x.putImageData(t.id,0,0);t.q=qv.slice();
+  t.key=key;t.le=LIGHT.epoch;t.ev=sprEvery(t.S,b);t.f=frameNo-((b.ph|0)%t.ev);texLeft-=useCost;return t.cv;}catch(err){return t&&t.cv?t.cv:null;}}
 function dropSprites(){for(const S of spheres)for(const b of S.balls)b.tx=null;}
 function drawFlash(q,rad,w){if(!(w>0.001))return;const g2=ctx.createRadialGradient(q.x+L[0]*rad*0.45,q.y-L[1]*rad*0.45,rad*0.05,q.x,q.y,rad);
  g2.addColorStop(0,'hsl(0,90%,88%)');g2.addColorStop(0.35,'hsl(0,85%,52%)');g2.addColorStop(1,'hsl(0,80%,16%)');
@@ -590,13 +603,12 @@ function tintFlashPixels(src,dst,w){const k=w<0?0:w>1?1:w,ik=1-k;
  for(let i=0,n=src.length;i<n;i+=4){const a=src[i+3];if(!a){dst[i]=dst[i+1]=dst[i+2]=dst[i+3]=0;continue;}
   const r=src[i],g=src[i+1],b=src[i+2],y=(0.299*r+0.587*g+0.114*b)*0.003921568627;
   dst[i]=ik*r+k*(36+219*y);dst[i+1]=ik*g+k*(4+36*y+180*y*y);dst[i+2]=ik*b+k*(2+24*y+160*y*y);dst[i+3]=a;}}
-let flashCv=null,flashX=null,flashId=null,flashS=0;
 function flashTintedSprite(spr,ball,w){const src=ball&&ball.tx&&ball.tx.id&&ball.tx.id.data,S=spr.width;
- if(!src||src.length!==S*S*4||typeof document==='undefined')return spr;
- try{if(!flashCv||flashS!==S){flashCv=document.createElement('canvas');flashCv.width=flashCv.height=S;flashX=flashCv.getContext('2d');if(!flashX||!flashX.createImageData)return spr;flashId=flashX.createImageData(S,S);flashS=S;}
-  tintFlashPixels(src,flashId.data,w);flashX.putImageData(flashId,0,0);return flashCv;}catch(err){return spr;}}
+ if(!src||src.length!==S*S*4||typeof document==='undefined'||!ball.tx)return spr;
+ try{let fx=ball.tx.fx;if(!fx||fx.S!==S){const cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d');if(!x||!x.createImageData)return spr;fx=ball.tx.fx={cv,x,id:x.createImageData(S,S),S};}
+  tintFlashPixels(src,fx.id.data,w);fx.x.putImageData(fx.id,0,0);return fx.cv;}catch(err){return spr;}}
 function drawBall(v,hue,br,w,ball){const q=proj(v),D=dist-v[2],rad=Math.min(W,H)*1.1*br/Math.sqrt(Math.max(1e-3,D*D-br*br));
- if(ballTex!=='smooth'&&ball){const spr=texSprite(ball,hue,rad);if(spr){ctx.drawImage(w>0.001?flashTintedSprite(spr,ball,w):spr,q.x-rad,q.y-rad,rad*2,rad*2);return;}}
+ if(ball)ball._drawMode='smooth';if(ballTex!=='smooth'&&ball){const spr=texSprite(ball,hue,rad);if(spr){ball._drawMode='tex';ctx.drawImage(w>0.001?flashTintedSprite(spr,ball,w):spr,q.x-rad,q.y-rad,rad*2,rad*2);return;}}
  const g=ctx.createRadialGradient(q.x+L[0]*rad*0.45,q.y-L[1]*rad*0.45,rad*0.05,q.x,q.y,rad);
  const sc=smoothCols(hue);g.addColorStop(0,sc[0]);g.addColorStop(0.35,sc[1]);g.addColorStop(1,sc[2]);
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,rad,0,6.2832);ctx.fill();
@@ -633,7 +645,7 @@ let last=performance.now();
 function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;let dt=Math.min(raw,0.05);last=t;
  frameNo++;if(raw>0&&raw<0.5){emaDt=emaDt*0.9+raw*0.1;if(emaDt>0.03)texBudget=Math.max(6000,texBudget*0.9);else if(emaDt<0.0185)texBudget=Math.min(110000,texBudget*1.02);}texLeft=texBudget;
  if(LIGHT.orbit){LIGHT.az+=dt*15;if(LIGHT.az>180)LIGHT.az-=360;applyLight(true);if((frameNo&7)===0){laziEl.value=Math.round(LIGHT.az);laziV.textContent=Math.round(LIGHT.az);}}
- if(ballTex!=='smooth'){bakeTick(6);let nb=0;for(const S of spheres)nb+=S.balls.length;texCap=nb<=16?192:nb<=48?128:96;}
+ if(ballTex!=='smooth'){bakeTick(6);let nb=0;for(const S of spheres)nb+=S.balls.length;const want=nb<=16?192:nb<=48?128:96;if(want>texCap){if((texCap===96&&nb<=40)||(texCap===128&&nb<=12))texCap=want;}else if(want<texCap){if((texCap===192&&nb>=22)||(texCap===128&&nb>=56))texCap=want;}}
  if(!paused)for(let k=0;k<8;k++)step(dt/8);if(auto)yaw+=dt*0.15;
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
  if(ballTex!=='smooth')VM=viewMat();
