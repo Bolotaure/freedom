@@ -2,11 +2,18 @@
 <html lang="en"><head><meta charset="utf-8"><title>Freedom</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <style>html,body{margin:0;height:100%;background:#05070d;overflow:hidden;font-family:system-ui,sans-serif}
-#hud{position:fixed;left:12px;top:10px;color:#9fb3d1;font-size:13px;line-height:1.6;user-select:none}
+#hud{position:fixed;left:12px;top:10px;color:#9fb3d1;font-size:13px;line-height:1.6;user-select:none;-webkit-user-select:none;z-index:2}
+#hudbar{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+#hudbar .title{font-size:20px;letter-spacing:3px;color:#e6eeff}
+#hudtog{font-size:12px;padding:5px 9px;margin-right:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#hud.compact #panel{display:none}
+#hud.compact #hudbar{margin-bottom:0}
+#hud.compact .title{font-size:13px;letter-spacing:2px;opacity:.65}
+#hud.compact #hudtog{background:rgba(27,36,54,.72);border-color:rgba(51,66,95,.7);padding:4px 8px}
 select{background:#1b2436;color:#cfe0ff;border:1px solid #33425f;border-radius:6px;padding:3px 6px;margin:2px 0}
-button{background:#1b2436;color:#cfe0ff;border:1px solid #33425f;border-radius:6px;padding:4px 10px;margin-right:6px}
-canvas{display:block;touch-action:none}input[type=range]{width:180px}</style></head><body>
-<div id="hud"><div style="font-size:20px;letter-spacing:3px;color:#e6eeff;margin-bottom:4px">FREEDOM</div>Drag to rotate, pinch or scroll to zoom.<br><button id="pause">Pause</button><button id="reset">Reset</button><button id="snd">Sound: off</button><br><button id="bsnd">Ball↔ball: on</button><button id="wsnd">Ball→sphere: off</button><button id="osnd">Sphere→outer: on</button><button id="csnd">Sphere↔sphere: on</button><button id="grid">Grid: on</button><br><label>Sound: <select id="sstyle"><option value="ping">Ping</option><option value="marimba">Marimba</option><option value="bell">Bell</option><option value="drop">Water drop</option><option value="click">Wood click</option><option value="synth">Synth</option></select></label><br>
+button{background:#1b2436;color:#cfe0ff;border:1px solid #33425f;border-radius:6px;padding:4px 10px;margin-right:6px;touch-action:manipulation}
+canvas{display:block;touch-action:none;position:relative;z-index:0}input[type=range]{width:180px}</style></head><body>
+<div id="hud"><div id="hudbar"><div class="title">FREEDOM</div><button type="button" id="hudtog" aria-expanded="true">Hide controls</button></div><div id="panel">Drag to rotate, pinch or scroll to zoom.<br><button id="pause">Pause</button><button id="reset">Reset</button><button id="snd">Sound: off</button><br><button id="bsnd">Ball↔ball: on</button><button id="wsnd">Ball→sphere: off</button><button id="osnd">Sphere→outer: on</button><button id="csnd">Sphere↔sphere: on</button><button id="grid">Grid: on</button><br><label>Sound: <select id="sstyle"><option value="ping">Ping</option><option value="marimba">Marimba</option><option value="bell">Bell</option><option value="drop">Water drop</option><option value="click">Wood click</option><option value="synth">Synth</option></select></label><br>
 <label>Shrink on impact: <b id="shv">20</b>%<br><input id="shrink" type="range" min="0" max="80" value="20"></label><br>
 <label>Sphere shrink on impact: <b id="sshv">20</b>%<br><input id="sshrink" type="range" min="0" max="80" value="20"></label><br>
 <label>Size change speed: <b id="spv">1.0</b>x<br><input id="spd" type="range" min="0.1" max="5" step="0.1" value="1"></label><br>
@@ -16,7 +23,7 @@ canvas{display:block;touch-action:none}input[type=range]{width:180px}</style></h
 <label>Sphere damping: <b id="sdv">0</b>%<br><input id="sdamp" type="range" min="0" max="100" value="0"></label><br>
 <label>Number of spheres: <b id="nsv">4</b><br><input id="nsph" type="range" min="1" max="8" value="4"></label><br>
 <label>Balls per sphere: <b id="nv">10</b><br><input id="num" type="range" min="1" max="60" value="10"></label><br>
-Total kinetic energy: <span id="ke"></span></div>
+Total kinetic energy: <span id="ke"></span></div></div>
 <canvas id="c"></canvas>
 <script>
 const R=10,RO=32,SSPEED=5,r=1,SPEED=8,SHRINK_T=0.35,GROW_T=1.6;
@@ -134,6 +141,19 @@ const up=e=>{pts.delete(e.pointerId);if(pts.size<2)p0=0;};cv.addEventListener('p
 cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(RO+14,Math.min(250,dist*(1+e.deltaY*0.001)));},{passive:false});
 let paused=false;document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Play':'Pause';};
 document.getElementById('reset').onclick=reset;const keEl=document.getElementById('ke');
+const hud=document.getElementById('hud'),tog=document.getElementById('hudtog');
+let hudOn=true;
+function setHud(on){hudOn=on;hud.classList.toggle('compact',!on);tog.textContent=on?'Hide controls':'⚙ Show controls';tog.setAttribute('aria-expanded',on?'true':'false');}
+function toggleHud(){setHud(!hudOn);}
+// stop the toggle (and other HUD taps) from starting a canvas rotate drag
+function hudPtr(e){e.stopPropagation();}
+hud.addEventListener('pointerdown',hudPtr);hud.addEventListener('touchstart',hudPtr,{passive:true});
+tog.addEventListener('click',e=>{e.stopPropagation();toggleHud();});
+addEventListener('keydown',e=>{
+ if(e.key!=='h'&&e.key!=='H')return;
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
+ const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA'))return;
+ e.preventDefault();toggleHud();});
 // camera transform: rotate world by yaw (y axis) then pitch (x axis), camera at z=dist looking at origin
 function view(p){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
  const x=cy*p[0]+sy*p[2],z1=-sy*p[0]+cy*p[2];const y=cp*p[1]-sp*z1,z=sp*p[1]+cp*z1;return[x,y,z];}
