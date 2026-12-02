@@ -1,37 +1,51 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Freedom</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <style>html,body{margin:0;height:100%;background:#05070d;overflow:hidden;font-family:system-ui,sans-serif}
-#hud{position:fixed;left:12px;top:10px;color:#9fb3d1;font-size:13px;line-height:1.6;user-select:none;-webkit-user-select:none;z-index:2}
-#hudbar{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+#hud{position:fixed;left:12px;top:10px;left:max(12px,env(safe-area-inset-left,0px));top:max(10px,env(safe-area-inset-top,0px));color:#9fb3d1;font-size:13px;line-height:1.45;user-select:none;-webkit-user-select:none;z-index:2;display:flex;flex-direction:column;max-width:calc(100vw - 24px);--hud-max:calc(100vh - 10px - 16px - env(safe-area-inset-bottom,0px));max-height:var(--hud-max)}
+@supports (height:100dvh){#hud{--hud-max:calc(100dvh - 10px - 16px - env(safe-area-inset-bottom,0px))}}
+#hudbar{display:flex;align-items:center;gap:10px;margin-bottom:4px;flex:0 0 auto}
 #hudbar .title{font-size:20px;letter-spacing:3px;color:#e6eeff}
 #hudtog{font-size:12px;padding:5px 9px;margin-right:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#hud.compact{max-height:none}
 #hud.compact #panel{display:none}
 #hud.compact #hudbar{margin-bottom:0}
 #hud.compact .title{font-size:13px;letter-spacing:2px;opacity:.65}
 #hud.compact #hudtog{background:rgba(27,36,54,.72);border-color:rgba(51,66,95,.7);padding:4px 8px}
-.sec{margin-top:6px;padding-top:5px;border-top:1px solid rgba(160,185,230,.22)}
-.sec-t{font-size:11px;letter-spacing:2.5px;color:#d7e2f5;font-weight:600;line-height:1.3;margin:0 0 2px}
+#panel{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;min-height:0;padding-bottom:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.sec{margin-top:6px;padding-top:4px;border-top:1px solid rgba(160,185,230,.22)}
+button.sec-t{background:transparent;border:none;color:#d7e2f5;padding:4px 0;margin:0;border-radius:0;width:100%;display:flex;align-items:center;justify-content:space-between;font-size:11px;letter-spacing:2.5px;font-weight:600;line-height:1.3;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button.sec-t::after{content:'▾';letter-spacing:0;opacity:.7;font-size:12px}
+.sec.closed button.sec-t::after{content:'▸'}
+.sec.closed .sec-body{display:none}
+#panel label{display:flex;align-items:center;gap:8px;margin:2px 0}
+#panel label>span{flex:0 1 auto;white-space:nowrap}
 select{background:#1b2436;color:#cfe0ff;border:1px solid #33425f;border-radius:6px;padding:3px 6px;margin:2px 0}
 button{background:#1b2436;color:#cfe0ff;border:1px solid #33425f;border-radius:6px;padding:4px 10px;margin-right:6px;touch-action:manipulation}
-canvas{display:block;touch-action:none;position:relative;z-index:0}input[type=range]{width:180px}</style></head><body>
+canvas{display:block;touch-action:none;position:relative;z-index:0}
+input[type=range]{width:180px;flex:1 1 100px;min-width:80px;max-width:180px;touch-action:pan-x;margin:0}
+@media (max-width:700px),(max-height:800px){#hud{font-size:12px;line-height:1.3}#hudbar .title{font-size:16px}.sec{margin-top:4px;padding-top:3px}button{padding:3px 8px}input[type=range]{max-width:140px}}</style></head><body>
 <div id="hud"><div id="hudbar"><div class="title">FREEDOM</div><button type="button" id="hudtog" aria-expanded="true">Hide controls</button></div><div id="panel">Drag to rotate, pinch or scroll to zoom.<br><button id="pause">Pause</button><button id="reset">Reset</button><button id="snd">Sound: off</button><button id="grid">Grid: on</button><br>
 <label>Sound: <select id="sstyle"><option value="ping">Ping</option><option value="marimba">Marimba</option><option value="bell">Bell</option><option value="drop">Water drop</option><option value="click">Wood click</option><option value="synth">Synth</option><option value="gong">Gong</option><option value="bowl">Singing bowl</option><option value="crystal">Crystal</option><option value="kalimba">Kalimba</option><option value="steel">Steel drum</option></select></label><br>
 Total kinetic energy: <span id="ke"></span>
-<div class="sec"><div class="sec-t">BALLS</div>
+<div class="sec" id="sec-balls"><button type="button" class="sec-t" id="sec-balls-t" aria-expanded="true">BALLS</button>
+<div class="sec-body">
+<label><span>Balls per sphere: <b id="nv">10</b></span><input id="num" type="range" min="1" max="60" value="10"></label>
 <button id="bsnd">Ball↔ball: on</button><button id="wsnd">Ball→sphere: off</button><br>
-<label>Shrink on impact: <b id="shv">20</b>%<br><input id="shrink" type="range" min="0" max="80" value="20"></label><br>
-<label>Ball size change speed: <b id="spv">1.0</b>x<br><input id="spd" type="range" min="0.1" max="5" step="0.1" value="1"></label><br>
-<label>Ball speed: <b id="bsv">1.0</b>x<br><input id="bspd" type="range" min="0" max="5" step="0.1" value="1"></label><br>
-<label>Ball damping: <b id="bdv">0</b>%<br><input id="bdamp" type="range" min="0" max="100" value="0"></label><br>
-<label>Balls per sphere: <b id="nv">10</b><br><input id="num" type="range" min="1" max="60" value="10"></label></div>
-<div class="sec"><div class="sec-t">SPHERES</div>
+<label><span>Shrink on impact: <b id="shv">20</b>%</span><input id="shrink" type="range" min="0" max="80" value="20"></label>
+<label><span>Ball size change speed: <b id="spv">1.0</b>x</span><input id="spd" type="range" min="0.1" max="5" step="0.1" value="1"></label>
+<label><span>Ball speed: <b id="bsv">1.0</b>x</span><input id="bspd" type="range" min="0" max="5" step="0.1" value="1"></label>
+<label><span>Ball damping: <b id="bdv">0</b>%</span><input id="bdamp" type="range" min="0" max="100" value="0"></label>
+</div></div>
+<div class="sec" id="sec-spheres"><button type="button" class="sec-t" id="sec-spheres-t" aria-expanded="true">SPHERES</button>
+<div class="sec-body">
+<label><span>Number of spheres: <b id="nsv">4</b></span><input id="nsph" type="range" min="1" max="10" value="4"></label>
 <button id="osnd">Sphere→outer: on</button><button id="csnd">Sphere↔sphere: on</button><br>
-<label>Sphere shrink on impact: <b id="sshv">20</b>%<br><input id="sshrink" type="range" min="0" max="80" value="20"></label><br>
-<label>Sphere size change speed: <b id="sszv">1.0</b>x<br><input id="sspdsz" type="range" min="0.1" max="5" step="0.1" value="1"></label><br>
-<label>Sphere speed: <b id="ssv">1.0</b>x<br><input id="sspd" type="range" min="0" max="5" step="0.1" value="1"></label><br>
-<label>Sphere damping: <b id="sdv">0</b>%<br><input id="sdamp" type="range" min="0" max="100" value="0"></label><br>
-<label>Number of spheres: <b id="nsv">4</b><br><input id="nsph" type="range" min="1" max="10" value="4"></label></div></div></div>
+<label><span>Sphere shrink on impact: <b id="sshv">20</b>%</span><input id="sshrink" type="range" min="0" max="80" value="20"></label>
+<label><span>Sphere size change speed: <b id="sszv">1.0</b>x</span><input id="sspdsz" type="range" min="0.1" max="5" step="0.1" value="1"></label>
+<label><span>Sphere speed: <b id="ssv">1.0</b>x</span><input id="sspd" type="range" min="0" max="5" step="0.1" value="1"></label>
+<label><span>Sphere damping: <b id="sdv">0</b>%</span><input id="sdamp" type="range" min="0" max="100" value="0"></label>
+</div></div></div></div>
 <canvas id="c"></canvas>
 <script>
 const R=10,RO=32,SSPEED=5,r=1,SPEED=8,SHRINK_T=0.35,GROW_T=1.6;
@@ -172,13 +186,19 @@ const up=e=>{pts.delete(e.pointerId);if(pts.size<2)p0=0;};cv.addEventListener('p
 cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(RO+14,Math.min(250,dist*(1+e.deltaY*0.001)));},{passive:false});
 let paused=false;document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Play':'Pause';};
 document.getElementById('reset').onclick=reset;const keEl=document.getElementById('ke');
-const hud=document.getElementById('hud'),tog=document.getElementById('hudtog');
+const hud=document.getElementById('hud'),tog=document.getElementById('hudtog'),panel=document.getElementById('panel');
 let hudOn=true;
 function setHud(on){hudOn=on;hud.classList.toggle('compact',!on);tog.textContent=on?'Hide controls':'⚙ Show controls';tog.setAttribute('aria-expanded',on?'true':'false');}
 function toggleHud(){setHud(!hudOn);}
-// stop the toggle (and other HUD taps) from starting a canvas rotate drag
+function layoutHud(){const top=10,pad=16;const w=typeof window!=='undefined'?window:globalThis;const vh=(w.visualViewport&&w.visualViewport.height)||w.innerHeight||800;hud.style.maxHeight=Math.max(140,Math.floor(vh-top-pad))+'px';}
+layoutHud();addEventListener('resize',layoutHud);
+if(typeof window!=='undefined'&&window.visualViewport){visualViewport.addEventListener('resize',layoutHud);visualViewport.addEventListener('scroll',layoutHud);}
+function bindSec(id){const btn=document.getElementById(id+'-t'),sec=document.getElementById(id);if(!btn||!sec)return;
+ btn.onclick=e=>{e.stopPropagation();const closed=sec.classList.toggle('closed');btn.setAttribute('aria-expanded',closed?'false':'true');};}
+bindSec('sec-balls');bindSec('sec-spheres');
+// stop HUD taps from starting a canvas rotate drag; do not preventDefault so the panel can scroll
 function hudPtr(e){e.stopPropagation();}
-hud.addEventListener('pointerdown',hudPtr);hud.addEventListener('touchstart',hudPtr,{passive:true});
+hud.addEventListener('pointerdown',hudPtr,{passive:true});hud.addEventListener('touchstart',hudPtr,{passive:true});
 tog.addEventListener('click',e=>{e.stopPropagation();toggleHud();});
 addEventListener('keydown',e=>{
  if(e.key!=='h'&&e.key!=='H')return;
