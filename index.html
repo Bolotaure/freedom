@@ -10,21 +10,28 @@
 #hud.compact #hudbar{margin-bottom:0}
 #hud.compact .title{font-size:13px;letter-spacing:2px;opacity:.65}
 #hud.compact #hudtog{background:rgba(27,36,54,.72);border-color:rgba(51,66,95,.7);padding:4px 8px}
+.sec{margin-top:6px;padding-top:5px;border-top:1px solid rgba(160,185,230,.22)}
+.sec-t{font-size:11px;letter-spacing:2.5px;color:#d7e2f5;font-weight:600;line-height:1.3;margin:0 0 2px}
 select{background:#1b2436;color:#cfe0ff;border:1px solid #33425f;border-radius:6px;padding:3px 6px;margin:2px 0}
 button{background:#1b2436;color:#cfe0ff;border:1px solid #33425f;border-radius:6px;padding:4px 10px;margin-right:6px;touch-action:manipulation}
 canvas{display:block;touch-action:none;position:relative;z-index:0}input[type=range]{width:180px}</style></head><body>
-<div id="hud"><div id="hudbar"><div class="title">FREEDOM</div><button type="button" id="hudtog" aria-expanded="true">Hide controls</button></div><div id="panel">Drag to rotate, pinch or scroll to zoom.<br><button id="pause">Pause</button><button id="reset">Reset</button><button id="snd">Sound: off</button><br><button id="bsnd">Ball↔ball: on</button><button id="wsnd">Ball→sphere: off</button><button id="osnd">Sphere→outer: on</button><button id="csnd">Sphere↔sphere: on</button><button id="grid">Grid: on</button><br><label>Sound: <select id="sstyle"><option value="ping">Ping</option><option value="marimba">Marimba</option><option value="bell">Bell</option><option value="drop">Water drop</option><option value="click">Wood click</option><option value="synth">Synth</option><option value="gong">Gong</option><option value="bowl">Singing bowl</option><option value="crystal">Crystal</option><option value="kalimba">Kalimba</option><option value="steel">Steel drum</option></select></label><br>
+<div id="hud"><div id="hudbar"><div class="title">FREEDOM</div><button type="button" id="hudtog" aria-expanded="true">Hide controls</button></div><div id="panel">Drag to rotate, pinch or scroll to zoom.<br><button id="pause">Pause</button><button id="reset">Reset</button><button id="snd">Sound: off</button><button id="grid">Grid: on</button><br>
+<label>Sound: <select id="sstyle"><option value="ping">Ping</option><option value="marimba">Marimba</option><option value="bell">Bell</option><option value="drop">Water drop</option><option value="click">Wood click</option><option value="synth">Synth</option><option value="gong">Gong</option><option value="bowl">Singing bowl</option><option value="crystal">Crystal</option><option value="kalimba">Kalimba</option><option value="steel">Steel drum</option></select></label><br>
+Total kinetic energy: <span id="ke"></span>
+<div class="sec"><div class="sec-t">BALLS</div>
+<button id="bsnd">Ball↔ball: on</button><button id="wsnd">Ball→sphere: off</button><br>
 <label>Shrink on impact: <b id="shv">20</b>%<br><input id="shrink" type="range" min="0" max="80" value="20"></label><br>
-<label>Sphere shrink on impact: <b id="sshv">20</b>%<br><input id="sshrink" type="range" min="0" max="80" value="20"></label><br>
 <label>Ball size change speed: <b id="spv">1.0</b>x<br><input id="spd" type="range" min="0.1" max="5" step="0.1" value="1"></label><br>
-<label>Sphere size change speed: <b id="sszv">1.0</b>x<br><input id="sspdsz" type="range" min="0.1" max="5" step="0.1" value="1"></label><br>
 <label>Ball speed: <b id="bsv">1.0</b>x<br><input id="bspd" type="range" min="0" max="5" step="0.1" value="1"></label><br>
-<label>Sphere speed: <b id="ssv">1.0</b>x<br><input id="sspd" type="range" min="0" max="5" step="0.1" value="1"></label><br>
 <label>Ball damping: <b id="bdv">0</b>%<br><input id="bdamp" type="range" min="0" max="100" value="0"></label><br>
+<label>Balls per sphere: <b id="nv">10</b><br><input id="num" type="range" min="1" max="60" value="10"></label></div>
+<div class="sec"><div class="sec-t">SPHERES</div>
+<button id="osnd">Sphere→outer: on</button><button id="csnd">Sphere↔sphere: on</button><br>
+<label>Sphere shrink on impact: <b id="sshv">20</b>%<br><input id="sshrink" type="range" min="0" max="80" value="20"></label><br>
+<label>Sphere size change speed: <b id="sszv">1.0</b>x<br><input id="sspdsz" type="range" min="0.1" max="5" step="0.1" value="1"></label><br>
+<label>Sphere speed: <b id="ssv">1.0</b>x<br><input id="sspd" type="range" min="0" max="5" step="0.1" value="1"></label><br>
 <label>Sphere damping: <b id="sdv">0</b>%<br><input id="sdamp" type="range" min="0" max="100" value="0"></label><br>
-<label>Number of spheres: <b id="nsv">4</b><br><input id="nsph" type="range" min="1" max="10" value="4"></label><br>
-<label>Balls per sphere: <b id="nv">10</b><br><input id="num" type="range" min="1" max="60" value="10"></label><br>
-Total kinetic energy: <span id="ke"></span></div></div>
+<label>Number of spheres: <b id="nsv">4</b><br><input id="nsph" type="range" min="1" max="10" value="4"></label></div></div></div>
 <canvas id="c"></canvas>
 <script>
 const R=10,RO=32,SSPEED=5,r=1,SPEED=8,SHRINK_T=0.35,GROW_T=1.6;
