@@ -18,8 +18,9 @@ button.sec-t{background:transparent;border:none;color:#d7e2f5;padding:4px 0;marg
 button.sec-t::after{content:'▾';letter-spacing:0;opacity:.7;font-size:12px}
 .sec.closed button.sec-t::after{content:'▸'}
 .sec.closed .sec-body{display:none}
-#panel label{display:flex;align-items:center;gap:8px;margin:2px 0}
+#panel label{display:flex;align-items:center;gap:8px;margin:2px 0;flex-wrap:wrap}
 #panel label>span{flex:0 1 auto;white-space:nowrap}
+#panel label .hint{flex:1 0 100%;font-size:10px;opacity:.65;line-height:1.2;margin:-1px 0 2px;white-space:normal;font-style:normal}
 select{background:#1b2436;color:#cfe0ff;border:1px solid #33425f;border-radius:6px;padding:3px 6px;margin:2px 0}
 button{background:#1b2436;color:#cfe0ff;border:1px solid #33425f;border-radius:6px;padding:4px 10px;margin-right:6px;touch-action:manipulation}
 canvas{display:block;touch-action:none;position:relative;z-index:0}
@@ -33,6 +34,7 @@ Total kinetic energy: <span id="ke"></span>
 <label><span>Balls per sphere: <b id="nv">10</b></span><input id="num" type="range" min="1" max="60" value="10"></label>
 <button id="bsnd">Ball↔ball: on</button><button id="wsnd">Ball→sphere: off</button><br>
 <label><span>Shrink on impact: <b id="shv">20</b>%</span><input id="shrink" type="range" min="0" max="80" value="20"></label>
+<label><span>Big-vs-small difference: <b id="bdifv">1.0</b></span><input id="bdiff" type="range" min="0" max="5" step="0.1" value="1"><small class="hint">0 = equal, 1 = proportional, &gt;1 = accentuated</small></label>
 <label><span>Ball size change speed: <b id="spv">1.0</b>x</span><input id="spd" type="range" min="0.1" max="5" step="0.1" value="1"></label>
 <label><span>Ball speed: <b id="bsv">1.0</b>x</span><input id="bspd" type="range" min="0" max="5" step="0.1" value="1"></label>
 <label><span>Ball damping: <b id="bdv">0</b>%</span><input id="bdamp" type="range" min="0" max="100" value="0"></label>
@@ -42,6 +44,7 @@ Total kinetic energy: <span id="ke"></span>
 <label><span>Number of spheres: <b id="nsv">4</b></span><input id="nsph" type="range" min="1" max="10" value="4"></label>
 <button id="osnd">Sphere→outer: on</button><button id="csnd">Sphere↔sphere: on</button><br>
 <label><span>Sphere shrink on impact: <b id="sshv">20</b>%</span><input id="sshrink" type="range" min="0" max="80" value="20"></label>
+<label><span>Big-vs-small difference: <b id="sdifv">1.0</b></span><input id="sdiff" type="range" min="0" max="5" step="0.1" value="1"><small class="hint">0 = equal, 1 = proportional, &gt;1 = accentuated</small></label>
 <label><span>Sphere size change speed: <b id="sszv">1.0</b>x</span><input id="sspdsz" type="range" min="0.1" max="5" step="0.1" value="1"></label>
 <label><span>Sphere speed: <b id="ssv">1.0</b>x</span><input id="sspd" type="range" min="0" max="5" step="0.1" value="1"></label>
 <label><span>Sphere damping: <b id="sdv">0</b>%</span><input id="sdamp" type="range" min="0" max="100" value="0"></label>
@@ -51,7 +54,7 @@ Total kinetic energy: <span id="ke"></span>
 const R=10,RO=32,SSPEED=5,r=1,SPEED=8,SHRINK_T=0.35,GROW_T=1.6;
 // skin tone palette [hue, saturation %, lightness %], light to deep
 const SKIN=[[28,60,86],[25,55,78],[30,50,72],[24,48,64],[22,45,56],[26,48,48],[20,42,40],[18,40,32],[16,38,25],[22,35,20]];
-let sphShrink=0.2,NS=4,N=10,shrink=0.2,sizeSpeed=1,sphSizeSpeed=1,ballSpeed=1,sphSpeed=1,ballDamp=0,sphDamp=0;
+let sphShrink=0.2,NS=4,N=10,shrink=0.2,ballDiff=1,sphDiff=1,sizeSpeed=1,sphSizeSpeed=1,ballSpeed=1,sphSpeed=1,ballDamp=0,sphDamp=0;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W,H,DPR;
 function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';}
@@ -125,7 +128,7 @@ function bigSound(kind,vol){if(!soundOn||!actx)return;const t=actx.currentTime;i
  else{ // soft deep thump when a sphere hits the outer wall
   tone('sine',90,45,0.35,vol,t);tone('triangle',180,90,0.12,vol*0.3,t);}}
 // shrink fraction for A vs B: slider% when equal, more for the bigger, less for the smaller; clamp [0, 0.95]
-function shrinkFrac(ra,rb,k){const s=ra+rb;return Math.max(0,Math.min(0.95,k*(s>1e-9?ra/s:0.5)*2));}
+function shrinkFrac(ra,rb,k,p){p=p==null?1:+p;const ap=p===0?1:Math.pow(Math.max(0,ra),p),bp=p===0?1:Math.pow(Math.max(0,rb),p),s=ap+bp;return Math.max(0,Math.min(0.95,k*(s>1e-12?ap/s:0.5)*2));}
 function hit(b,frac){b.flash=b.flash>0?Math.max(b.flash,0.8):1.0;b.phase='shrink';b.from=b.rad;b.sfrac=frac==null?shrink:frac;}
 function sizeUpdate(b,dt){if(b.flash>0)b.flash=Math.max(0,b.flash-dt);
  const k=b.sfrac==null?shrink:b.sfrac;
@@ -152,12 +155,12 @@ function wall(list,getR,Rw,e,onHit){for(const b of list){const d=Math.hypot(...b
 function step(dt){
  // medium spheres move inside the outer sphere (p aliases c)
  for(const S of spheres){S.p=S.c;for(let k=0;k<3;k++)S.c[k]+=S.v[k]*dt;sphUpdate(S,dt);}
- collideSet(spheres,S=>S.rad,1-sphDamp,(a,b,vn)=>{sphHit(a,shrinkFrac(a.rad,b.rad,sphShrink));sphHit(b,shrinkFrac(b.rad,a.rad,sphShrink));if(collSnd)bigSound('coll',0.08+vn*0.03);});
+ collideSet(spheres,S=>S.rad,1-sphDamp,(a,b,vn)=>{sphHit(a,shrinkFrac(a.rad,b.rad,sphShrink,sphDiff));sphHit(b,shrinkFrac(b.rad,a.rad,sphShrink,sphDiff));if(collSnd)bigSound('coll',0.08+vn*0.03);});
  wall(spheres,S=>S.rad,RO,1-sphDamp,(b,vn)=>{if(outerSnd)bigSound('outer',0.1+vn*0.04);});
  // balls move in their own sphere's frame
  for(const S of spheres){const balls=S.balls;
   for(const b of balls){for(let k=0;k<3;k++)b.p[k]+=b.v[k]*dt;sizeUpdate(b,dt);}
-  collideSet(balls,b=>Math.min(b.rad,S.rad*0.5),1-ballDamp,(a,b,vn)=>{hit(a,shrinkFrac(a.rad,b.rad,shrink));hit(b,shrinkFrac(b.rad,a.rad,shrink));if(ballSnd)ping(880/((a.rad+b.rad)/2),0.04+vn*0.012);});
+  collideSet(balls,b=>Math.min(b.rad,S.rad*0.5),1-ballDamp,(a,b,vn)=>{hit(a,shrinkFrac(a.rad,b.rad,shrink,ballDiff));hit(b,shrinkFrac(b.rad,a.rad,shrink,ballDiff));if(ballSnd)ping(880/((a.rad+b.rad)/2),0.04+vn*0.012);});
   wall(balls,b=>Math.min(b.rad,S.rad*0.5),S.rad,1-ballDamp,(b,vn)=>{if(wallSnd)ping(330/b.rad,0.02+vn*0.006);});}
 }
 const spEl=document.getElementById('spd');spEl.oninput=()=>{sizeSpeed=+spEl.value;document.getElementById('spv').textContent=(+spEl.value).toFixed(1);};
@@ -175,8 +178,10 @@ ssEl.oninput=()=>{const ns=+ssEl.value;document.getElementById('ssv').textConten
  sphSpeed=ns;};
 const shEl=document.getElementById('shrink'),numEl=document.getElementById('num');
 shEl.oninput=()=>{shrink=shEl.value/100;document.getElementById('shv').textContent=shEl.value;};
+const bdifEl=document.getElementById('bdiff');bdifEl.oninput=()=>{ballDiff=+bdifEl.value;document.getElementById('bdifv').textContent=(+bdifEl.value).toFixed(1);};
 const nsEl=document.getElementById('nsph');nsEl.oninput=()=>{setSpheres(+nsEl.value);document.getElementById('nsv').textContent=nsEl.value;};
 const sshEl=document.getElementById('sshrink');sshEl.oninput=()=>{sphShrink=sshEl.value/100;document.getElementById('sshv').textContent=sshEl.value;};
+const sdifEl=document.getElementById('sdiff');sdifEl.oninput=()=>{sphDiff=+sdifEl.value;document.getElementById('sdifv').textContent=(+sdifEl.value).toFixed(1);};
 const bdEl=document.getElementById('bdamp');bdEl.oninput=()=>{ballDamp=bdEl.value/100;document.getElementById('bdv').textContent=bdEl.value;};
 const sdEl=document.getElementById('sdamp');sdEl.oninput=()=>{sphDamp=sdEl.value/100;document.getElementById('sdv').textContent=sdEl.value;};
 numEl.oninput=()=>{setCount(+numEl.value);document.getElementById('nv').textContent=numEl.value;};
