@@ -719,7 +719,10 @@ function flashTintedSprite(spr,ball,w,green){const src=ball&&ball.tx&&ball.tx.id
  if(!src||src.length!==S*S*4||typeof document==='undefined'||!ball.tx)return spr;
  try{let fx=ball.tx.fx;if(!fx||fx.S!==S){const cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d');if(!x||!x.createImageData)return spr;fx=ball.tx.fx={cv,x,id:x.createImageData(S,S),S};}
   tintFlashPixels(src,fx.id.data,w,green);fx.x.putImageData(fx.id,0,0);return fx.cv;}catch(err){return spr;}}
-function drawBall(v,hue,br,w,ball,green){const s=sphereSilV(v,br),rad=Math.max(s.rx,s.ry);
+// balls are drawn as true circles: a correct perspective turns a sphere away from the screen centre into an ellipse,
+// which reads as a squashed ball, so keep the silhouette's centre but give it its angular size (the ellipse's minor axis)
+function roundSil(s){if(s.ok){s.rx=s.ry;s.rot=0;}return s;}
+function drawBall(v,hue,br,w,ball,green){const s=roundSil(sphereSilV(v,br)),rad=Math.max(s.rx,s.ry);
  if(ball)ball._drawMode='smooth';if(ballTex!=='smooth'&&ball){if(nNeed<4096){NEEDPX[nNeed]=rad*2*DPR;NEEDW[nNeed++]=(ball.w?Math.hypot(ball.w[0],ball.w[1],ball.w[2])*Math.min(2,ballSpeed)+0.25:1)+camW;}const spr=texSprite(ball,hue,rad);if(spr){ball._drawMode='tex';
   const img=w>0.001?flashTintedSprite(spr,ball,w,green):spr;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.rot);ctx.drawImage(img,-s.rx,-s.ry,s.rx*2,s.ry*2);ctx.restore();return;}}
  const g=ctx.createRadialGradient(s.x+L[0]*rad*0.45,s.y-L[1]*rad*0.45,rad*0.05,s.x,s.y,rad);
