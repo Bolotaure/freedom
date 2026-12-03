@@ -590,6 +590,11 @@ function mmul(a,b){return[a[0]*b[0]+a[1]*b[3]+a[2]*b[6],a[0]*b[1]+a[1]*b[4]+a[2]
  a[6]*b[0]+a[7]*b[3]+a[8]*b[6],a[6]*b[1]+a[7]*b[4]+a[8]*b[7],a[6]*b[2]+a[7]*b[5]+a[8]*b[8]];}
 function viewMat(){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
  return[cy,0,sy,sp*sy,cp,-sp*cy,-cp*sy,sp,cp*cy];}
+function qmul(a,b){return[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];}
+function camQuat(){const y=yaw*.5,p=pitch*.5,cY=Math.cos(y),sY=Math.sin(y),cP=Math.cos(p),sP=Math.sin(p);return[cP*cY,sP*cY,cP*sY,sP*sY];}
+// inverse camera rotation composed with the ball orientation: M maps ball-local vectors into view space, so the engine's M^T·n_view lookup is fixed to the ball in world space
+function mapQ(q){return qmul(camQuat(),q);}
+function mapMat(q){return mmul(viewMat(),qmat(q));}
 function randQuat(){let a,b,c,d,s;do{a=Math.random()*2-1;b=Math.random()*2-1;c=Math.random()*2-1;d=Math.random()*2-1;s=a*a+b*b+c*c+d*d;}while(s>1||s<1e-4);const k=1/Math.sqrt(s);return[a*k,b*k,c*k,d*k];}
 function randSpin(){const d=rdir(),m=(0.7+1.1*Math.random())*(Math.random()<0.5?-1:1);return[d[0]*m,d[1]*m,d[2]*m];}
 function spinBall(b,dt){const w=b.w;if(!w)return;const q=b.q,wx=w[0]*dt*0.5,wy=w[1]*dt*0.5,wz=w[2]*dt*0.5,qw=q[0],qx=q[1],qy=q[2],qz=q[3];
@@ -619,7 +624,7 @@ function smoothCols(hue){const[h,sa,li]=hue;
  c=[f(Math.min(97,li+18*I),1),f(li*(1+(I-1)*0.35),1),f(li*0.3*(0.5+0.5*A),1)];if(smC.size>300)smC.clear();smC.set(key,c);return c;}
 // ---- sprite manager: one offscreen canvas per textured ball; big sprites are rendered in slices over several frames (back buffer, then swap) within a per-frame millisecond budget ----
 const MOB=(typeof navigator!=='undefined'&&navigator.maxTouchPoints>0)||(typeof devicePixelRatio!=='undefined'&&devicePixelRatio>=3);
-let frameNo=0,msBase=MOB?4:5,texBudget=msBase,texLeft=msBase,texCap=MOB?192:320,texQ=1,spinDt=0.0167,emaDt=0.0167,VM=[1,0,0,0,1,0,0,0,1];
+let frameNo=0,msBase=MOB?4:5,texBudget=msBase,texLeft=msBase,texCap=MOB?192:320,texQ=1,spinDt=0.0167,emaDt=0.0167,VM=[1,0,0,0,1,0,0,0,1],camW=0,yawP=yaw,pitchP=pitch;
 let pxMs=MOB?0.00028:0.00016,fMs=0,fUnits=0;      // measured cost of one pixel-pass (ms), refined from real timings
 const SPR_CAPS=[12,16,24,32,48,64,96,128,192,256,320],CAPLV=[96,128,192,256,320],CHUNK_S=96,MAXJOBS=6,MINU=3072;
 const JOBPOOL=[];let jobsActive=0,SCRX=null;
@@ -637,8 +642,8 @@ function capEff(){const lim=texCap*texQ;let c=SPR_CAPS[0];for(const v of SPR_CAP
 function sprBucket(px,prev){const caps=SPR_CAPS,ce=capEff();let b=caps[caps.length-1];for(let i=0;i<caps.length;i++)if(px<=caps[i]){b=caps[i];break;}if(b>ce)b=ce;
   if(prev&&prev>0){const p=prev>ce?ce:prev;if(b===p)return p;const i=caps.indexOf(p);if(b>p){if(px<p+Math.max(3,p*0.12))return p;return b;}if(px>b-Math.max(2,b*0.12))return p;return i<=0?12:caps[i-1];}return b;}
 // refresh interval (frames): the rim of the ball moves about one pixel (two for big sprites) between two images; the smaller or slower the ball, the rarer the update
-function sprEvery(S,b){const w=b&&b.w?Math.hypot(b.w[0],b.w[1],b.w[2])*Math.min(2,ballSpeed)+0.25:1;return evOf(S,w);}
-function rimMoved(t,b){const q=t.q,r=b.q;if(!q||!r)return 99;let d=Math.abs(q[0]*r[0]+q[1]*r[1]+q[2]*r[2]+q[3]*r[3]);if(d>1)d=1;return 2*Math.acos(d)*t.S*0.5;}
+function sprEvery(S,b){const w=(b&&b.w?Math.hypot(b.w[0],b.w[1],b.w[2])*Math.min(2,ballSpeed)+0.25:1)+camW;return evOf(S,w);}
+function rimMoved(t,b){const q=t.mq,r=b&&b.q?mapQ(b.q):null;if(!q||!r)return 99;let d=Math.abs(q[0]*r[0]+q[1]*r[1]+q[2]*r[2]+q[3]*r[3]);if(d>1)d=1;return 2*Math.acos(d)*t.S*0.5;}
 function newImageData(S){if(!SCRX){const c=document.createElement('canvas');c.width=c.height=1;SCRX=c.getContext('2d');}return SCRX.createImageData(S,S);}
 function releaseJob(t){if(t&&t.job){t.job.job.phase=4;JOBPOOL.push(t.job.job);t.job=null;jobsActive=Math.max(0,jobsActive-1);}}
 // pre-build per-size tables and the first job buffers a little ahead of need, one per frame, so that growing a sprite never costs a hitch
@@ -651,7 +656,7 @@ function runJob(t,b){const jb=t.job,job=jb.job;let units=Math.floor(Math.max(0,t
   if(done){const S=jb.S;let cv=t.cv,x=t.x;
    if(S!==t.S){cv=document.createElement('canvas');cv.width=cv.height=S;x=cv.getContext('2d');t.fx=null;}
    x.putImageData(jb.id,0,0);ran+=putUnits(S);
-   t.spare=S===t.S?t.id:null;t.cv=cv;t.x=x;t.id=jb.id;t.S=S;t.q=jb.q;t.lr=jb.lr;t.key=jb.key;t.le=jb.le;t.ev=sprEvery(S,b);t.f=frameNo-((b.ph|0)%t.ev);releaseJob(t);}
+   t.spare=S===t.S?t.id:null;t.cv=cv;t.x=x;t.id=jb.id;t.S=S;t.q=jb.q;t.mq=jb.mq;t.lr=jb.lr;t.key=jb.key;t.le=jb.le;t.ev=sprEvery(S,b);t.f=frameNo-((b.ph|0)%t.ev);releaseJob(t);}
   fMs+=nowMs()-t0;fUnits+=ran;texLeft-=ran*pxMs;return t.cv;}
 function texSprite(b,hue,rad){
   if(typeof document==='undefined'||!document.createElement||!b.q)return b.tx?b.tx.cv:null;
@@ -663,22 +668,22 @@ function texSprite(b,hue,rad){
    if(!t){   // first image: a degraded size that fits the budget; it grows later through ordinary jobs
     const lim=Math.max(0.03,Math.min(texLeft,2.5));let useS=12;for(const c of SPR_CAPS){if(c>S||c>capEff())break;if(c<=12||estMs(c)<=lim)useS=c;}
     const cv=document.createElement('canvas');cv.width=cv.height=useS;const x=cv.getContext('2d');if(!x||!x.createImageData)return null;
-    const qv=stepVisQ(b,useS,1),id=x.createImageData(useS,useS);jobInit(J0,id.data,useS,ballTex,hue,mmul(VM,qmat(qv)));jobRun(J0,1e9,0);x.putImageData(id,0,0);
-    t=b.tx={cv,x,id,S:useS,key,f:0,ev:1,le:LIGHT.epoch,q:qv.slice(),lr:frameNo,fx:null,spare:null,job:null};t.ev=sprEvery(useS,b);t.f=frameNo-((b.ph|0)%t.ev);
+    const qv=stepVisQ(b,useS,1),id=x.createImageData(useS,useS);jobInit(J0,id.data,useS,ballTex,hue,mapMat(qv));jobRun(J0,1e9,0);x.putImageData(id,0,0);
+    t=b.tx={cv,x,id,S:useS,key,f:0,ev:1,le:LIGHT.epoch,q:qv.slice(),mq:mapQ(qv),lr:frameNo,fx:null,spare:null,job:null};t.ev=sprEvery(useS,b);t.f=frameNo-((b.ph|0)%t.ev);
     const u=jobUnits(useS)+putUnits(useS);fUnits+=u;texLeft-=u*pxMs;return cv;}
    const changed=t.S!==S||t.key!==key||t.le!==LIGHT.epoch,age=frameNo-t.f,starving=age>2*t.ev+2;
-   if(!changed){if(age<t.ev)return t.cv;if(rimMoved(t,b)<0.8)return t.cv;}   // not due, or the ball has hardly turned: keep the image
+   if(!changed){if(age<t.ev)return t.cv;if(rimMoved(t,b)<0.8)return t.cv;}   // not due, or the ball/camera has hardly turned: keep the image
    if(S<CHUNK_S){   // small sprite: rendered at once when the budget allows (a starving one is refreshed anyway, within a hard limit)
     if(texLeft<estMs(S)&&!(starving&&texLeft>-2*msBase))return t.cv;
     const qv=stepVisQ(b,S,frameNo-(t.lr||frameNo));let cv=t.cv,x=t.x,id=t.id;
     if(S!==t.S){cv=document.createElement('canvas');cv.width=cv.height=S;x=cv.getContext('2d');if(!x||!x.createImageData)return t.cv;id=x.createImageData(S,S);}
-    const t0=nowMs();jobInit(J0,id.data,S,ballTex,hue,mmul(VM,qmat(qv)));jobRun(J0,1e9,0);x.putImageData(id,0,0);fMs+=nowMs()-t0;
+    const t0=nowMs();jobInit(J0,id.data,S,ballTex,hue,mapMat(qv));jobRun(J0,1e9,0);x.putImageData(id,0,0);fMs+=nowMs()-t0;
     if(S!==t.S){t.cv=cv;t.x=x;t.id=id;t.S=S;t.fx=null;t.spare=null;}
-    t.q=qv.slice();t.lr=frameNo;t.key=key;t.le=LIGHT.epoch;t.ev=sprEvery(S,b);t.f=frameNo-((b.ph|0)%t.ev);const u=jobUnits(S)+putUnits(S);fUnits+=u;texLeft-=u*pxMs;return t.cv;}
+    t.q=qv.slice();t.mq=mapQ(qv);t.lr=frameNo;t.key=key;t.le=LIGHT.epoch;t.ev=sprEvery(S,b);t.f=frameNo-((b.ph|0)%t.ev);const u=jobUnits(S)+putUnits(S);fUnits+=u;texLeft-=u*pxMs;return t.cv;}
    // big sprite: start a sliced job (at most MAXJOBS at a time, none when the budget is spent unless the sprite is starving)
    if((texLeft<=0&&!starving)||jobsActive>=MAXJOBS)return t.cv;
    const qv=stepVisQ(b,S,frameNo-(t.lr||frameNo)),jobO=JOBPOOL.pop()||newJob(),id=(t.spare&&t.spare.width===S)?t.spare:newImageData(S);t.spare=null;
-   jobInit(jobO,id.data,S,ballTex,hue,mmul(VM,qmat(qv)));t.job={job:jobO,id,S,q:qv.slice(),lr:frameNo,key,le:LIGHT.epoch};jobsActive++;
+   jobInit(jobO,id.data,S,ballTex,hue,mapMat(qv));t.job={job:jobO,id,S,q:qv.slice(),mq:mapQ(qv),lr:frameNo,key,le:LIGHT.epoch};jobsActive++;
    return runJob(t,b);
   }catch(err){if(t&&t.job)releaseJob(t);return t&&t.cv?t.cv:null;}}
 function dropSprites(){for(const S of spheres)for(const b of S.balls){if(b.tx)releaseJob(b.tx);b.tx=null;}}
@@ -699,7 +704,7 @@ function flashTintedSprite(spr,ball,w,green){const src=ball&&ball.tx&&ball.tx.id
  try{let fx=ball.tx.fx;if(!fx||fx.S!==S){const cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d');if(!x||!x.createImageData)return spr;fx=ball.tx.fx={cv,x,id:x.createImageData(S,S),S};}
   tintFlashPixels(src,fx.id.data,w,green);fx.x.putImageData(fx.id,0,0);return fx.cv;}catch(err){return spr;}}
 function drawBall(v,hue,br,w,ball,green){const s=sphereSilV(v,br),rad=Math.max(s.rx,s.ry);
- if(ball)ball._drawMode='smooth';if(ballTex!=='smooth'&&ball){if(nNeed<4096){NEEDPX[nNeed]=rad*2*DPR;NEEDW[nNeed++]=ball.w?Math.hypot(ball.w[0],ball.w[1],ball.w[2])*Math.min(2,ballSpeed)+0.25:1;}const spr=texSprite(ball,hue,rad);if(spr){ball._drawMode='tex';
+ if(ball)ball._drawMode='smooth';if(ballTex!=='smooth'&&ball){if(nNeed<4096){NEEDPX[nNeed]=rad*2*DPR;NEEDW[nNeed++]=(ball.w?Math.hypot(ball.w[0],ball.w[1],ball.w[2])*Math.min(2,ballSpeed)+0.25:1)+camW;}const spr=texSprite(ball,hue,rad);if(spr){ball._drawMode='tex';
   const img=w>0.001?flashTintedSprite(spr,ball,w,green):spr;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.rot);ctx.drawImage(img,-s.rx,-s.ry,s.rx*2,s.ry*2);ctx.restore();return;}}
  const g=ctx.createRadialGradient(s.x+L[0]*rad*0.45,s.y-L[1]*rad*0.45,rad*0.05,s.x,s.y,rad);
  const sc=smoothCols(hue);g.addColorStop(0,sc[0]);g.addColorStop(0.35,sc[1]);g.addColorStop(1,sc[2]);
@@ -739,6 +744,7 @@ function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;let dt=Ma
  if(LIGHT.orbit){LIGHT.az+=dt*15;if(LIGHT.az>180)LIGHT.az-=360;applyLight(true);if((frameNo&7)===0){laziEl.value=Math.round(LIGHT.az);laziV.textContent=Math.round(LIGHT.az);}}
  if(ballTex!=='smooth'){bakeTick(6);pickCap();warmUp();}
  if(!paused)for(let k=0;k<8;k++)step(dt/8);if(auto)yaw+=dt*0.15;
+ camW=Math.hypot(yaw-yawP,pitch-pitchP)/Math.max(spinDt,1e-4);yawP=yaw;pitchP=pitch;
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
  if(ballTex!=='smooth')VM=viewMat();
  const O=[0,0,0];
