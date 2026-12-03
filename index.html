@@ -358,18 +358,23 @@ addEventListener('keydown',e=>{
 // camera transform: rotate world by yaw (y axis) then pitch (x axis), camera at z=dist looking at origin
 function view(p){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
  const x=cy*p[0]+sy*p[2],z1=-sy*p[0]+cy*p[2];const y=cp*p[1]-sp*z1,z=sp*p[1]+cp*z1;return[x,y,z];}
-function proj(v){const f=Math.min(W,H)*1.1;const s=f/(dist-v[2]);return{x:W/2+v[0]*s,y:H/2-v[1]*s,s};}
+// tall or very wide screens: pull the virtual camera back and lengthen the lens by the same factor,
+// so the scene keeps its size at the centre but the field of view on the long axis stays moderate
+// (otherwise spheres near the top and bottom of a phone screen are stretched into ellipses)
+function persK(){const a=Math.max(W,H)/Math.max(1,Math.min(W,H));return Math.max(1,a/1.3);}
+function camD(){return dist*persK();}
+function proj(v){const f=foc();const s=f/(camD()-v[2]);return{x:W/2+v[0]*s,y:H/2-v[1]*s,s};}
 // Exact perspective silhouette of a sphere: under a pinhole camera it is an ellipse (a circle only on the optical axis).
 // The 2D centre is not the projection of the 3D centre — it is shifted outward; the major axis points away from the screen centre.
-function foc(){return Math.min(W,H)*1.1;}
-function sphereSilV(v,r){const cx=v[0],cy=v[1],D=dist-v[2],f=foc(),den=D*D-r*r;
+function foc(){return Math.min(W,H)*1.1*persK();}
+function sphereSilV(v,r){const cx=v[0],cy=v[1],D=camD()-v[2],f=foc(),den=D*D-r*r;
  if(!(D>1e-6)||den<=1e-8)return{ok:false,x:W/2+cx*f/Math.max(D,1e-3),y:H/2-cy*f/Math.max(D,1e-3),rx:0,ry:0,rot:0,f,D,v,r};
  const A=cx*cx+cy*cy+den,rx=f*r*Math.sqrt(Math.max(0,A))/den,ry=f*r/Math.sqrt(den);
  return{ok:true,x:W/2+f*cx*D/den,y:H/2-f*cy*D/den,rx,ry,rot:Math.atan2(-cy,cx),f,D,v,r};}
 function sphereSil(C,r){return sphereSilV(view(C),r);}
 function silPath(s){ctx.beginPath();if(s.ok&&s.rx>0.05&&s.ry>0.05)ctx.ellipse(s.x,s.y,s.rx,s.ry,s.rot,0,6.283185307);else ctx.arc(s.x,s.y,Math.max(s.rx,s.ry,0.5),0,6.283185307);}
 // A point on the sphere is on the camera-facing side of the true silhouette plane (includes the limb).
-function silFront(v,vc,r){const D=dist-vc[2];return (v[0]-vc[0])*(-vc[0])+(v[1]-vc[1])*(-vc[1])+(v[2]-vc[2])*D>=r*r;}
+function silFront(v,vc,r){const D=camD()-vc[2];return (v[0]-vc[0])*(-vc[0])+(v[1]-vc[1])*(-vc[1])+(v[2]-vc[2])*D>=r*r;}
 // light direction in view space
 const L=(()=>{const l=[-0.5,0.6,0.62],m=Math.hypot(...l);return l.map(x=>x/m)})();
 // red weight over the 1 s flash: fade in 0.2 s, hold, fade out 0.4 s (smoothstep)
@@ -735,7 +740,7 @@ function drawGlass(C,Rs,k,red,rimOnly){const s=sphereSil(C,Rs),rad=Math.max(s.rx
   ctx.strokeStyle='rgba(50,235,130,0.9)';ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1;}}
 
 // visible light source: a small glowing sun with a soft halo, placed in view space along the light direction
-function drawSun(){if(!LIGHT.sun)return;const P=[L[0]*42,L[1]*42,L[2]*42],D=dist-P[2];if(D<8)return;const q=proj(P),u=q.s;
+function drawSun(){if(!LIGHT.sun)return;const P=[L[0]*42,L[1]*42,L[2]*42],D=camD()-P[2];if(D<8)return;const q=proj(P),u=q.s;
  if(q.x<-200||q.y<-200||q.x>W+200||q.y>H+200)return;const lc=LIGHT.col,k=Math.min(1.4,0.35+0.65*LIGHT.int),rh=Math.max(14,Math.min(120,u*7.5)),rc=Math.max(3,Math.min(22,u*1.25));
  const c=(a,m)=>`rgba(${Math.min(255,(255*lc[0]*m)|0)},${Math.min(255,(250*lc[1]*m)|0)},${Math.min(255,(235*lc[2]*m)|0)},${Math.max(0,Math.min(1,a*k)).toFixed(3)})`;
  const g=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,rh);g.addColorStop(0,c(0.85,1));g.addColorStop(0.18,c(0.38,0.98));g.addColorStop(0.5,c(0.1,0.85));g.addColorStop(1,c(0,0.7));
