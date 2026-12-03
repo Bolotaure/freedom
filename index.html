@@ -355,6 +355,17 @@ addEventListener('keydown',e=>{
 function view(p){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
  const x=cy*p[0]+sy*p[2],z1=-sy*p[0]+cy*p[2];const y=cp*p[1]-sp*z1,z=sp*p[1]+cp*z1;return[x,y,z];}
 function proj(v){const f=Math.min(W,H)*1.1;const s=f/(dist-v[2]);return{x:W/2+v[0]*s,y:H/2-v[1]*s,s};}
+// Exact perspective silhouette of a sphere: under a pinhole camera it is an ellipse (a circle only on the optical axis).
+// The 2D centre is not the projection of the 3D centre — it is shifted outward; the major axis points away from the screen centre.
+function foc(){return Math.min(W,H)*1.1;}
+function sphereSilV(v,r){const cx=v[0],cy=v[1],D=dist-v[2],f=foc(),den=D*D-r*r;
+ if(!(D>1e-6)||den<=1e-8)return{ok:false,x:W/2+cx*f/Math.max(D,1e-3),y:H/2-cy*f/Math.max(D,1e-3),rx:0,ry:0,rot:0,f,D,v,r};
+ const A=cx*cx+cy*cy+den,rx=f*r*Math.sqrt(Math.max(0,A))/den,ry=f*r/Math.sqrt(den);
+ return{ok:true,x:W/2+f*cx*D/den,y:H/2-f*cy*D/den,rx,ry,rot:Math.atan2(-cy,cx),f,D,v,r};}
+function sphereSil(C,r){return sphereSilV(view(C),r);}
+function silPath(s){ctx.beginPath();if(s.ok&&s.rx>0.05&&s.ry>0.05)ctx.ellipse(s.x,s.y,s.rx,s.ry,s.rot,0,6.283185307);else ctx.arc(s.x,s.y,Math.max(s.rx,s.ry,0.5),0,6.283185307);}
+// A point on the sphere is on the camera-facing side of the true silhouette plane (includes the limb).
+function silFront(v,vc,r){const D=dist-vc[2];return (v[0]-vc[0])*(-vc[0])+(v[1]-vc[1])*(-vc[1])+(v[2]-vc[2])*D>=r*r;}
 // light direction in view space
 const L=(()=>{const l=[-0.5,0.6,0.62],m=Math.hypot(...l);return l.map(x=>x/m)})();
 // red weight over the 1 s flash: fade in 0.2 s, hold, fade out 0.4 s (smoothstep)
@@ -671,10 +682,11 @@ function texSprite(b,hue,rad){
    return runJob(t,b);
   }catch(err){if(t&&t.job)releaseJob(t);return t&&t.cv?t.cv:null;}}
 function dropSprites(){for(const S of spheres)for(const b of S.balls){if(b.tx)releaseJob(b.tx);b.tx=null;}}
-function drawFlash(q,rad,w,green){if(!(w>0.001))return;const g2=ctx.createRadialGradient(q.x+L[0]*rad*0.45,q.y-L[1]*rad*0.45,rad*0.05,q.x,q.y,rad);
+function drawFlash(s,w,green){if(!(w>0.001)||!s)return;const rad=Math.max(s.rx,s.ry);
+ const g2=ctx.createRadialGradient(s.x+L[0]*rad*0.45,s.y-L[1]*rad*0.45,rad*0.05,s.x,s.y,rad);
  if(green){g2.addColorStop(0,'hsl(145,85%,82%)');g2.addColorStop(0.35,'hsl(145,80%,48%)');g2.addColorStop(1,'hsl(145,85%,14%)');}
  else{g2.addColorStop(0,'hsl(0,90%,88%)');g2.addColorStop(0.35,'hsl(0,85%,52%)');g2.addColorStop(1,'hsl(0,80%,16%)');}
- ctx.globalAlpha=w;ctx.fillStyle=g2;ctx.beginPath();ctx.arc(q.x,q.y,rad,0,6.2832);ctx.fill();ctx.globalAlpha=1;}
+ ctx.globalAlpha=w;ctx.fillStyle=g2;silPath(s);ctx.fill();ctx.globalAlpha=1;}
 // Flash tint for textured balls: toward red (ball contact) or green (sphere contact), in software (no canvas composite modes, works on iPhone Safari).
 // Keeps alpha, luminance relief, cavities and specular; does not rebuild the cached sprite.
 function tintFlashPixels(src,dst,w,green){const k=w<0?0:w>1?1:w,ik=1-k;
@@ -686,30 +698,31 @@ function flashTintedSprite(spr,ball,w,green){const src=ball&&ball.tx&&ball.tx.id
  if(!src||src.length!==S*S*4||typeof document==='undefined'||!ball.tx)return spr;
  try{let fx=ball.tx.fx;if(!fx||fx.S!==S){const cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d');if(!x||!x.createImageData)return spr;fx=ball.tx.fx={cv,x,id:x.createImageData(S,S),S};}
   tintFlashPixels(src,fx.id.data,w,green);fx.x.putImageData(fx.id,0,0);return fx.cv;}catch(err){return spr;}}
-function drawBall(v,hue,br,w,ball,green){const q=proj(v),D=dist-v[2],rad=Math.min(W,H)*1.1*br/Math.sqrt(Math.max(1e-3,D*D-br*br));
- if(ball)ball._drawMode='smooth';if(ballTex!=='smooth'&&ball){if(nNeed<4096){NEEDPX[nNeed]=rad*2*DPR;NEEDW[nNeed++]=ball.w?Math.hypot(ball.w[0],ball.w[1],ball.w[2])*Math.min(2,ballSpeed)+0.25:1;}const spr=texSprite(ball,hue,rad);if(spr){ball._drawMode='tex';ctx.drawImage(w>0.001?flashTintedSprite(spr,ball,w,green):spr,q.x-rad,q.y-rad,rad*2,rad*2);return;}}
- const g=ctx.createRadialGradient(q.x+L[0]*rad*0.45,q.y-L[1]*rad*0.45,rad*0.05,q.x,q.y,rad);
+function drawBall(v,hue,br,w,ball,green){const s=sphereSilV(v,br),rad=Math.max(s.rx,s.ry);
+ if(ball)ball._drawMode='smooth';if(ballTex!=='smooth'&&ball){if(nNeed<4096){NEEDPX[nNeed]=rad*2*DPR;NEEDW[nNeed++]=ball.w?Math.hypot(ball.w[0],ball.w[1],ball.w[2])*Math.min(2,ballSpeed)+0.25:1;}const spr=texSprite(ball,hue,rad);if(spr){ball._drawMode='tex';
+  const img=w>0.001?flashTintedSprite(spr,ball,w,green):spr;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.rot);ctx.drawImage(img,-s.rx,-s.ry,s.rx*2,s.ry*2);ctx.restore();return;}}
+ const g=ctx.createRadialGradient(s.x+L[0]*rad*0.45,s.y-L[1]*rad*0.45,rad*0.05,s.x,s.y,rad);
  const sc=smoothCols(hue);g.addColorStop(0,sc[0]);g.addColorStop(0.35,sc[1]);g.addColorStop(1,sc[2]);
- ctx.fillStyle=g;ctx.beginPath();ctx.arc(q.x,q.y,rad,0,6.2832);ctx.fill();
- drawFlash(q,rad,w,green);}
+ ctx.fillStyle=g;silPath(s);ctx.fill();
+ drawFlash(s,w,green);}
 let showGrid=true;document.getElementById('grid').onclick=e=>{showGrid=!showGrid;e.target.textContent='Grid: '+(showGrid?'on':'off');};
 function drawShell(C,Rs,front,outer){if(!showGrid)return;const vc=view(C);
- // back/front halves of wire circles (latitudes & longitudes)
+ // back/front halves of wire circles (latitudes & longitudes), split on the true silhouette plane (facing the camera, not the image plane)
  ctx.lineWidth=1;ctx.strokeStyle=outer?(front?'rgba(200,170,255,0.18)':'rgba(150,130,220,0.10)'):(front?'rgba(140,180,240,0.22)':'rgba(100,140,200,0.12)');
- const segs=48;
- function curve(fn){ctx.beginPath();let pen=false;for(let i=0;i<=segs;i++){const P=fn(i/segs*6.2832);const v=view([P[0]+C[0],P[1]+C[1],P[2]+C[2]]);const isFront=v[2]>vc[2];
-  if(isFront!==front){pen=false;continue;}const q=proj(v);if(!pen){ctx.moveTo(q.x,q.y);pen=true;}else ctx.lineTo(q.x,q.y);}ctx.stroke();}
+ const segs=64;
+ function curve(fn){ctx.beginPath();let pen=false;for(let i=0;i<=segs;i++){const P=fn(i/segs*6.2832);const v=view([P[0]+C[0],P[1]+C[1],P[2]+C[2]]);
+  if(silFront(v,vc,Rs)!==front){pen=false;continue;}const q=proj(v);if(!pen){ctx.moveTo(q.x,q.y);pen=true;}else ctx.lineTo(q.x,q.y);}ctx.stroke();}
  for(let la=-60;la<=60;la+=30){const a=la*Math.PI/180,c=Math.cos(a)*Rs,s=Math.sin(a)*Rs;curve(t=>[c*Math.cos(t),s,c*Math.sin(t)]);}
  for(let lo=0;lo<180;lo+=30){const a=lo*Math.PI/180;curve(t=>[Rs*Math.cos(t)*Math.cos(a),Rs*Math.sin(t),Rs*Math.cos(t)*Math.sin(a)]);}
 }
-function drawGlass(C,Rs,k,red,rimOnly){const vC=view(C),c=proj(vC),D=dist-vC[2],f=Math.min(W,H)*1.1;const rad=f*Rs/Math.sqrt(Math.max(1e-3,D*D-Rs*Rs));ctx.globalAlpha=k;
- const hl=LIGHT.int,g=ctx.createRadialGradient(c.x+L[0]*rad*0.7,c.y-L[1]*rad*0.66,rad*0.05,c.x,c.y,rad);
+function drawGlass(C,Rs,k,red,rimOnly){const s=sphereSil(C,Rs),rad=Math.max(s.rx,s.ry);ctx.globalAlpha=k;
+ const hl=LIGHT.int,g=ctx.createRadialGradient(s.x+L[0]*rad*0.7,s.y-L[1]*rad*0.66,rad*0.05,s.x,s.y,rad);
  g.addColorStop(0,hl===1&&LIGHT.temp===0?'rgba(200,225,255,0.10)':`rgba(${200*LIGHT.col[0]|0},${225*LIGHT.col[1]|0},${255*LIGHT.col[2]|0},${(0.1*Math.min(2.2,hl)).toFixed(3)})`);g.addColorStop(0.85,'rgba(120,160,230,0.05)');g.addColorStop(1,'rgba(160,200,255,0.25)');
- ctx.fillStyle=g;ctx.beginPath();ctx.arc(c.x,c.y,rad,0,6.2832);ctx.fill();
+ ctx.fillStyle=g;silPath(s);ctx.fill();
  ctx.strokeStyle='rgba(170,205,255,0.45)';ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;
- if(red>0.001){const g2=ctx.createRadialGradient(c.x+L[0]*rad*0.7,c.y-L[1]*rad*0.66,rad*0.05,c.x,c.y,rad);
+ if(red>0.001){const g2=ctx.createRadialGradient(s.x+L[0]*rad*0.7,s.y-L[1]*rad*0.66,rad*0.05,s.x,s.y,rad);
   if(rimOnly){g2.addColorStop(0,'rgba(40,230,120,0)');g2.addColorStop(0.8,'rgba(40,230,120,0.03)');g2.addColorStop(1,'rgba(40,230,120,0.5)');}else{g2.addColorStop(0,'rgba(70,240,140,0.25)');g2.addColorStop(0.85,'rgba(20,180,90,0.18)');g2.addColorStop(1,'rgba(40,230,120,0.6)');}
-  ctx.globalAlpha=red;ctx.fillStyle=g2;ctx.beginPath();ctx.arc(c.x,c.y,rad,0,6.2832);ctx.fill();
+  ctx.globalAlpha=red;ctx.fillStyle=g2;silPath(s);ctx.fill();
   ctx.strokeStyle='rgba(50,235,130,0.9)';ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1;}}
 
 // visible light source: a small glowing sun with a soft halo, placed in view space along the light direction
