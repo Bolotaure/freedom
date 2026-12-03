@@ -598,6 +598,133 @@ function jobRun(job,maxUnits,maxMs){const clk=typeof performance!=='undefined'&&
  return job.phase===4;}
 function jobTotal(job){return job.kind===3||job.kind===5?job.n:job.n*2;}
 function renderBallPixels(out,S,tex,hue,M){jobInit(J0,out,S,tex,hue,M);jobRun(J0,1e9,0);}
+// ---- GPU ball renderer: the same per-pixel shading as the CPU passes, run by WebGL for every textured ball on every frame ----
+// All visible textured balls are drawn into one offscreen atlas canvas, which the 2D painter then copies from in depth order.
+// If WebGL (with high-precision fragment maths) is missing or fails, everything falls back to the CPU sprites.
+const GLB={tried:false,ok:false,gl:null,cv:null,AW:0,AH:0,progs:{},texs:{},buf:null};
+const GL_VS='attribute vec2 a;uniform vec4 uRect;uniform vec2 uAt;void main(){vec2 p=uRect.xy+a*uRect.zw;gl_Position=vec4(p.x/uAt.x*2.0-1.0,1.0-p.y/uAt.y*2.0,0.0,1.0);}';
+const GL_FS=`precision highp float;
+uniform sampler2D uMap;uniform vec3 uSlot;uniform vec2 uAt;uniform mat3 uM;
+uniform vec3 uL,uH,uLc,uAmb;uniform float uLI,uAM,uRel,uAmp;uniform vec4 uE;uniform vec3 c0,c1,c2,c3,c4,c5,c6;uniform vec2 uFl;
+const float PI=3.141592654;const float BAD=-1e9;
+float S,Rd;
+float specF(float nh){nh=clamp(nh,0.0,1.0);return pow(nh,uE.x)*uE.y+pow(nh,uE.z)*uE.w;}
+float sblF(float rd){float d=clamp(rd,-1.0,1.0);return 1.15*smoothstep(0.945,0.985,d)+0.3*exp(5.0*(d-1.0));}
+float envF(float ry){ry=clamp(ry,-1.0,1.0);float e=0.2+0.7*smoothstep(-0.35,0.75,ry)+0.12*exp(-(ry-0.02)*(ry-0.02)*50.0);if(ry<0.0)e*=0.8+0.2*smoothstep(-0.8,0.0,ry);return e;}
+float bkF(float d2){return 0.28*smoothstep(0.8,0.95,clamp(d2,-1.0,1.0));}
+vec4 smp(vec3 o){float oy=clamp(o.y,-1.0,1.0);return texture2D(uMap,vec2((atan(o.z,o.x)+PI)/(2.0*PI),acos(oy)/PI));}
+// unit normal and coverage of sprite pixel (i,j), j counted from the top, exactly as the CPU tables build them
+vec4 nrm(vec2 ij){float px=ij.x+0.5-S*0.5,py=-(ij.y+0.5-S*0.5),dd=sqrt(px*px+py*py),c=clamp(Rd-dd+0.5,0.0,1.0);float d=min(1.0,dd/Rd),z=sqrt(max(0.0,1.0-d*d));return vec4(normalize(vec3(px/Rd,py/Rd,z)),c);}
+float hAt(vec2 ij,float hs){if(ij.x<0.0||ij.y<0.0||ij.x>=S||ij.y>=S)return BAD;vec4 n=nrm(ij);if(n.w<=0.0)return BAD;return(smp(uM*n.xyz).b-0.5)*hs;}
+float ssv(int q){if(q==0)return 1.5;if(q==1)return 3.0;if(q==2)return 5.0;if(q==3)return 8.0;if(q==4)return 12.0;return 17.0;}
+vec3 flash(vec3 c){float k=clamp(uFl.x,0.0,1.0);if(k<=0.0)return c;float y=dot(c,vec3(0.299,0.587,0.114));vec3 t=uFl.y>0.5?vec3(4.0+24.0*y+80.0*y*y,36.0+219.0*y,12.0+70.0*y+90.0*y*y):vec3(36.0+219.0*y,4.0+36.0*y+180.0*y*y,2.0+24.0*y+160.0*y*y);return c*(1.0-k)+t/255.0*k;}
+void main(){S=uSlot.z;Rd=S*0.5-1.0;
+ float lx=gl_FragCoord.x-uSlot.x,ly=(uAt.y-gl_FragCoord.y)-uSlot.y;vec2 ij=vec2(floor(lx),floor(ly));
+ vec4 nn=nrm(ij);if(nn.w<=0.0){gl_FragColor=vec4(0.0);return;}
+ vec3 n=nn.xyz;float x=n.x,y=n.y,z=n.z,cov=nn.w;vec3 col;float al=1.0;
+#if KIND==3
+ vec4 m=smp(uM*n);float A=m.r,d=max(0.0,dot(n,uL)),o=1.0-z,fr=o*o*o;
+ float sp=specF(dot(n,uH))*uLI+fr*c1.r*0.2,ph=fr*1.2+A*1.1+o*0.5+d*0.2,f=0.12+0.38*fr+0.1*(A-0.3),pl=0.42*uAM+0.62*d*uLI+0.14*A;
+ col=(c0*(1.0-f)+vec3(0.5+0.5*cos(6.283185307*ph),0.5+0.5*cos(6.283185307*(ph+0.33)),0.5+0.5*cos(6.283185307*(ph+0.67)))*f)*pl+sp*uLc;
+#elif KIND==5
+ float eta=1.0/1.5,tt=eta*z-sqrt(max(0.0,1.0-eta*eta*(1.0-z*z)));vec3 e=normalize(vec3(tt*x,tt*y,-eta+tt*z));
+ vec3 mv=n+e*(max(0.0,-2.0*dot(n,e))*0.36);vec4 m=smp(normalize(uM*mv));
+ float a1=m.r,sw=min(1.0,a1+m.g*0.7),d=max(0.0,dot(n,uL)),o=1.0-z,fr=o*o*o,sp=specF(dot(n,uH))*uLI;
+ float ct=-dot(e,uL),ca=ct>0.0?ct*ct*ct*ct*ct*uLI:0.0,lum=0.2*uAM+0.86*d*uLI,body=0.55+0.5*lum,w1=a1/(sw+1e-3),w2=1.0-w1;
+ vec3 r=vec3(2.0*z*x,2.0*z*y,2.0*z*z-1.0);float rd=dot(r,uL),ev=(envF(r.y)+bkF(r.x*0.62-r.y*0.3+r.z*0.72))*uAM+sblF(rd)*uLI;
+ float cl=0.62+0.38*lum,rim=ev*fr*0.8,ic=1.0-sw;
+ col=(vec3(0.86,0.93,1.0)*cl*ic+(c0*w1+c1*w2)*body*sw+rim+sp+ca*0.5*(0.6+c0*0.4))*uLc;
+ al=min(1.0,0.1+0.17*d*uLI+0.6*sw+0.7*fr+0.55*sp+0.22*ca);
+#else
+ vec4 m=smp(uM*n);float A=m.r,B=m.g,oy=(uM*n).y;
+ float rel=S>16.0?uRel:0.0,hs=rel*(S*0.5-1.0)*uAmp;vec3 np=n;float sh=0.0,occl=1.0;
+ if(rel>0.0){float hc=(m.b-0.5)*hs,hl=hAt(ij+vec2(-1.0,0.0),hs),hr=hAt(ij+vec2(1.0,0.0),hs),hu=hAt(ij+vec2(0.0,-1.0),hs),hd=hAt(ij+vec2(0.0,1.0),hs);
+  if(hl<-1e8)hl=hc;if(hr<-1e8)hr=hc;if(hu<-1e8)hu=hc;if(hd<-1e8)hd=hc;
+  float c=z>0.2?z:0.2;np=normalize(vec3(x-(hr-hl)*0.5*c,y-(hu-hd)*0.5*c,z));
+  occl=1.0-(1.0-m.a)*min(1.0,rel);
+  if(S>=40.0){float dl=dot(n,uL);if(dl>-0.15){vec2 t=uL.xy-n.xy*dl;float tl=length(t);
+   if(tl>0.06){t/=tl;float dc=dl<0.1?0.1:dl,slope=dc/sqrt(max(0.05,1.0-dc*dc)),stN=S>=96.0?6.0:4.0,sc=max(0.5,S/96.0);
+    for(int q=0;q<6;q++){if(float(q)>=stN)break;float s=ssv(q)*sc;vec2 p=floor(vec2(ij.x+t.x*s,ij.y-t.y*s)+0.5);
+     float h=hAt(p,hs);if(h<-1e8)break;float oc=h-(hc+s*slope);if(oc>0.0){float v=oc*1.8/(1.0+0.12*s);sh=max(sh,min(v,1.0));}}}}}}
+ float dif=max(0.0,dot(np,uL)),dk=0.86*dif*(1.0-sh)*(0.7+0.3*occl),spc=specF(dot(np,uH))*(1.0-sh)*(0.4+0.6*occl);
+ vec3 dr=uAmb*occl+uLc*uLI*dk;
+#if KIND==4||KIND==8
+ vec3 r=vec3(2.0*np.z*np.x,2.0*np.z*np.y,2.0*np.z*np.z-1.0);float rd=dot(r,uL);
+ float eamb=(envF(r.y)+bkF(r.x*0.62-r.y*0.3+r.z*0.72))*uAM,esb=sblF(rd)*uLI*(1.0-sh);
+#if KIND==4
+ float br=0.84+0.16*(A-0.5)*2.0;
+#else
+ float br=0.95;
+#endif
+ float ee=(0.16+0.95*(eamb+esb))*br*(0.5+0.5*occl*occl);
+ col=c0*ee*(0.5+0.5*uLc)+spc*(0.6+0.4*c0)*uLc;
+#elif KIND==1
+ float t=smoothstep(0.25,0.8,A),vn=B*0.8,lv=1.0-vn*0.88,vw=vn*0.88,fr=(1.0-z)*(1.0-z)*(1.0-z)*0.12;
+ col=((c0+(c1-c0)*t)*lv+c2*vw)*dr+(spc+fr)*uLc;
+#elif KIND==2
+ float sea=0.5,ay=abs(oy),capv=smoothstep(0.8,0.9,ay+(A-0.5)*0.12),lm=smoothstep(sea-0.014,sea+0.014,A);vec3 g=vec3(0.0);
+ if(lm<1.0){vec3 g1=c0+(c1-c0)*smoothstep(0.1,sea,A);g=g1+(c2-g1)*(smoothstep(0.44,sea,A)*0.55);}
+ if(lm>0.0){float e=A>sea?(A-sea)/(1.0-sea):0.0;vec3 g1=c2+(c3-c2)*smoothstep(0.0,0.08,e);vec3 g2=g1+(c4-g1)*smoothstep(0.12,0.85,e);g+=(g2-g)*lm;}
+ if(capv>0.0)g+=(c5-g)*capv;
+ float cl=smoothstep(0.5,0.8,B)*0.82*(1.0-capv*0.3);if(cl>0.0)g+=(vec3(0.97,0.97,0.98)-g)*cl;
+ float spk=(1.0-lm)*(1.0-capv)*(1.0-cl)*spc,fr=(1.0-z)*(1.0-z)*(1.0-z),ar2=fr*(0.25+0.9*max(0.0,dot(n,uL)))*0.7*uLI;
+ col=g*dr+spk*uLc+c6*ar2;
+#elif KIND==6
+ float t=smoothstep(0.12,0.9,A);col=(c0+(c1-c0)*t)*dr+spc*uLc;
+#else
+ float t=smoothstep(0.1,0.9,A);vec3 e=c0+(c1-c0)*t;col=(e+(c2-e)*(B*0.55))*dr+spc*uLc;
+#endif
+#endif
+ col=flash(clamp(col,0.0,1.0));float a=al*cov;gl_FragColor=vec4(col*a,a);}`;
+function glInit(){GLB.tried=true;
+ try{if(typeof document==='undefined'||!document.createElement)return false;const cv=document.createElement('canvas');cv.width=cv.height=16;
+  const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:true});if(!gl)return false;
+  const hp=gl.getShaderPrecisionFormat&&gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT);if(!hp||hp.precision<16)return false;
+  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();GLB.ok=false;});
+  GLB.gl=gl;GLB.cv=cv;GLB.buf=buf;GLB.ok=true;
+  for(const k of [1,2,3,4,5,6,7,8])if(!glProg(k)){GLB.ok=false;return false;}   // compile every kind up front, so a failure falls back at once and never mid-session
+  return true;}catch(e){GLB.ok=false;return false;}}
+function glProg(kind){const gl=GLB.gl;let p=GLB.progs[kind];if(p)return p;
+ const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){if(typeof console!=='undefined')console.warn('ball shader:',gl.getShaderInfoLog(s));return null;}return s;};
+ const vs=sh(gl.VERTEX_SHADER,GL_VS),fs=sh(gl.FRAGMENT_SHADER,'#define KIND '+kind+'\n'+GL_FS);if(!vs||!fs)return null;
+ const pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;
+ const u={};for(const n of ['uRect','uAt','uMap','uSlot','uM','uL','uH','uLc','uAmb','uLI','uAM','uRel','uAmp','uE','c0','c1','c2','c3','c4','c5','c6','uFl'])u[n]=gl.getUniformLocation(pr,n);
+ p=GLB.progs[kind]={pr,u,a:gl.getAttribLocation(pr,'a')};return p;}
+function glMapTex(tex){const gl=GLB.gl,m=MAPS[tex];if(!m||!m.done)return null;let t=GLB.texs[tex];if(t&&t.m===m)return t.t;
+ const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,m.w,m.h,0,gl.RGBA,gl.UNSIGNED_BYTE,m.d);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ GLB.texs[tex]={t:tx,m};return tx;}
+const GL_COLS={1:['lo','hi','vein'],2:['deep','shal','coast','low','high','cap','atm'],3:['base','rim'],4:['f0'],5:['tint','tint2'],6:['lo','hi'],7:['lo','hi','dark'],8:['f0']};
+// items: [{s (round silhouette), h (hue), w (flash), g (green), b (ball)}]; sets b._gl={x,y,S,f} for each ball drawn into the atlas
+function glRenderBalls(items){
+ if(!GLB.tried)glInit();if(!GLB.ok||ballTex==='smooth'||!items.length)return false;
+ const gl=GLB.gl;if(gl.isContextLost&&gl.isContextLost()){GLB.ok=false;return false;}
+ const kind=KIND[ballTex]||1,P=glProg(kind),mt=glMapTex(ballTex);if(!P||!mt)return false;
+ // sprite sizes in device pixels, then shelf-packed into the atlas (shrunk together if they would not fit)
+ const MAXA=Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE)||2048,gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)||2048);
+ let area=0;for(const it of items){it.S=Math.max(4,Math.min(1024,Math.round(it.s.rx*2*DPR)));area+=(it.S+1)*(it.S+1);}
+ const AW=Math.min(MAXA,2048);let k=1;if(area>AW*MAXA*0.8)k=Math.sqrt(AW*MAXA*0.8/area);
+ if(k<1)for(const it of items)it.S=Math.max(4,Math.floor(it.S*k));
+ const srt=items.slice().sort((a,b)=>b.S-a.S);let x=0,y=0,rowH=0;
+ for(const it of srt){if(x+it.S>AW){x=0;y+=rowH+1;rowH=0;}it.ax=x;it.ay=y;x+=it.S+1;if(it.S>rowH)rowH=it.S;}
+ const need=y+rowH;if(need>MAXA)return false;
+ let AH=GLB.AH;if(GLB.AW!==AW||AH<need){AH=Math.min(MAXA,Math.max(256,1<<Math.ceil(Math.log2(need))));GLB.cv.width=AW;GLB.cv.height=AH;GLB.AW=AW;GLB.AH=AH;}
+ gl.viewport(0,0,AW,AH);gl.disable(gl.BLEND);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+ gl.useProgram(P.pr);const u=P.u;gl.bindBuffer(gl.ARRAY_BUFFER,GLB.buf);gl.enableVertexAttribArray(P.a);gl.vertexAttribPointer(P.a,2,gl.FLOAT,false,0,0);
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,mt);gl.uniform1i(u.uMap,0);gl.uniform2f(u.uAt,AW,AH);
+ const lx=L[0],ly=L[1],lz=L[2],hm=Math.hypot(lx,ly,lz+1)||1,lc=LIGHT.col,am=0.2*LIGHT.amb,E=SPECP[ballTex]||[1,0,1,0];
+ gl.uniform3f(u.uL,lx,ly,lz);gl.uniform3f(u.uH,lx/hm,ly/hm,(lz+1)/hm);gl.uniform3f(u.uLc,lc[0],lc[1],lc[2]);gl.uniform3f(u.uAmb,am*(0.65+0.35*lc[0]),am*(0.65+0.35*lc[1]),am*(0.65+0.35*lc[2]));
+ gl.uniform1f(u.uLI,LIGHT.int);gl.uniform1f(u.uAM,LIGHT.amb);gl.uniform1f(u.uRel,FX.relief);gl.uniform1f(u.uAmp,AMP[ballTex]||0.1);gl.uniform4f(u.uE,E[0],E[1],E[2],E[3]);
+ const names=GL_COLS[kind]||[],cu=[u.c0,u.c1,u.c2,u.c3,u.c4,u.c5,u.c6];
+ for(const it of items){const b=it.b,C=texCols(ballTex,it.h);for(let i=0;i<names.length;i++){const c=C[names[i]];if(c)gl.uniform3f(cu[i],c[0],c[1],c[2]);}
+  const M=mmul(VM,qmat(b.q));gl.uniformMatrix3fv(u.uM,false,M);
+  gl.uniform3f(u.uSlot,it.ax,it.ay,it.S);gl.uniform4f(u.uRect,it.ax,it.ay,it.S,it.S);gl.uniform2f(u.uFl,it.w>0.001?it.w:0,it.g?1:0);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);b._gl={x:it.ax,y:it.ay,S:it.S,f:frameNo};}
+ return true;}
+let GLON=false;
 // quaternion helpers; q=[w,x,y,z]
 function qmat(q){const w=q[0],x=q[1],y=q[2],z=q[3];
  return[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y),2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x),2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)];}
@@ -719,7 +846,11 @@ function flashTintedSprite(spr,ball,w,green){const src=ball&&ball.tx&&ball.tx.id
  if(!src||src.length!==S*S*4||typeof document==='undefined'||!ball.tx)return spr;
  try{let fx=ball.tx.fx;if(!fx||fx.S!==S){const cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d');if(!x||!x.createImageData)return spr;fx=ball.tx.fx={cv,x,id:x.createImageData(S,S),S};}
   tintFlashPixels(src,fx.id.data,w,green);fx.x.putImageData(fx.id,0,0);return fx.cv;}catch(err){return spr;}}
-function drawBall(v,hue,br,w,ball,green){const s=sphereSilV(v,br),rad=Math.max(s.rx,s.ry);
+// balls are drawn as true circles: a correct perspective turns a sphere away from the screen centre into an ellipse,
+// which reads as a squashed ball, so keep the silhouette's centre but give it its angular size (the ellipse's minor axis)
+function roundSil(s){if(s.ok){s.rx=s.ry;s.rot=0;}return s;}
+function drawBall(v,hue,br,w,ball,green){const s=roundSil(sphereSilV(v,br)),rad=Math.max(s.rx,s.ry);
+ if(GLON&&ball&&ball._gl&&ball._gl.f===frameNo&&ballTex!=='smooth'){const g=ball._gl;ball._drawMode='tex';ctx.drawImage(GLB.cv,g.x,g.y,g.S,g.S,s.x-s.rx,s.y-s.ry,s.rx*2,s.ry*2);return;}
  if(ball)ball._drawMode='smooth';if(ballTex!=='smooth'&&ball){if(nNeed<4096){NEEDPX[nNeed]=rad*2*DPR;NEEDW[nNeed++]=(ball.w?Math.hypot(ball.w[0],ball.w[1],ball.w[2])*Math.min(2,ballSpeed)+0.25:1)+camW;}const spr=texSprite(ball,hue,rad);if(spr){ball._drawMode='tex';
   const img=w>0.001?flashTintedSprite(spr,ball,w,green):spr;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.rot);ctx.drawImage(img,-s.rx,-s.ry,s.rx*2,s.ry*2);ctx.restore();return;}}
  const g=ctx.createRadialGradient(s.x+L[0]*rad*0.45,s.y-L[1]*rad*0.45,rad*0.05,s.x,s.y,rad);
@@ -758,7 +889,7 @@ let last=performance.now();
 function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;let dt=Math.min(raw,0.05);last=t;
  frameNo++;spinDt=dt;frameWorkMeasured();if(raw>0&&raw<0.5){emaDt=emaDt*0.9+raw*0.1;if(emaDt>0.0195)texQ=Math.max(0.35,texQ*0.985);else if(emaDt<0.0175)texQ=Math.min(1,texQ*1.002);}texBudget=msBase*texQ;texLeft=texBudget;
  if(LIGHT.orbit){LIGHT.az+=dt*15;if(LIGHT.az>180)LIGHT.az-=360;applyLight(true);if((frameNo&7)===0){laziEl.value=Math.round(LIGHT.az);laziV.textContent=Math.round(LIGHT.az);}}
- if(ballTex!=='smooth'){bakeTick(6);pickCap();warmUp();}
+ if(ballTex!=='smooth'){bakeTick(6);if(!GLON){pickCap();warmUp();}}
  if(!paused)for(let k=0;k<8;k++)step(dt/8);if(auto)yaw+=dt*0.15;
  camW=Math.hypot(yaw-yawP,pitch-pitchP)/Math.max(spinDt,1e-4);yawP=yaw;pitchP=pitch;
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
@@ -768,9 +899,14 @@ function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;let dt=Ma
  drawShell(O,RO,false,true);
  const order=spheres.map(S=>({S,z:view(S.c)[2]})).sort((a,b)=>a.z-b.z);
  let ke=0;
- for(const {S} of order){
+ const layers=order.map(({S})=>({S,vs:S.balls.map(b=>{const wB=redW(b.flash||0),wS=ballTex!=='smooth'?0.85*redW(S.flash||0):0;return{v:view([b.p[0]+S.c[0],b.p[1]+S.c[1],b.p[2]+S.c[2]]),h:b.hue,r:Math.min(b.rad,S.rad),w:Math.max(wB,wS),g:wS>wB,b};}).sort((a,b)=>a.v[2]-b.v[2])}));
+ // textured balls: render them all on the GPU first (one atlas), then the painter below copies each one in depth order
+ const wasGL=GLON;GLON=false;
+ if(ballTex!=='smooth'&&mapReady(ballTex)){const items=[];for(const ly of layers)for(const o of ly.vs){const s=roundSil(sphereSilV(o.v,o.r));if(s.ok&&s.rx>0.25)items.push({s,h:o.h,w:o.w,g:o.g,b:o.b});}
+  try{GLON=glRenderBalls(items);}catch(e){GLB.ok=false;GLON=false;}
+  if(GLON&&!wasGL)dropSprites();}
+ for(const {S,vs} of layers){
   drawShell(S.c,S.rad,false);
-  const vs=S.balls.map(b=>{const wB=redW(b.flash||0),wS=ballTex!=='smooth'?0.85*redW(S.flash||0):0;return{v:view([b.p[0]+S.c[0],b.p[1]+S.c[1],b.p[2]+S.c[2]]),h:b.hue,r:Math.min(b.rad,S.rad),w:Math.max(wB,wS),g:wS>wB,b};}).sort((a,b)=>a.v[2]-b.v[2]);
   for(const o of vs)drawBall(o.v,o.h,o.r,o.w,o.b,o.g);
   drawGlass(S.c,S.rad,1,redW(S.flash),ballTex!=='smooth'&&S.balls.length>0);drawShell(S.c,S.rad,true);
   ke+=0.5*massOf(S.rad,sphMassQ)*(S.v[0]**2+S.v[1]**2+S.v[2]**2);
