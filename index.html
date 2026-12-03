@@ -309,14 +309,18 @@ const sdifEl=document.getElementById('sdiff');sdifEl.oninput=()=>{sphDiff=+sdifE
 const bmassEl=document.getElementById('bmass');bmassEl.oninput=()=>{ballMassQ=+bmassEl.value;document.getElementById('bmasv').textContent=(+bmassEl.value).toFixed(1);};
 const smassEl=document.getElementById('smass');smassEl.oninput=()=>{sphMassQ=+smassEl.value;document.getElementById('smasv').textContent=(+smassEl.value).toFixed(1);};
 numEl.oninput=()=>{setCount(+numEl.value);document.getElementById('nv').textContent=numEl.value;};
-let yaw=0,pitch=0.25,dist=100,auto=true;const pts=new Map();let p0=0,d0=dist;
+let yaw=0,pitch=0.25,dist=100,auto=true;const pts=new Map();
+// zoom: the camera moves in down to ZMIN (just outside the outer sphere); past that the lens zooms instead,
+// so you can fill the screen with balls without the camera entering the outer sphere
+const ZMIN=RO+14,ZMAX=250,ZLO=ZMIN/3.5;let zoomD=dist,lens=1,p0=0,d0=zoomD;
+function setZoom(z){zoomD=Math.max(ZLO,Math.min(ZMAX,z));dist=Math.max(ZMIN,zoomD);lens=dist/zoomD;}
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});auto=false;
- if(pts.size===2){const[a,b]=[...pts.values()];p0=Math.hypot(a.x-b.x,a.y-b.y);d0=dist;}});
+ if(pts.size===2){const[a,b]=[...pts.values()];p0=Math.hypot(a.x-b.x,a.y-b.y);d0=zoomD;}});
 cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const pr=pts.get(e.pointerId),c={x:e.clientX,y:e.clientY};pts.set(e.pointerId,c);
  if(pts.size===1){yaw+=(c.x-pr.x)*0.008;pitch=Math.max(-1.5,Math.min(1.5,pitch+(c.y-pr.y)*0.008));}
- else if(pts.size===2&&p0){const[a,b]=[...pts.values()];dist=Math.max(RO+14,Math.min(250,d0*p0/Math.hypot(a.x-b.x,a.y-b.y)));}});
+ else if(pts.size===2&&p0){const[a,b]=[...pts.values()];setZoom(d0*p0/Math.hypot(a.x-b.x,a.y-b.y));}});
 const up=e=>{pts.delete(e.pointerId);if(pts.size<2)p0=0;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(RO+14,Math.min(250,dist*(1+e.deltaY*0.001)));},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoomD*(1+e.deltaY*0.001));},{passive:false});
 let paused=false;document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Play':'Pause';};
 document.getElementById('reset').onclick=reset;const keEl=document.getElementById('ke');
 const hud=document.getElementById('hud'),tog=document.getElementById('hudtog'),panel=document.getElementById('panel');
@@ -373,7 +377,7 @@ function camD(){return dist*persK();}
 function proj(v){const f=foc();const s=f/(camD()-v[2]);return{x:W/2+v[0]*s,y:H/2-v[1]*s,s};}
 // Exact perspective silhouette of a sphere: under a pinhole camera it is an ellipse (a circle only on the optical axis).
 // The 2D centre is not the projection of the 3D centre — it is shifted outward; the major axis points away from the screen centre.
-function foc(){return Math.min(W,H)*1.1*persK();}
+function foc(){return Math.min(W,H)*1.1*persK()*lens;}
 function sphereSilV(v,r){const cx=v[0],cy=v[1],D=camD()-v[2],f=foc(),den=D*D-r*r;
  if(!(D>1e-6)||den<=1e-8)return{ok:false,x:W/2+cx*f/Math.max(D,1e-3),y:H/2-cy*f/Math.max(D,1e-3),rx:0,ry:0,rot:0,f,D,v,r};
  const A=cx*cx+cy*cy+den,rx=f*r*Math.sqrt(Math.max(0,A))/den,ry=f*r/Math.sqrt(den);
@@ -849,7 +853,8 @@ function flashTintedSprite(spr,ball,w,green){const src=ball&&ball.tx&&ball.tx.id
 // balls are drawn as true circles: a correct perspective turns a sphere away from the screen centre into an ellipse,
 // which reads as a squashed ball, so keep the silhouette's centre but give it its angular size (the ellipse's minor axis)
 function roundSil(s){if(s.ok){s.rx=s.ry;s.rot=0;}return s;}
-function drawBall(v,hue,br,w,ball,green){const s=roundSil(sphereSilV(v,br)),rad=Math.max(s.rx,s.ry);
+function offScreen(s){return s.x+s.rx<0||s.x-s.rx>W||s.y+s.ry<0||s.y-s.ry>H;}
+function drawBall(v,hue,br,w,ball,green){const s=roundSil(sphereSilV(v,br)),rad=Math.max(s.rx,s.ry);if(s.ok&&offScreen(s))return;
  if(GLON&&ball&&ball._gl&&ball._gl.f===frameNo&&ballTex!=='smooth'){const g=ball._gl;ball._drawMode='tex';ctx.drawImage(GLB.cv,g.x,g.y,g.S,g.S,s.x-s.rx,s.y-s.ry,s.rx*2,s.ry*2);return;}
  if(ball)ball._drawMode='smooth';if(ballTex!=='smooth'&&ball){if(nNeed<4096){NEEDPX[nNeed]=rad*2*DPR;NEEDW[nNeed++]=(ball.w?Math.hypot(ball.w[0],ball.w[1],ball.w[2])*Math.min(2,ballSpeed)+0.25:1)+camW;}const spr=texSprite(ball,hue,rad);if(spr){ball._drawMode='tex';
   const img=w>0.001?flashTintedSprite(spr,ball,w,green):spr;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.rot);ctx.drawImage(img,-s.rx,-s.ry,s.rx*2,s.ry*2);ctx.restore();return;}}
@@ -902,7 +907,7 @@ function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;let dt=Ma
  const layers=order.map(({S})=>({S,vs:S.balls.map(b=>{const wB=redW(b.flash||0),wS=ballTex!=='smooth'?0.85*redW(S.flash||0):0;return{v:view([b.p[0]+S.c[0],b.p[1]+S.c[1],b.p[2]+S.c[2]]),h:b.hue,r:Math.min(b.rad,S.rad),w:Math.max(wB,wS),g:wS>wB,b};}).sort((a,b)=>a.v[2]-b.v[2])}));
  // textured balls: render them all on the GPU first (one atlas), then the painter below copies each one in depth order
  const wasGL=GLON;GLON=false;
- if(ballTex!=='smooth'&&mapReady(ballTex)){const items=[];for(const ly of layers)for(const o of ly.vs){const s=roundSil(sphereSilV(o.v,o.r));if(s.ok&&s.rx>0.25)items.push({s,h:o.h,w:o.w,g:o.g,b:o.b});}
+ if(ballTex!=='smooth'&&mapReady(ballTex)){const items=[];for(const ly of layers)for(const o of ly.vs){const s=roundSil(sphereSilV(o.v,o.r));if(s.ok&&s.rx>0.25&&!offScreen(s))items.push({s,h:o.h,w:o.w,g:o.g,b:o.b});}
   try{GLON=glRenderBalls(items);}catch(e){GLB.ok=false;GLON=false;}
   if(GLON&&!wasGL)dropSprites();}
  for(const {S,vs} of layers){
