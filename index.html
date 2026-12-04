@@ -817,10 +817,10 @@ void main(){S=uSlot.z;Rd=S*0.5-1.0;
  float o=1.0-z,fr=o*o;
  col=base*(uAmb+uLc*uLI*(0.25+0.75*d))+c1*fr*0.22*uLI+specF(dot(n,uH))*uLI*uLc;
 #elif KIND==15
- // brain: meandering folds (gyri and sulci) that slowly writhe and pulse, a central fissure, and nerve impulses running through the grooves
+ // brain: meandering folds (gyri and sulci) that slowly writhe and pulse, and nerve impulses running through the grooves
  vec3 p=uM*n;float t=uT,e=0.004;float pu=0.5+0.5*sin(t*2.4);
- float h0=brainH(p,t),fis=smoothstep(0.0,0.05,abs(p.x));h0*=fis;
- vec3 g=vec3(brainH(p+vec3(e,0.0,0.0),t),brainH(p+vec3(0.0,e,0.0),t),brainH(p+vec3(0.0,0.0,e),t))*fis-h0;g/=e;g-=dot(g,p)*p;
+ float h0=brainH(p,t);
+ vec3 g=vec3(brainH(p+vec3(e,0.0,0.0),t),brainH(p+vec3(0.0,e,0.0),t),brainH(p+vec3(0.0,0.0,e),t))-h0;g/=e;g-=dot(g,p)*p;
  vec3 vn=normalize((normalize(p-0.016*(0.5+0.5*uRel)*(1.0+0.25*pu)*g))*uM);
  float d=max(0.0,dot(vn,uL)),o=1.0-z,fr=o*o;
  vec3 tis=mix(c1,c0,smoothstep(0.05,0.8,h0));
