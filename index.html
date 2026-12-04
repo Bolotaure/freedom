@@ -429,6 +429,7 @@ bindSec('sec-presets');bindSec('sec-sound');bindSec('sec-balls');bindSec('sec-sp
 function hudPtr(e){e.stopPropagation();}
 hud.addEventListener('pointerdown',hudPtr,{passive:true});hud.addEventListener('touchstart',hudPtr,{passive:true});
 tog.addEventListener('click',e=>{e.stopPropagation();toggleHud();});
+document.addEventListener('pointerdown',e=>{if(!hudOn)return;const t=e.target;if(t&&t.closest&&t.closest('#hud,#info-ov,#recdot'))return;setHud(false);},true);
 (function(){const de=document.documentElement,fb=document.getElementById('fsbtn');if(!fb)return;
  const can=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled),standalone=(window.matchMedia&&matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches)||navigator.standalone===true;
  if(!can||standalone)return;fb.hidden=false;
