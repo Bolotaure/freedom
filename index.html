@@ -817,11 +817,11 @@ void main(){S=uSlot.z;Rd=S*0.5-1.0;
  col=tis*(uAmb+uLc*uLI*(0.2+0.8*d))*(0.92+0.08*pu)+c2*sp*1.4+c3*fr*0.25*uLI+specF(dot(vn,uH))*uLI*uLc*smoothstep(0.3,0.9,h0);
 #elif KIND==16
  // eye: an eyeball that looks around in quick saccades and blinks now and then; each ball has its own iris colour and rhythm
- float sd=uSeed*97.0,t=uT,aa=1.6/Rd,d=max(0.0,dot(n,uL));
+ vec3 ob=uM*n;float sd=uSeed*97.0,t=uT,aa=1.6/Rd,d=max(0.0,dot(n,uL));
  float gt=t*0.4+uSeed*5.0,gk=floor(gt),gf=smoothstep(0.0,0.1,fract(gt));
  vec2 g0=vec2(hsh(gk+sd),hsh(gk+sd+31.7))-0.5,g1=vec2(hsh(gk+1.0+sd),hsh(gk+1.0+sd+31.7))-0.5;vec2 gz=mix(g0,g1,gf)*vec2(0.85,0.5);
  vec3 G=normalize(vec3(gz,1.0)),U=normalize(cross(vec3(0.0,1.0,0.0),G)),V=cross(G,U);
- vec3 e=vec3(dot(n,U),dot(n,V),dot(n,G));float rr=sqrt(max(0.0,2.0-2.0*e.z)),ang=atan(e.y,e.x);
+ vec3 e=vec3(dot(ob,U),dot(ob,V),dot(ob,G));float rr=sqrt(max(0.0,2.0-2.0*e.z)),ang=atan(e.y,e.x);
  float IR=0.5,PR=0.16+0.03*sin(t*0.6+sd);
  vec3 ic=irisCol(uSeed);
  float fb=0.5+0.5*snoise(vec3(cos(ang)*4.0,sin(ang)*4.0,rr*4.0+sd));float st=0.5+0.5*sin(ang*46.0+3.0*snoise(vec3(cos(ang)*3.0,sin(ang)*3.0,sd)));
@@ -830,13 +830,13 @@ void main(){S=uSlot.z;Rd=S*0.5-1.0;
  vec3 sc=mix(c3*(1.0-0.22*smoothstep(0.7,1.45,rr)),vec3(0.72,0.16,0.16),vn*0.55);
  vec3 eye=mix(ir,sc,smoothstep(IR-aa,IR+aa,rr));eye=mix(vec3(0.02),eye,smoothstep(PR-aa,PR+aa,rr));
  float P=3.0+4.0*hsh(sd+5.0),tb=mod(t+uSeed*11.0,P),bl=smoothstep(0.0,0.07,tb)*(1.0-smoothstep(0.12,0.27,tb)),op=1.0-bl;
- float k=0.45*op,yU=mix(-0.06,0.6+0.22*gz.y,op)-k*x*x,yL=mix(-0.06,-0.6+0.12*gz.y,op)+0.7*k*x*x;
- float inU=smoothstep(yU-aa,yU+aa,y),inL=smoothstep(yL+aa,yL-aa,y),lid=max(inU,inL);
- float ao=smoothstep(0.0,0.14,yU-y)*smoothstep(0.0,0.1,y-yL);eye*=0.55+0.45*ao;
+ float k=0.45*op,yU=mix(-0.06,0.6+0.22*gz.y,op)-k*ob.x*ob.x,yL=mix(-0.06,-0.6+0.12*gz.y,op)+0.7*k*ob.x*ob.x;
+ float inU=smoothstep(yU-aa,yU+aa,ob.y),inL=smoothstep(yL+aa,yL-aa,ob.y),lid=max(max(inU,inL),smoothstep(0.32,0.12,ob.z));
+ float ao=smoothstep(0.0,0.14,yU-ob.y)*smoothstep(0.0,0.1,ob.y-yL);eye*=0.55+0.45*ao;
  col=eye*(uAmb+uLc*uLI*(0.4+0.6*d))+specF(dot(n,uH))*uLI*uLc*(1.0-lid);
- vec3 sk=mix(c1,c0,smoothstep(0.0,0.25,max(y-yU,yL-y)))*(uAmb+uLc*uLI*(0.3+0.7*d));
- float cr=exp(-pow((y-yU-0.2)/0.02,2.0))*op;sk*=1.0-0.35*cr;
- float du=y-yU,ls=(1.0-smoothstep(0.0,0.07,du))*step(0.0,du)*(0.55+0.45*sin(x*130.0));sk=mix(sk,c2,clamp(ls,0.0,1.0)*0.9);
+ vec3 sk=mix(c1,c0,smoothstep(0.0,0.25,max(ob.y-yU,yL-ob.y)))*(uAmb+uLc*uLI*(0.3+0.7*d));
+ float fz=smoothstep(0.12,0.32,ob.z),cr=exp(-pow((ob.y-yU-0.2)/0.02,2.0))*op*fz;sk*=1.0-0.35*cr;
+ float du=ob.y-yU,ls=(1.0-smoothstep(0.0,0.07,du))*step(0.0,du)*(0.55+0.45*sin(ob.x*130.0));sk=mix(sk,c2,clamp(ls*fz,0.0,1.0)*0.9);
  col=mix(col,sk+specF(dot(n,uH))*uLI*uLc*0.15,lid);
 #elif KIND==17
  // disco ball: mirror tiles that turn, catch coloured light and sparkle
@@ -850,9 +850,9 @@ void main(){S=uSlot.z;Rd=S*0.5-1.0;
  col=mix(vec3(0.05),tile,gr);
 #elif KIND==18
  // smiley: a face that wobbles, blinks and switches between a smile and a big grin
- float sd=uSeed*97.0,t=uT,aa=1.6/Rd,d=max(0.0,dot(n,uL));
+ vec3 ob=uM*n;float sd=uSeed*97.0,t=uT,aa=1.6/Rd,d=max(0.0,dot(n,uL));
  vec3 G=normalize(vec3(0.2*sin(t*0.7+sd),0.1*sin(t*0.9+sd*1.7),1.0)),U=normalize(cross(vec3(0.0,1.0,0.0),G)),V=cross(G,U);
- vec2 e=vec2(dot(n,U),dot(n,V));float fm=smoothstep(0.15,0.35,dot(n,G));
+ vec2 e=vec2(dot(ob,U),dot(ob,V));float fm=smoothstep(0.15,0.35,dot(ob,G));
  float bl=blinkA(sd,t),eh=max(0.012,0.12*(1.0-0.92*bl));
  float el=length((e-vec2(-0.25,0.2))/vec2(0.075,eh)),er=length((e-vec2(0.25,0.2))/vec2(0.075,eh));
  float eye=1.0-smoothstep(1.0,1.0+aa*20.0,min(el,er));
@@ -871,21 +871,21 @@ void main(){S=uSlot.z;Rd=S*0.5-1.0;
  col=pal*(0.45+0.55*d)+pal*0.25+specF(dot(n,uH))*uLI*uLc;
 #elif KIND==20
  // lollipop: a hypnotic spiral that keeps turning
- float t=uT,d=max(0.0,dot(n,uL)),r=length(vec2(x,y)),an=atan(y,x);
+ vec3 ob=uM*n;float t=uT,d=max(0.0,dot(n,uL)),r=length(ob.xy),an=atan(ob.y,ob.x);
  float sv=sin(an*3.0+r*11.0-t*2.5);vec3 base=mix(c0,c1,smoothstep(-0.12,0.12,sv));base=mix(base,c2,smoothstep(0.85,0.97,sin(an*3.0+r*11.0-t*2.5+1.6))*0.6);
  vec3 rr=vec3(2.0*z*x,2.0*z*y,2.0*z*z-1.0);
  col=base*(uAmb+uLc*uLI*(0.4+0.6*d))+envF(rr.y)*uAM*0.12*(1.0-z)+specF(dot(n,uH))*uLI*uLc;
 #elif KIND==21
  // beating heart: a heart that throbs (double beat) over a soft background
- float t=uT,d=max(0.0,dot(n,uL));float bt=mod(t+uSeed*3.0,0.95);float beat=exp(-bt*9.0)+0.55*exp(-max(0.0,bt-0.25)*9.0)*step(0.25,bt);
- float sc=0.78*(1.0+0.14*beat),aa=1.6/Rd;vec2 q=vec2(abs(x),y)/sc+vec2(0.0,0.55);float hd;if(q.x+q.y>1.0)hd=length(q-vec2(0.25,0.75))-0.35355;else{vec2 w=q-0.5*max(q.x+q.y,0.0);hd=sqrt(min(dot(q-vec2(0.0,1.0),q-vec2(0.0,1.0)),dot(w,w)))*sign(q.x-q.y);}hd*=sc;float Y=q.y;float ins=smoothstep(aa,-aa,hd);
+ vec3 ob=uM*n;float t=uT,d=max(0.0,dot(n,uL));float bt=mod(t+uSeed*3.0,0.95);float beat=exp(-bt*9.0)+0.55*exp(-max(0.0,bt-0.25)*9.0)*step(0.25,bt);
+ float sc=0.78*(1.0+0.14*beat),aa=1.6/Rd;vec2 q=vec2(abs(ob.x),ob.y)/sc+vec2(0.0,0.55);float hd;if(q.x+q.y>1.0)hd=length(q-vec2(0.25,0.75))-0.35355;else{vec2 w=q-0.5*max(q.x+q.y,0.0);hd=sqrt(min(dot(q-vec2(0.0,1.0),q-vec2(0.0,1.0)),dot(w,w)))*sign(q.x-q.y);}hd*=sc;float Y=q.y;float ins=smoothstep(aa,-aa,hd);
  vec3 hc=c0*(0.8+0.35*clamp(Y*0.6,0.0,1.0));vec3 bg=c1;float glow=exp(-max(hd,0.0)*25.0)*(0.15+0.45*beat)*(1.0-ins);
  col=mix(bg,hc,ins)*(uAmb+uLc*uLI*(0.45+0.55*d))+c0*glow*0.6+specF(dot(n,uH))*uLI*uLc;
 #elif KIND==22
  // galaxy: a spiral galaxy that turns, with a glowing core and twinkling stars
- vec3 p=uM*n;float t=uT,r=length(vec2(x,y)),an=atan(y,x);
- float arms=pow(0.5+0.5*cos(2.0*(an+t*0.35)-log(r+0.04)*4.5+0.8*snoise(vec3(x*3.0,y*3.0,t*0.08))),3.0)*exp(-r*2.0);
- float dust=fbm(vec3(x*4.0,y*4.0,t*0.05));vec3 sp=floor(p*42.0);float sh=hsh(dot(sp,vec3(1.0,57.0,113.0)));
+ vec3 p=uM*n;float t=uT,r=length(p.xy),an=atan(p.y,p.x);
+ float arms=pow(0.5+0.5*cos(2.0*(an+t*0.35)-log(r+0.04)*4.5+0.8*snoise(vec3(p.x*3.0,p.y*3.0,t*0.08))),3.0)*exp(-r*2.0);
+ float dust=fbm(vec3(p.x*4.0,p.y*4.0,t*0.05));vec3 sp=floor(p*42.0);float sh=hsh(dot(sp,vec3(1.0,57.0,113.0)));
  float star=step(0.975,sh)*(1.0-smoothstep(0.15,0.4,length(fract(p*42.0)-0.5)))*(0.6+0.4*sin(t*4.0+sh*50.0));
  col=c0*(0.6+0.4*z)+mix(c1,c3,dust)*arms*1.5+c2*exp(-r*r*30.0)*1.5+vec3(0.9,0.95,1.0)*star*(1.0-arms)+specF(dot(n,uH))*uLI*uLc*0.5;
 #elif KIND==23
@@ -893,7 +893,7 @@ void main(){S=uSlot.z;Rd=S*0.5-1.0;
  vec3 p=uM*n;float sd=uSeed*97.0,t=uT,aa=1.6/Rd,d=max(0.0,dot(n,uL));
  float lon=atan(p.z,p.x),rib=pow(abs(sin(lon*5.0)),0.5);vec3 body=c0*(0.5+0.5*rib);body=mix(body,c3,smoothstep(0.9,0.95,p.y));
  vec3 G=normalize(vec3(0.12*sin(t*0.5+sd),0.05*sin(t*0.7+sd),1.0)),U=normalize(cross(vec3(0.0,1.0,0.0),G)),V=cross(G,U);
- vec2 e=vec2(dot(n,U),dot(n,V));float fm=smoothstep(0.2,0.35,dot(n,G));
+ vec2 e=vec2(dot(p,U),dot(p,V));float fm=smoothstep(0.2,0.35,dot(p,G));
  float eyl=step(0.0,e.y-0.08)*step(e.y,0.3-1.7*abs(e.x+0.25)),eyr=step(0.0,e.y-0.08)*step(e.y,0.3-1.7*abs(e.x-0.25)),nose=step(-0.06,e.y)*step(e.y,0.06-1.6*abs(e.x));
  float yt=-0.16+0.55*e.x*e.x,yb=-0.4+0.75*e.x*e.x;float mo=step(abs(e.x),0.42)*step(yb,e.y)*step(e.y,yt);
  mo*=1.0-step(abs(e.x-0.1),0.05)*step(yt-0.08,e.y);mo*=1.0-step(abs(e.x+0.14),0.05)*step(e.y,yb+0.08);
@@ -911,7 +911,7 @@ void main(){S=uSlot.z;Rd=S*0.5-1.0;
  col=c0+c1*bit*trail*1.3+c2*bit*hd+envF(rr.y)*uAM*0.08*(1.0-z)+specF(dot(n,uH))*uLI*uLc*0.6;
 #elif KIND==25
  // plasma globe: lightning tendrils crawl from a glowing core to the glass
- float sd=uSeed*97.0,t=uT,r=length(vec2(x,y)),an=atan(y,x);float gw=0.0,wh=0.0,tip=0.0;
+ vec3 ob=uM*n;float sd=uSeed*97.0,t=uT,r=length(ob.xy),an=atan(ob.y,ob.x);float gw=0.0,wh=0.0,tip=0.0;
  for(int i=0;i<5;i++){float fi=float(i);float ai=6.2832*hsh(fi*7.7+sd)+0.7*sin(t*0.45+fi*1.7)+0.6*snoise(vec3(fi,t*0.3,sd));
   float off=ai+0.45*snoise(vec3(r*5.0,t*2.5,fi*3.1+sd))*r;float dd=abs(mod(an-off+PI,2.0*PI)-PI)*r;
   float fade=smoothstep(0.05,0.15,r)*(1.0-smoothstep(0.93,0.99,r));gw+=(exp(-dd*80.0)+0.3*exp(-dd*18.0))*fade;wh+=exp(-dd*260.0)*fade;
