@@ -73,7 +73,7 @@ button.sw>span,button.sw>canvas{width:26px;height:26px;border-radius:50%;display
 #info-bd .tip{font-size:13px;opacity:.8}
 @media (min-width:720px) and (min-height:560px){#info-sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);max-height:80vh;border-radius:12px;border:1px solid #33425f;box-shadow:0 16px 50px rgba(0,0,0,.55)}}
 @media (max-width:700px),(max-height:800px){#hud{font-size:12px;line-height:1.3}#hudbar .title{font-size:16px}.sec{margin-top:4px;padding-top:3px}button{padding:3px 8px}button.ibtn{width:28px;height:28px;padding:0}input[type=range]{max-width:140px}}</style></head><body>
-<div id="hud" class="compact"><div id="hudbar"><div class="title">FREEDOM</div><button type="button" id="hudtog" aria-expanded="false">⚙ Show controls</button><button type="button" id="fsbtn" hidden aria-label="Full screen" title="Full screen">⛶</button><button type="button" id="recbtn" hidden aria-label="Record a video" title="Record a video"><i class="rdot"></i>Rec</button></div><div id="panel">Drag to rotate, pinch or scroll to zoom. Tap the animation to hide everything; tap again to bring it back. Rec records the animation (with its sound) as a video.<br>
+<div id="hud" class="compact"><div id="hudbar"><div class="title">FREEDOM</div><button type="button" id="hudtog" aria-expanded="false">⚙ Show controls</button><button type="button" id="fsbtn" hidden aria-label="Full screen" title="Full screen">⛶</button><button type="button" id="recbtn" hidden aria-label="Record a video" title="Record a video"><i class="rdot"></i>Rec</button></div><div id="panel">Drag to rotate, pinch or scroll to zoom, move with two fingers (or shift-drag); double-tap to recentre. Tap the animation to hide everything; tap again to bring it back. Rec records the animation (with its sound) as a video.<br>
 <div class="sec closed" id="sec-presets"><button type="button" class="sec-t" id="sec-presets-t" aria-expanded="false">PRESETS</button>
 <div class="sec-body">
 <label><span>Name</span><input id="psname" type="text" maxlength="40" placeholder="Name this setup" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button type="button" id="pssave">Save</button><button type="button" class="ibtn" id="info-presets" data-info="presets" aria-label="Info">ⓘ</button></label>
@@ -342,18 +342,31 @@ numEl.oninput=()=>{setCount(+numEl.value);document.getElementById('nv').textCont
 let yaw=0,pitch=0.25,dist=100,auto=true;const pts=new Map();
 // zoom: the camera moves in down to ZMIN (just outside the outer sphere); past that the lens zooms instead,
 // so you can fill the screen with balls without the camera entering the outer sphere
-const ZMIN=RO+14,ZMAX=250,ZLO=ZMIN/3.5;let zoomD=dist,lens=1,p0=0,d0=zoomD;
+const ZMIN=RO+14,ZMAX=250,ZLO=ZMIN/3.5;let zoomD=dist,lens=1;
 function setZoom(z){zoomD=Math.max(ZLO,Math.min(ZMAX,z));dist=Math.max(ZMIN,zoomD);lens=dist/zoomD;}
+// pan: the whole picture slides in the screen plane (two fingers, or shift/right-drag with a mouse); double-tap recentres
+let panX=0,panY=0;
+function clampPan(){const mx=W*0.9,my=H*0.9;panX=Math.max(-mx,Math.min(mx,panX));panY=Math.max(-my,Math.min(my,panY));}
+// zoom keeping the scene point under (mx,my) in place: on-screen scale goes as 1/zoomD
+function zoomAt(z,mx,my){const old=zoomD;setZoom(z);const r=old/zoomD,ox=mx-W/2,oy=my-H/2;panX=ox-(ox-panX)*r;panY=oy-(oy-panY)*r;clampPan();}
+let gest=null,panPtr=null;   // gest: last midpoint and finger distance of a two-finger gesture
+function twoState(){const[a,b]=[...pts.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)};}
+cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});auto=false;
- if(pts.size===2){const[a,b]=[...pts.values()];p0=Math.hypot(a.x-b.x,a.y-b.y);d0=zoomD;}});
+ panPtr=(pts.size===1&&(e.shiftKey||e.button===1||e.button===2))?e.pointerId:null;
+ gest=pts.size===2?twoState():null;});
 cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const pr=pts.get(e.pointerId),c={x:e.clientX,y:e.clientY};pts.set(e.pointerId,c);
- if(pts.size===1){yaw+=(c.x-pr.x)*0.008;pitch=Math.max(-1.5,Math.min(1.5,pitch+(c.y-pr.y)*0.008));}
- else if(pts.size===2&&p0){const[a,b]=[...pts.values()];setZoom(d0*p0/Math.hypot(a.x-b.x,a.y-b.y));}});
-// a quick tap on the animation (no drag, one finger) hides the whole HUD; another tap brings it back
-let tapS=null;cv.addEventListener('pointerdown',e=>{tapS=pts.size===1?{x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId}:null;});
-function tapEnd(e){const t=tapS;tapS=null;if(!t||t.id!==e.pointerId||pts.size>0)return;if(Math.hypot(e.clientX-t.x,e.clientY-t.y)>8||performance.now()-t.t>350)return;document.body.classList.toggle('clean');}
-const up=e=>{pts.delete(e.pointerId);if(pts.size<2)p0=0;if(e.type==='pointerup')tapEnd(e);else tapS=null;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoomD*(1+e.deltaY*0.001));},{passive:false});
+ if(pts.size===1){if(panPtr===e.pointerId){panX+=c.x-pr.x;panY+=c.y-pr.y;clampPan();}
+  else{yaw+=(c.x-pr.x)*0.008;pitch=Math.max(-1.5,Math.min(1.5,pitch+(c.y-pr.y)*0.008));}}
+ else if(pts.size===2&&gest){const g=twoState();panX+=g.x-gest.x;panY+=g.y-gest.y;if(gest.d>1&&g.d>1)zoomAt(zoomD*gest.d/g.d,g.x,g.y);else clampPan();gest=g;}});
+// a quick tap on the animation (no drag, one finger) hides the whole HUD; another tap brings it back; a double tap recentres the picture
+let tapS=null,tapT=null,lastTap=null;cv.addEventListener('pointerdown',e=>{tapS=pts.size===1?{x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId}:null;});
+function tapEnd(e){const t=tapS;tapS=null;if(!t||t.id!==e.pointerId||pts.size>0)return;if(Math.hypot(e.clientX-t.x,e.clientY-t.y)>8||performance.now()-t.t>350)return;
+ const now=performance.now();
+ if(lastTap&&now-lastTap.t<320&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<40){clearTimeout(tapT);tapT=null;lastTap=null;panX=0;panY=0;return;}
+ lastTap={t:now,x:e.clientX,y:e.clientY};clearTimeout(tapT);tapT=setTimeout(()=>{tapT=null;document.body.classList.toggle('clean');},300);}
+const up=e=>{pts.delete(e.pointerId);if(panPtr===e.pointerId)panPtr=null;gest=pts.size===2?twoState():null;if(e.type==='pointerup')tapEnd(e);else tapS=null;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(zoomD*(1+e.deltaY*0.001),e.clientX,e.clientY);},{passive:false});
 let paused=false;document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Play':'Pause';};
 document.getElementById('reset').onclick=reset;const keEl=document.getElementById('ke');
 const hud=document.getElementById('hud'),tog=document.getElementById('hudtog'),panel=document.getElementById('panel');
@@ -419,14 +432,14 @@ function view(p){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=M
 // (otherwise spheres near the top and bottom of a phone screen are stretched into ellipses)
 function persK(){const a=Math.max(W,H)/Math.max(1,Math.min(W,H));return Math.max(1,a/1.3);}
 function camD(){return dist*persK();}
-function proj(v){const f=foc();const s=f/(camD()-v[2]);return{x:W/2+v[0]*s,y:H/2-v[1]*s,s};}
+function proj(v){const f=foc();const s=f/(camD()-v[2]);return{x:W/2+panX+v[0]*s,y:H/2+panY-v[1]*s,s};}
 // Exact perspective silhouette of a sphere: under a pinhole camera it is an ellipse (a circle only on the optical axis).
 // The 2D centre is not the projection of the 3D centre — it is shifted outward; the major axis points away from the screen centre.
 function foc(){return Math.min(W,H)*1.1*persK()*lens;}
 function sphereSilV(v,r){const cx=v[0],cy=v[1],D=camD()-v[2],f=foc(),den=D*D-r*r;
- if(!(D>1e-6)||den<=1e-8)return{ok:false,x:W/2+cx*f/Math.max(D,1e-3),y:H/2-cy*f/Math.max(D,1e-3),rx:0,ry:0,rot:0,f,D,v,r};
+ if(!(D>1e-6)||den<=1e-8)return{ok:false,x:W/2+panX+cx*f/Math.max(D,1e-3),y:H/2+panY-cy*f/Math.max(D,1e-3),rx:0,ry:0,rot:0,f,D,v,r};
  const A=cx*cx+cy*cy+den,rx=f*r*Math.sqrt(Math.max(0,A))/den,ry=f*r/Math.sqrt(den);
- return{ok:true,x:W/2+f*cx*D/den,y:H/2-f*cy*D/den,rx,ry,rot:Math.atan2(-cy,cx),f,D,v,r};}
+ return{ok:true,x:W/2+panX+f*cx*D/den,y:H/2+panY-f*cy*D/den,rx,ry,rot:Math.atan2(-cy,cx),f,D,v,r};}
 function sphereSil(C,r){return sphereSilV(view(C),r);}
 function silPath(s){ctx.beginPath();if(s.ok&&s.rx>0.05&&s.ry>0.05)ctx.ellipse(s.x,s.y,s.rx,s.ry,s.rot,0,6.283185307);else ctx.arc(s.x,s.y,Math.max(s.rx,s.ry,0.5),0,6.283185307);}
 // A point on the sphere is on the camera-facing side of the true silhouette plane (includes the limb).
