@@ -91,7 +91,7 @@ Total kinetic energy: <span id="ke"></span><button type="button" class="ibtn" id
 <div class="sec-body">
 <label><span class="lab" title="Balls per sphere"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Balls per sphere"><title>Balls per sphere</title><circle cx="7" cy="8" r="3"/><circle cx="16.5" cy="7" r="2.5"/><circle cx="11.5" cy="16" r="3.5"/><circle cx="19" cy="16.5" r="1.8"/></svg><b id="nv">10</b></span><button type="button" class="ibtn" id="info-num" data-info="num" aria-label="Info">ⓘ</button><input id="num" type="range" min="1" max="60" value="10"></label>
 <div class="pickrow"><span class="lab" title="Colors"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Colors"><title>Colors</title><path d="M12 2.5a9.5 9.5 0 0 0 0 19c1.3 0 2-.8 2-1.8 0-1.4-1.2-1.6-1.2-2.9 0-1 .8-1.8 1.8-1.8h2.3A4.6 4.6 0 0 0 21.5 10C21.5 5.8 17.3 2.5 12 2.5z"/><circle cx="7.5" cy="11" r="1.4" fill="currentColor" stroke="none"/><circle cx="10" cy="7" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="7" r="1.4" fill="currentColor" stroke="none"/></svg></span><button type="button" class="ibtn" id="info-bcolor" data-info="bcolor" aria-label="Info">ⓘ</button><div class="swrow" id="bcolor-sw" role="radiogroup" aria-label="Colors"></div><select hidden aria-hidden="true" tabindex="-1" id="bcolor"><option value="skin" selected>Skin tones</option><option value="multi">Multicolor</option><option value="pastel">Pastel</option><option value="neon">Neon</option><option value="ocean">Ocean</option><option value="fire">Fire</option><option value="mono">Monochrome</option><option value="rainbow">Rainbow</option></select></div>
-<div class="pickrow"><span class="lab" title="Texture"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Texture"><title>Texture</title><circle cx="12" cy="12" r="9.5"/><path d="M4 9c3 1.5 5-1.5 8 0s5 1.5 8 0M3.5 14c3 1.5 5.5-1.5 8.5 0s5.5 1.5 8.5 0"/></svg></span><button type="button" class="ibtn" id="info-btex" data-info="btex" aria-label="Info">ⓘ</button><div class="swrow" id="btex-sw" role="radiogroup" aria-label="Texture"></div><select hidden aria-hidden="true" tabindex="-1" id="btex"><option value="smooth" selected>Smooth</option><option value="marble">Marble</option><option value="pearl">Pearl</option><option value="planet">Planet</option><option value="glass">Glass</option><option value="metal">Metal</option><option value="moon">Moon (craters)</option><option value="rock">Rock</option><option value="hammered">Hammered metal</option><option value="lava">Lava (animated)</option><option value="ocean">Ocean (animated)</option><option value="gas">Gas giant (animated)</option><option value="clouds">Clouds (animated)</option><option value="fire">Fire (animated)</option><option value="aurora">Aurora (animated)</option><option value="brain">Brain (animated)</option></select></div>
+<div class="pickrow"><span class="lab" title="Texture"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Texture"><title>Texture</title><circle cx="12" cy="12" r="9.5"/><path d="M4 9c3 1.5 5-1.5 8 0s5 1.5 8 0M3.5 14c3 1.5 5.5-1.5 8.5 0s5.5 1.5 8.5 0"/></svg></span><button type="button" class="ibtn" id="info-btex" data-info="btex" aria-label="Info">ⓘ</button><div class="swrow" id="btex-sw" role="radiogroup" aria-label="Texture"></div><select hidden aria-hidden="true" tabindex="-1" id="btex"><option value="smooth" selected>Smooth</option><option value="marble">Marble</option><option value="pearl">Pearl</option><option value="planet">Planet</option><option value="glass">Glass</option><option value="metal">Metal</option><option value="moon">Moon (craters)</option><option value="rock">Rock</option><option value="hammered">Hammered metal</option><option value="lava">Lava (animated)</option><option value="ocean">Ocean (animated)</option><option value="gas">Gas giant (animated)</option><option value="clouds">Clouds (animated)</option><option value="fire">Fire (animated)</option><option value="aurora">Aurora (animated)</option><option value="brain">Brain (animated)</option><option value="eye">Eye (animated)</option></select></div>
 <label><span class="lab" title="Relief"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Relief"><title>Relief</title><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="9.5" r="2.4"/><circle cx="15.5" cy="15" r="1.8"/><circle cx="15.5" cy="8" r="1"/><circle cx="8" cy="15.5" r="1"/></svg><b id="relv">1.0</b></span><button type="button" class="ibtn" id="info-relief" data-info="relief" aria-label="Info">ⓘ</button><input id="relief" type="range" min="0" max="3" step="0.1" value="1"><small class="hint">0 = flat, 3 = deep craters and grooves</small></label>
 <div class="ctlrow"><button id="bsnd">Ball↔ball: on</button><button type="button" class="ibtn" id="info-bsnd" data-info="bsnd" aria-label="Info">ⓘ</button><button id="wsnd">Ball→sphere: off</button><button type="button" class="ibtn" id="info-wsnd" data-info="wsnd" aria-label="Info">ⓘ</button></div>
 <label><span class="lab" title="Shrink on impact"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Shrink on impact"><title>Shrink on impact</title><circle cx="12" cy="12" r="3.5"/><path d="M1.5 12H6.5M4.5 9.5 7 12l-2.5 2.5M22.5 12H17.5M19.5 9.5 17 12l2.5 2.5"/></svg><b id="shv">20</b>%</span><button type="button" class="ibtn" id="info-shrink" data-info="shrink" aria-label="Info">ⓘ</button><input id="shrink" type="range" min="0" max="80" value="20"></label>
@@ -451,9 +451,9 @@ function redW(f){if(f<=0)return 0;const e=1-f;const sm=x=>x*x*(3-2*x);if(e<0.2)r
 // ===== 3D procedural ball textures with relief (pure canvas 2D / ImageData, no assets) =====
 // Per pixel: view-space normal -> rotated into the ball's frame -> baked 3D-noise map (albedo A,B + height H + cavity C)
 // -> screen-space bump mapping from the height buffer, cavity occlusion, horizon shadowing toward the light -> lighting.
-const KIND={marble:1,planet:2,pearl:3,metal:4,glass:5,moon:6,rock:7,hammered:8,lava:9,ocean:10,gas:11,clouds:12,fire:13,aurora:14,brain:15};
+const KIND={marble:1,planet:2,pearl:3,metal:4,glass:5,moon:6,rock:7,hammered:8,lava:9,ocean:10,gas:11,clouds:12,fire:13,aurora:14,brain:15,eye:16};
 // animated textures: fully procedural on the GPU (no baked map), moving with time
-const ANIM={lava:1,ocean:1,gas:1,clouds:1,fire:1,aurora:1,brain:1};let animT=0;
+const ANIM={lava:1,ocean:1,gas:1,clouds:1,fire:1,aurora:1,brain:1,eye:1};let animT=0;
 const HAS_H={marble:1,planet:1,metal:1,moon:1,rock:1,hammered:1};
 const AMP={marble:0.05,planet:0.10,metal:0.02,moon:0.26,rock:0.2,hammered:0.16}; // relief depth, in sprite radii at relief = 1
 const FX={relief:1};
@@ -530,7 +530,7 @@ function bakeTick(ms){for(const t in MAPS){const m=MAPS[t];if(!m.done){bakeRows(
 const LN=512;
 function lutFill(f){const a=new Float32Array(LN+2);for(let i=0;i<=LN;i++)a[i]=f(i/LN);a[LN+1]=a[LN];return a;}
 function lut(a,x){x=x<0?0:x>1?1:x;const f=x*LN,i=f|0;return a[i]+(a[i+1]-a[i])*(f-i);}
-const SPECP={brain:[28,0.18,6,0.04],clouds:[12,0.05,4,0.02],fire:[8,0.0,4,0.0],aurora:[70,0.35,10,0.05],lava:[40,0.35,8,0.06],ocean:[220,1.8,40,0.25],gas:[16,0.08,4,0.03],marble:[70,0.55,9,0.1],planet:[55,0.75,10,0.08],pearl:[90,0.9,14,0.2],metal:[110,0.95,20,0.1],glass:[170,1.7,26,0.14],moon:[18,0.08,4,0.03],rock:[24,0.14,6,0.05],hammered:[90,0.95,18,0.12]};
+const SPECP={eye:[260,1.6,40,0.25],brain:[28,0.18,6,0.04],clouds:[12,0.05,4,0.02],fire:[8,0.0,4,0.0],aurora:[70,0.35,10,0.05],lava:[40,0.35,8,0.06],ocean:[220,1.8,40,0.25],gas:[16,0.08,4,0.03],marble:[70,0.55,9,0.1],planet:[55,0.75,10,0.08],pearl:[90,0.9,14,0.2],metal:[110,0.95,20,0.1],glass:[170,1.7,26,0.14],moon:[18,0.08,4,0.03],rock:[24,0.14,6,0.05],hammered:[90,0.95,18,0.12]};
 const SPECL={};for(const k in SPECP){const E=SPECP[k];SPECL[k]=lutFill(x=>{const nh=1-x*x;return Math.pow(nh,E[0])*E[1]+Math.pow(nh,E[2])*E[3];});}   // x = sqrt(1-n.h)
 const SBL=lutFill(x=>{const d=1-2*x*x;return 1.15*sstep(0.945,0.985,d)+0.3*Math.exp(5*(d-1));});                                          // x = sqrt((1-r.L)/2)
 const ENVL=lutFill(x=>{const ry=x*2-1;let e=0.2+0.7*sstep(-0.35,0.75,ry)+0.12*Math.exp(-(ry-0.02)*(ry-0.02)*50);if(ry<0)e*=0.8+0.2*sstep(-0.8,0,ry);return e;}); // x = (ry+1)/2
@@ -565,6 +565,7 @@ function texCols(tex,hue){const key=tex+'|'+Math.round(hue[0])+','+Math.round(hu
  else if(tex==='fire')c={ember:hsl2rgb(h,90,7),flame:hsl2rgb(h,100,42),bright:hsl2rgb(h+22,100,58),core:hsl2rgb(h+40,100,90)};
  else if(tex==='aurora')c={night:hsl2rgb(228,45,6),night2:hsl2rgb(222,40,16),aur1:hsl2rgb(h,90,55),aur2:hsl2rgb(h+70,85,62)};
  else if(tex==='brain')c={tissue:hsl2rgb(h,sf(s*0.55,35),Math.max(62,Math.min(80,l+12))),sulcus:hsl2rgb(h-8,sf(s*0.7,40),28),spark:hsl2rgb(h+180,90,70),rim:hsl2rgb(h+10,sf(s*0.5,30),85)};
+ else if(tex==='eye')c={skin:hsl2rgb(h,sf(s*0.6,30),Math.max(45,Math.min(72,l))),skin2:hsl2rgb(h-6,sf(s*0.7,35),Math.max(26,Math.min(48,l*0.62))),lash:hsl2rgb(h,20,8),sclera:hsl2rgb(h,8,93)};
  else c={tint:hsl2rgb(h,sf(s,30),Math.max(40,Math.min(70,l))),tint2:hsl2rgb(h+40,sf(s,30),Math.max(55,Math.min(80,l+12)))};
  if(COLC.size>400)COLC.clear();COLC.set(key,c);return c;}
 let gA=0,gB=0,gH=0,gC=0;
@@ -676,7 +677,7 @@ const GLB={tried:false,ok:false,gl:null,cv:null,AW:0,AH:0,progs:{},texs:{},buf:n
 const GL_VS='attribute vec2 a;uniform vec4 uRect;uniform vec2 uAt;void main(){vec2 p=uRect.xy+a*uRect.zw;gl_Position=vec4(p.x/uAt.x*2.0-1.0,1.0-p.y/uAt.y*2.0,0.0,1.0);}';
 const GL_FS=`precision highp float;
 uniform sampler2D uMap;uniform vec3 uSlot;uniform vec2 uAt;uniform mat3 uM;
-uniform vec3 uL,uH,uLc,uAmb;uniform float uLI,uAM,uRel,uAmp;uniform vec4 uE;uniform vec3 c0,c1,c2,c3,c4,c5,c6;uniform vec2 uFl;uniform float uT;
+uniform vec3 uL,uH,uLc,uAmb;uniform float uLI,uAM,uRel,uAmp;uniform vec4 uE;uniform vec3 c0,c1,c2,c3,c4,c5,c6;uniform vec2 uFl;uniform float uT,uSeed;
 const float PI=3.141592654;const float BAD=-1e9;
 float S,Rd;
 #if KIND>=9
@@ -697,6 +698,11 @@ float snoise(vec3 v){const vec2 C=vec2(1.0/6.0,1.0/3.0);const vec4 D=vec4(0.0,0.
 float fbm(vec3 p){float a=0.5,s=0.0;for(int i=0;i<4;i++){s+=a*snoise(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=0.5;}return 0.5+0.5*s/0.9375;}
 float sw(vec3 q,vec3 d,float k,float t){float c=1.0-abs(sin(dot(q,d)*k-t));return c*c;}
 float waveH(vec3 q,float t){vec3 w=q+0.22*vec3(snoise(q*1.7+vec3(t*0.05)),snoise(q*1.7+vec3(5.2,t*0.05,1.3)),0.0);float h=0.50*sw(w,vec3(0.80,0.20,0.57),6.0,t*1.0)+0.30*sw(w,vec3(-0.30,0.45,0.84),10.0,t*1.5)+0.20*sw(w,vec3(0.55,-0.70,0.45),16.0,t*2.1)+0.10*snoise(q*9.0+vec3(t*0.6,0.0,t*0.4));return h*2.2-1.0;}
+#endif
+#if KIND==16
+float hsh(float n){return fract(sin(n)*43758.5453);}
+vec3 irisCol(float k){if(k<0.2)return vec3(0.33,0.19,0.08);if(k<0.32)return vec3(0.17,0.09,0.04);if(k<0.45)return vec3(0.48,0.36,0.15);
+ if(k<0.58)return vec3(0.22,0.47,0.24);if(k<0.74)return vec3(0.22,0.46,0.78);if(k<0.84)return vec3(0.46,0.53,0.58);if(k<0.93)return vec3(0.72,0.48,0.12);return vec3(0.42,0.66,0.88);}
 #endif
 #if KIND==15
 float brainH(vec3 p,float t){vec3 q=p*2.0+0.3*vec3(snoise(p*1.2+vec3(t*0.12)),snoise(p*1.2+vec3(3.1,t*0.12,0.0)),snoise(p*1.2+vec3(0.0,7.7,t*0.12)));
@@ -766,6 +772,29 @@ void main(){S=uSlot.z;Rd=S*0.5-1.0;
  vec3 tis=mix(c1,c0,smoothstep(0.05,0.8,h0));
  float sp=smoothstep(0.55,0.9,snoise(p*3.0+vec3(t*1.1,-t*0.7,t*0.9)))*(1.0-smoothstep(0.1,0.5,h0));
  col=tis*(uAmb+uLc*uLI*(0.2+0.8*d))*(0.92+0.08*pu)+c2*sp*1.4+c3*fr*0.25*uLI+specF(dot(vn,uH))*uLI*uLc*smoothstep(0.3,0.9,h0);
+#elif KIND==16
+ // eye: an eyeball that looks around in quick saccades and blinks now and then; each ball has its own iris colour and rhythm
+ float sd=uSeed*97.0,t=uT,aa=1.6/Rd,d=max(0.0,dot(n,uL));
+ float gt=t*0.4+uSeed*5.0,gk=floor(gt),gf=smoothstep(0.0,0.1,fract(gt));
+ vec2 g0=vec2(hsh(gk+sd),hsh(gk+sd+31.7))-0.5,g1=vec2(hsh(gk+1.0+sd),hsh(gk+1.0+sd+31.7))-0.5;vec2 gz=mix(g0,g1,gf)*vec2(0.85,0.5);
+ vec3 G=normalize(vec3(gz,1.0)),U=normalize(cross(vec3(0.0,1.0,0.0),G)),V=cross(G,U);
+ vec3 e=vec3(dot(n,U),dot(n,V),dot(n,G));float rr=sqrt(max(0.0,2.0-2.0*e.z)),ang=atan(e.y,e.x);
+ float IR=0.5,PR=0.16+0.03*sin(t*0.6+sd);
+ vec3 ic=irisCol(uSeed);
+ float fb=0.5+0.5*snoise(vec3(cos(ang)*4.0,sin(ang)*4.0,rr*4.0+sd));float st=0.5+0.5*sin(ang*46.0+3.0*snoise(vec3(cos(ang)*3.0,sin(ang)*3.0,sd)));
+ vec3 ir=ic*(0.55+0.5*fb)*(0.8+0.35*st);ir=mix(ir,ic*1.6+vec3(0.12,0.08,0.0),smoothstep(PR+0.14,PR,rr)*0.55);ir*=1.0-0.65*smoothstep(IR-0.12,IR,rr);
+ float vn=pow(1.0-abs(snoise(e*5.0+vec3(sd))),14.0)*smoothstep(0.75,1.3,rr);
+ vec3 sc=mix(c3*(1.0-0.22*smoothstep(0.7,1.45,rr)),vec3(0.72,0.16,0.16),vn*0.55);
+ vec3 eye=mix(ir,sc,smoothstep(IR-aa,IR+aa,rr));eye=mix(vec3(0.02),eye,smoothstep(PR-aa,PR+aa,rr));
+ float P=3.0+4.0*hsh(sd+5.0),tb=mod(t+uSeed*11.0,P),bl=smoothstep(0.0,0.07,tb)*(1.0-smoothstep(0.12,0.27,tb)),op=1.0-bl;
+ float k=0.45*op,yU=mix(-0.06,0.6+0.22*gz.y,op)-k*x*x,yL=mix(-0.06,-0.6+0.12*gz.y,op)+0.7*k*x*x;
+ float inU=smoothstep(yU-aa,yU+aa,y),inL=smoothstep(yL+aa,yL-aa,y),lid=max(inU,inL);
+ float ao=smoothstep(0.0,0.14,yU-y)*smoothstep(0.0,0.1,y-yL);eye*=0.55+0.45*ao;
+ col=eye*(uAmb+uLc*uLI*(0.4+0.6*d))+specF(dot(n,uH))*uLI*uLc*(1.0-lid);
+ vec3 sk=mix(c1,c0,smoothstep(0.0,0.25,max(y-yU,yL-y)))*(uAmb+uLc*uLI*(0.3+0.7*d));
+ float cr=exp(-pow((y-yU-0.2)/0.02,2.0))*op;sk*=1.0-0.35*cr;
+ float du=y-yU,ls=(1.0-smoothstep(0.0,0.07,du))*step(0.0,du)*(0.55+0.45*sin(x*130.0));sk=mix(sk,c2,clamp(ls,0.0,1.0)*0.9);
+ col=mix(col,sk+specF(dot(n,uH))*uLI*uLc*0.15,lid);
 #elif KIND==12
  // clouds: drifting, slowly reshaping cloud cover over a sky-coloured ball, lit from the light side
  vec3 p=uM*n;float t=uT,d=max(0.0,dot(n,uL));
@@ -852,7 +881,7 @@ function glProg(kind){const gl=GLB.gl;let p=GLB.progs[kind];if(p)return p;
  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){if(typeof console!=='undefined')console.warn('ball shader:',gl.getShaderInfoLog(s));return null;}return s;};
  const vs=sh(gl.VERTEX_SHADER,GL_VS),fs=sh(gl.FRAGMENT_SHADER,'#define KIND '+kind+'\n'+GL_FS);if(!vs||!fs)return null;
  const pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;
- const u={};for(const n of ['uRect','uAt','uMap','uSlot','uM','uL','uH','uLc','uAmb','uLI','uAM','uRel','uAmp','uE','c0','c1','c2','c3','c4','c5','c6','uFl','uT'])u[n]=gl.getUniformLocation(pr,n);
+ const u={};for(const n of ['uRect','uAt','uMap','uSlot','uM','uL','uH','uLc','uAmb','uLI','uAM','uRel','uAmp','uE','c0','c1','c2','c3','c4','c5','c6','uFl','uT','uSeed'])u[n]=gl.getUniformLocation(pr,n);
  p=GLB.progs[kind]={pr,u,a:gl.getAttribLocation(pr,'a')};return p;}
 function glMapTex(tex){const gl=GLB.gl,m=MAPS[tex];if(!m||!m.done)return null;let t=GLB.texs[tex];if(t&&t.m===m)return t.t;
  const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
@@ -860,7 +889,7 @@ function glMapTex(tex){const gl=GLB.gl,m=MAPS[tex];if(!m||!m.done)return null;le
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  GLB.texs[tex]={t:tx,m};return tx;}
-const GL_COLS={15:['tissue','sulcus','spark','rim'],12:['sky','sky2','cloud','shade'],13:['ember','flame','bright','core'],14:['night','night2','aur1','aur2'],9:['crust','crust2','glow','core'],10:['deep','shal','foam'],11:['b1','b2','dark','storm'],1:['lo','hi','vein'],2:['deep','shal','coast','low','high','cap','atm'],3:['base','rim'],4:['f0'],5:['tint','tint2'],6:['lo','hi'],7:['lo','hi','dark'],8:['f0']};
+const GL_COLS={16:['skin','skin2','lash','sclera'],15:['tissue','sulcus','spark','rim'],12:['sky','sky2','cloud','shade'],13:['ember','flame','bright','core'],14:['night','night2','aur1','aur2'],9:['crust','crust2','glow','core'],10:['deep','shal','foam'],11:['b1','b2','dark','storm'],1:['lo','hi','vein'],2:['deep','shal','coast','low','high','cap','atm'],3:['base','rim'],4:['f0'],5:['tint','tint2'],6:['lo','hi'],7:['lo','hi','dark'],8:['f0']};
 // items: [{s (round silhouette), h (hue), w (flash), g (green), b (ball)}]; sets b._gl={x,y,S,f} for each ball drawn into the atlas
 function glRenderBalls(items,texArg){const TX=texArg||ballTex;
  if(!GLB.tried)glInit();if(!GLB.ok||TX==='smooth'||!items.length)return false;
@@ -884,7 +913,7 @@ function glRenderBalls(items,texArg){const TX=texArg||ballTex;
  const names=GL_COLS[kind]||[],cu=[u.c0,u.c1,u.c2,u.c3,u.c4,u.c5,u.c6];
  for(const it of items){const b=it.b,C=texCols(TX,it.h);for(let i=0;i<names.length;i++){const c=C[names[i]];if(c)gl.uniform3f(cu[i],c[0],c[1],c[2]);}
   const M=mmul(VM,qmat(b.q));gl.uniformMatrix3fv(u.uM,false,M);
-  gl.uniform3f(u.uSlot,it.ax,it.ay,it.S);gl.uniform4f(u.uRect,it.ax,it.ay,it.S,it.S);gl.uniform2f(u.uFl,it.w>0.001?it.w:0,it.g?1:0);
+  gl.uniform3f(u.uSlot,it.ax,it.ay,it.S);gl.uniform4f(u.uRect,it.ax,it.ay,it.S,it.S);gl.uniform2f(u.uFl,it.w>0.001?it.w:0,it.g?1:0);if(b.seed===undefined)b.seed=Math.random();gl.uniform1f(u.uSeed,b.seed);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);b._gl={x:it.ax,y:it.ay,S:it.S,f:frameNo};}
  return true;}
 let GLON=false;
@@ -1093,7 +1122,7 @@ const BUILTIN_PRESETS={
  'Forge':{num:15,shrink:30,bcolor:'fire',btex:'hammered',relief:1.5,lint:1.5,lamb:0.6,ltemp:-80,sstyle:'steel'},
  'Ocean':{num:20,bspd:0.7,bcolor:'ocean',btex:'glass',lamb:1.2,ltemp:40,sstyle:'drop'}};
 const BI='builtin:';
-const PRESET_OK={sstyle:['ping','marimba','bell','drop','click','synth','gong','bowl','crystal','kalimba','steel'],bcolor:['skin','multi','pastel','neon','ocean','fire','mono','rainbow'],btex:['smooth','marble','pearl','planet','glass','metal','moon','rock','hammered','lava','ocean','gas','clouds','fire','aurora','brain']};
+const PRESET_OK={sstyle:['ping','marimba','bell','drop','click','synth','gong','bowl','crystal','kalimba','steel'],bcolor:['skin','multi','pastel','neon','ocean','fire','mono','rainbow'],btex:['smooth','marble','pearl','planet','glass','metal','moon','rock','hammered','lava','ocean','gas','clouds','fire','aurora','brain','eye']};
 function lsGet(k){try{return typeof localStorage!=='undefined'?localStorage.getItem(k):null;}catch(e){return null;}}
 function lsSet(k,v){try{if(typeof localStorage!=='undefined')localStorage.setItem(k,v);return true;}catch(e){return false;}}
 function psEmpty(){return{v:1,app:'freedom',last:'',items:{}};}
@@ -1165,7 +1194,7 @@ function psInit(){psFillList();const st=psRead();if(st.last&&st.items[st.last])a
  if(nameEl&&nameEl.addEventListener)nameEl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(saveEl)saveEl.click();}});}
 // ---- visual pickers for colours and textures (they drive the hidden <select>, so presets keep working) ----
 const PAL_NAMES={skin:'Skin tones',multi:'Multicolor',pastel:'Pastel',neon:'Neon',ocean:'Ocean',fire:'Fire',mono:'Monochrome',rainbow:'Rainbow'};
-const TEX_NAMES={smooth:'Smooth',marble:'Marble',pearl:'Pearl',planet:'Planet',glass:'Glass',metal:'Metal',moon:'Moon (craters)',rock:'Rock',hammered:'Hammered metal',lava:'Lava (animated)',ocean:'Ocean (animated)',gas:'Gas giant (animated)',clouds:'Clouds (animated)',fire:'Fire (animated)',aurora:'Aurora (animated)',brain:'Brain (animated)'};
+const TEX_NAMES={smooth:'Smooth',marble:'Marble',pearl:'Pearl',planet:'Planet',glass:'Glass',metal:'Metal',moon:'Moon (craters)',rock:'Rock',hammered:'Hammered metal',lava:'Lava (animated)',ocean:'Ocean (animated)',gas:'Gas giant (animated)',clouds:'Clouds (animated)',fire:'Fire (animated)',aurora:'Aurora (animated)',brain:'Brain (animated)',eye:'Eye (animated)'};
 function palHues(pal){if(pal==='rainbow')return[0,45,90,150,200,250,300].map(h=>[h,78,56]);return((PAL[pal]||SKIN).slice(0,8)).map(c=>c.slice());}
 function swBtn(row,sel,val,title,inner){const b=document.createElement('button');b.type='button';b.className='sw';b.title=title;b.setAttribute('aria-label',title);b.setAttribute('role','radio');b.dataset.v=val;b.appendChild(inner);
  b.onclick=e=>{e.stopPropagation();sel.value=val;if(sel.onchange)sel.onchange({target:sel});};row.appendChild(b);return b;}
