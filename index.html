@@ -1259,9 +1259,16 @@ function drawShell(C,Rs,front,outer){if(!showGrid)return;const vc=view(C),sl=sph
 const VEIL=0.5;function veil(C,Rs){const s=sphereSil(C,Rs);if(!(s.rx>0.5))return;ctx.fillStyle='rgba(5,7,13,'+VEIL+')';silPath(s);ctx.fill();}
 function drawGlass(C,Rs,k,red,rimOnly){const s=sphereSil(C,Rs),rad=Math.max(s.rx,s.ry);ctx.globalAlpha=k;
  const hl=LIGHT.int,g=ctx.createRadialGradient(s.x+L[0]*rad*0.7,s.y-L[1]*rad*0.66,rad*0.05,s.x,s.y,rad);
- g.addColorStop(0,hl===1&&LIGHT.temp===0?'rgba(200,225,255,0.10)':`rgba(${200*LIGHT.col[0]|0},${225*LIGHT.col[1]|0},${255*LIGHT.col[2]|0},${(0.1*Math.min(2.2,hl)).toFixed(3)})`);g.addColorStop(0.85,'rgba(120,160,230,0.05)');g.addColorStop(1,'rgba(160,200,255,0.25)');
+ g.addColorStop(0,hl===1&&LIGHT.temp===0?'rgba(200,225,255,0.10)':`rgba(${200*LIGHT.col[0]|0},${225*LIGHT.col[1]|0},${255*LIGHT.col[2]|0},${(0.1*Math.min(2.2,hl)).toFixed(3)})`);g.addColorStop(0.85,'rgba(120,160,230,0.05)');g.addColorStop(1,`rgba(160,200,255,${(0.07+0.09*Math.min(1.5,LIGHT.amb)).toFixed(3)})`);
  ctx.fillStyle=g;silPath(s);ctx.fill();
- ctx.strokeStyle='rgba(170,205,255,0.45)';ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=1;
+ // contour lit by the light: bright on the side facing it, dim on the far side (ambient only); a frontal light lights it evenly
+ const m=Math.min(1,Math.hypot(L[0],L[1])),ux=m>1e-3?L[0]/m:0,uy=m>1e-3?-L[1]/m:-1,I=Math.min(2,LIGHT.int),A=Math.min(1.5,LIGHT.amb),lc=LIGHT.col;
+ const aLit=Math.min(0.95,0.12+0.42*I*(0.5+0.5*m)+(L[2]<0?0.25*I*(-L[2]):0)),aDark=Math.min(0.6,0.04+0.1*A+(1-m)*0.3*I*Math.max(0,L[2])),aMid=(aLit+aDark)*0.4;
+ const rc=`${Math.min(255,175*lc[0])|0},${Math.min(255,208*lc[1])|0},${Math.min(255,255*lc[2])|0}`;
+ const rimG=(k)=>{const lg=ctx.createLinearGradient(s.x+ux*rad,s.y+uy*rad,s.x-ux*rad,s.y-uy*rad);lg.addColorStop(0,`rgba(${rc},${(aLit*k).toFixed(3)})`);lg.addColorStop(0.5,`rgba(${rc},${(aMid*k).toFixed(3)})`);lg.addColorStop(1,`rgba(${rc},${(aDark*k).toFixed(3)})`);return lg;};
+ ctx.strokeStyle=rimG(1);ctx.lineWidth=1.5;ctx.stroke();
+ if(rad>6){ctx.save();silPath(s);ctx.clip();ctx.strokeStyle=rimG(0.3);ctx.lineWidth=Math.max(2,rad*0.07);silPath(s);ctx.stroke();ctx.restore();}
+ ctx.globalAlpha=1;
  if(red>0.001){const g2=ctx.createRadialGradient(s.x+L[0]*rad*0.7,s.y-L[1]*rad*0.66,rad*0.05,s.x,s.y,rad);
   if(rimOnly){g2.addColorStop(0,'rgba(40,230,120,0)');g2.addColorStop(0.8,'rgba(40,230,120,0.03)');g2.addColorStop(1,'rgba(40,230,120,0.5)');}else{g2.addColorStop(0,'rgba(70,240,140,0.25)');g2.addColorStop(0.85,'rgba(20,180,90,0.18)');g2.addColorStop(1,'rgba(40,230,120,0.6)');}
   ctx.globalAlpha=red;ctx.fillStyle=g2;silPath(s);ctx.fill();
