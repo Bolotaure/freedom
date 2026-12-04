@@ -1071,6 +1071,8 @@ function drawShell(C,Rs,front,outer){if(!showGrid)return;const vc=view(C),sl=sph
  for(let la=-60;la<=60;la+=30){const a=la*Math.PI/180,c=Math.cos(a)*Rs,s=Math.sin(a)*Rs;curve(t=>[c*Math.cos(t),s,c*Math.sin(t)]);}
  for(let lo=0;lo<180;lo+=30){const a=lo*Math.PI/180;curve(t=>[Rs*Math.cos(t)*Math.cos(a),Rs*Math.sin(t),Rs*Math.cos(t)*Math.sin(a)]);}
  ctx.stroke();}
+// a sphere dims whatever was drawn behind it (other spheres and their balls), like frosted glass
+const VEIL=0.5;function veil(C,Rs){const s=sphereSil(C,Rs);if(!(s.rx>0.5))return;ctx.fillStyle='rgba(5,7,13,'+VEIL+')';silPath(s);ctx.fill();}
 function drawGlass(C,Rs,k,red,rimOnly){const s=sphereSil(C,Rs),rad=Math.max(s.rx,s.ry);ctx.globalAlpha=k;
  const hl=LIGHT.int,g=ctx.createRadialGradient(s.x+L[0]*rad*0.7,s.y-L[1]*rad*0.66,rad*0.05,s.x,s.y,rad);
  g.addColorStop(0,hl===1&&LIGHT.temp===0?'rgba(200,225,255,0.10)':`rgba(${200*LIGHT.col[0]|0},${225*LIGHT.col[1]|0},${255*LIGHT.col[2]|0},${(0.1*Math.min(2.2,hl)).toFixed(3)})`);g.addColorStop(0.85,'rgba(120,160,230,0.05)');g.addColorStop(1,'rgba(160,200,255,0.25)');
@@ -1110,7 +1112,7 @@ function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;let dt=Ma
   try{GLON=glRenderBalls(items);}catch(e){GLB.ok=false;GLON=false;}
   if(GLON&&!wasGL)dropSprites();}
  for(const {S,vs} of layers){
-  drawShell(S.c,S.rad,false);
+  veil(S.c,S.rad);drawShell(S.c,S.rad,false);
   for(const o of vs)drawBall(o.v,o.h,o.r,o.w,o.b,o.g);
   drawGlass(S.c,S.rad,1,redW(S.flash),ballTex!=='smooth'&&S.balls.length>0);drawShell(S.c,S.rad,true);
   ke+=0.5*massOf(S.rad,sphMassQ)*(S.v[0]**2+S.v[1]**2+S.v[2]**2);
