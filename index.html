@@ -393,7 +393,7 @@ function clampPan(){const mx=W*0.9,my=H*0.9;panX=Math.max(-mx,Math.min(mx,panX))
 function zoomAt(z,mx,my){const old=zoomD;setZoom(z);const r=old/zoomD,ox=mx-W/2,oy=my-H/2;panX=ox-(ox-panX)*r;panY=oy-(oy-panY)*r;clampPan();}
 let gest=null,panPtr=null;   // gest: last midpoint and finger distance of a two-finger gesture
 function twoState(){const[a,b]=[...pts.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)};}
-cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('contextmenu',e=>e.preventDefault());for(const ev of ['touchstart','touchmove','touchend'])cv.addEventListener(ev,e=>{if(e.cancelable)e.preventDefault();},{passive:false});cv.addEventListener('dblclick',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});auto=false;
  panPtr=(pts.size===1&&(e.shiftKey||e.button===1||e.button===2))?e.pointerId:null;
  gest=pts.size===2?twoState():null;});
