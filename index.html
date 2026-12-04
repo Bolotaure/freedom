@@ -820,11 +820,11 @@ void main(){S=uSlot.z;Rd=S*0.5-1.0;
  col=tis*(uAmb+uLc*uLI*(0.2+0.8*d))*(0.92+0.08*pu)+c2*sp*1.4+c3*fr*0.25*uLI+specF(dot(vn,uH))*uLI*uLc*smoothstep(0.3,0.9,h0);
 #elif KIND==16
  // eye: an eyeball that looks around in quick saccades and blinks now and then; each ball has its own iris colour and rhythm
- vec3 ob=uM*n;float sd=uSeed*97.0,t=uT,aa=1.6/Rd,d=max(0.0,dot(n,uL));
+ float sd=uSeed*97.0,t=uT,aa=1.6/Rd,d=max(0.0,dot(n,uL));
  float gt=t*0.4+uSeed*5.0,gk=floor(gt),gf=smoothstep(0.0,0.1,fract(gt));
  vec2 g0=vec2(hsh(gk+sd),hsh(gk+sd+31.7))-0.5,g1=vec2(hsh(gk+1.0+sd),hsh(gk+1.0+sd+31.7))-0.5;vec2 gz=mix(g0,g1,gf)*vec2(0.85,0.5);
  vec3 G=normalize(vec3(gz,1.0)),U=normalize(cross(vec3(0.0,1.0,0.0),G)),V=cross(G,U);
- vec3 e=vec3(dot(ob,U),dot(ob,V),dot(ob,G));float rr=sqrt(max(0.0,2.0-2.0*e.z)),ang=atan(e.y,e.x);
+ vec3 e=vec3(dot(n,U),dot(n,V),dot(n,G));float rr=sqrt(max(0.0,2.0-2.0*e.z)),ang=atan(e.y,e.x);
  float IR=0.5,PR=0.16+0.03*sin(t*0.6+sd);
  vec3 ic=irisCol(uSeed);
  float fb=0.5+0.5*snoise(vec3(cos(ang)*4.0,sin(ang)*4.0,rr*4.0+sd));float st=0.5+0.5*sin(ang*46.0+3.0*snoise(vec3(cos(ang)*3.0,sin(ang)*3.0,sd)));
@@ -833,13 +833,13 @@ void main(){S=uSlot.z;Rd=S*0.5-1.0;
  vec3 sc=mix(c3*(1.0-0.22*smoothstep(0.7,1.45,rr)),vec3(0.72,0.16,0.16),vn*0.55);
  vec3 eye=mix(ir,sc,smoothstep(IR-aa,IR+aa,rr));eye=mix(vec3(0.02),eye,smoothstep(PR-aa,PR+aa,rr));
  float P=3.0+4.0*hsh(sd+5.0),tb=mod(t+uSeed*11.0,P),bl=smoothstep(0.0,0.07,tb)*(1.0-smoothstep(0.12,0.27,tb)),op=1.0-bl;
- float k=0.45*op,yU=mix(-0.06,0.6+0.22*gz.y,op)-k*ob.x*ob.x,yL=mix(-0.06,-0.6+0.12*gz.y,op)+0.7*k*ob.x*ob.x;
- float inU=smoothstep(yU-aa,yU+aa,ob.y),inL=smoothstep(yL+aa,yL-aa,ob.y),lid=max(max(inU,inL),smoothstep(0.32,0.12,ob.z));
- float ao=smoothstep(0.0,0.14,yU-ob.y)*smoothstep(0.0,0.1,ob.y-yL);eye*=0.55+0.45*ao;
+ float k=0.45*op,yU=mix(-0.06,0.6+0.22*gz.y,op)-k*x*x,yL=mix(-0.06,-0.6+0.12*gz.y,op)+0.7*k*x*x;
+ float inU=smoothstep(yU-aa,yU+aa,y),inL=smoothstep(yL+aa,yL-aa,y),lid=max(inU,inL);
+ float ao=smoothstep(0.0,0.14,yU-y)*smoothstep(0.0,0.1,y-yL);eye*=0.55+0.45*ao;
  col=eye*(uAmb+uLc*uLI*(0.4+0.6*d))+specF(dot(n,uH))*uLI*uLc*(1.0-lid);
- vec3 sk=mix(c1,c0,smoothstep(0.0,0.25,max(ob.y-yU,yL-ob.y)))*(uAmb+uLc*uLI*(0.3+0.7*d));
- float fz=smoothstep(0.12,0.32,ob.z),cr=exp(-pow((ob.y-yU-0.2)/0.02,2.0))*op*fz;sk*=1.0-0.35*cr;
- float du=ob.y-yU,ls=(1.0-smoothstep(0.0,0.07,du))*step(0.0,du)*(0.55+0.45*sin(ob.x*130.0));sk=mix(sk,c2,clamp(ls*fz,0.0,1.0)*0.9);
+ vec3 sk=mix(c1,c0,smoothstep(0.0,0.25,max(y-yU,yL-y)))*(uAmb+uLc*uLI*(0.3+0.7*d));
+ float cr=exp(-pow((y-yU-0.2)/0.02,2.0))*op;sk*=1.0-0.35*cr;
+ float du=y-yU,ls=(1.0-smoothstep(0.0,0.07,du))*step(0.0,du)*(0.55+0.45*sin(x*130.0));sk=mix(sk,c2,clamp(ls,0.0,1.0)*0.9);
  col=mix(col,sk+specF(dot(n,uH))*uLI*uLc*0.15,lid);
 #elif KIND==17
  // disco ball: mirror tiles that turn, catch coloured light and sparkle
@@ -853,9 +853,9 @@ void main(){S=uSlot.z;Rd=S*0.5-1.0;
  col=mix(vec3(0.05),tile,gr);
 #elif KIND==18
  // smiley: a face that wobbles, blinks and switches between a smile and a big grin
- vec3 ob=uM*n;float sd=uSeed*97.0,t=uT,aa=1.6/Rd,d=max(0.0,dot(n,uL));
+ float sd=uSeed*97.0,t=uT,aa=1.6/Rd,d=max(0.0,dot(n,uL));
  vec3 G=normalize(vec3(0.2*sin(t*0.7+sd),0.1*sin(t*0.9+sd*1.7),1.0)),U=normalize(cross(vec3(0.0,1.0,0.0),G)),V=cross(G,U);
- vec2 e=vec2(dot(ob,U),dot(ob,V));float fm=smoothstep(0.15,0.35,dot(ob,G));
+ vec2 e=vec2(dot(n,U),dot(n,V));float fm=smoothstep(0.15,0.35,dot(n,G));
  float bl=blinkA(sd,t),eh=max(0.012,0.12*(1.0-0.92*bl));
  float el=length((e-vec2(-0.25,0.2))/vec2(0.075,eh)),er=length((e-vec2(0.25,0.2))/vec2(0.075,eh));
  float eye=1.0-smoothstep(1.0,1.0+aa*20.0,min(el,er));
