@@ -9,6 +9,9 @@
 body.clean #hud{display:none}
 #recbtn{font-size:12px;padding:4px 8px;margin-right:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #recbtn{display:inline-flex;align-items:center;gap:6px}
+.hb{font-size:12px;padding:4px 8px;margin-right:0;line-height:1.2;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;justify-content:center;min-width:30px}.hb svg{display:block}.hb,#snapbtn,#recbtn,#fsbtn,#hudtog{box-sizing:border-box;height:30px;padding-top:0;padding-bottom:0}#grid .sl{display:none}#grid.off .sl{display:inline}#grid.off{opacity:.7}
+#hudtog{white-space:nowrap}
+@media (max-width:480px){#hud #hudbar{gap:6px}#hudtog .lbl{display:none}#hud.compact .title{letter-spacing:1px}#snapbtn .lbl,#recbtn .lbl{display:none}#snapbtn,#recbtn{min-width:30px;justify-content:center}}
 #snapbtn{font-size:12px;padding:4px 8px;margin-right:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;gap:6px}#snapbtn svg{display:block}
 #snapflash{position:fixed;inset:0;z-index:20;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s ease-out}#snapflash.on{opacity:.75;transition:none}
 #recbtn i{display:inline-block;width:9px;height:9px;background:#ff3b4f;flex:0 0 auto}#recbtn i.rdot{border-radius:50%}#recbtn i.rsq{border-radius:2px;background:#ffd7dd}
@@ -75,14 +78,14 @@ button.sw>span,button.sw>canvas{width:26px;height:26px;border-radius:50%;display
 #info-bd .tip{font-size:13px;opacity:.8}
 @media (min-width:720px) and (min-height:560px){#info-sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);max-height:80vh;border-radius:12px;border:1px solid #33425f;box-shadow:0 16px 50px rgba(0,0,0,.55)}}
 @media (max-width:700px),(max-height:800px){#hud{font-size:12px;line-height:1.3}#hudbar .title{font-size:16px}.sec{margin-top:4px;padding-top:3px}button{padding:3px 8px}button.ibtn{width:28px;height:28px;padding:0}input[type=range]{max-width:140px}}</style></head><body>
-<div id="hud" class="compact"><div id="hudbar"><div class="title">FREEDOM</div><button type="button" id="hudtog" aria-expanded="false">⚙ Show controls</button><button type="button" id="fsbtn" hidden aria-label="Full screen" title="Full screen">⛶</button><button type="button" id="snapbtn" hidden aria-label="Take a screenshot" title="Take a screenshot"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>Snap</button><button type="button" id="recbtn" hidden aria-label="Record a video" title="Record a video"><i class="rdot"></i>Rec</button></div><div id="panel">Drag to rotate, pinch or scroll to zoom, move with two fingers (or shift-drag); double-tap to recentre. Tap the animation to hide everything; tap again to bring it back. Rec records the animation (with its sound) as a video; Snap saves a picture of it.<br>
+<div id="hud" class="compact"><div id="hudbar"><div class="title">FREEDOM</div><button type="button" id="hudtog" aria-expanded="false">⚙ <span class="lbl">Show </span>controls</button><button type="button" id="fsbtn" hidden aria-label="Full screen" title="Full screen">⛶</button><button type="button" id="pause" class="hb" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button><button type="button" id="grid" class="hb" aria-label="Hide grid" title="Hide grid" aria-pressed="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/><path class="sl" d="M4 20L20 4" stroke-width="2.4"/></svg></button><button type="button" id="snapbtn" hidden aria-label="Take a screenshot" title="Take a screenshot"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="lbl">Snap</span></button><button type="button" id="recbtn" hidden aria-label="Record a video" title="Record a video"><i class="rdot"></i><span class="lbl">Rec</span></button></div><div id="panel">Drag to rotate, pinch or scroll to zoom, move with two fingers (or shift-drag); double-tap to recentre. Tap the animation to hide everything; tap again to bring it back. Rec records the animation (with its sound) as a video; Snap saves a picture of it.<br>
 <div class="sec closed" id="sec-presets"><button type="button" class="sec-t" id="sec-presets-t" aria-expanded="false">PRESETS</button>
 <div class="sec-body">
 <label><span>Name</span><input id="psname" type="text" maxlength="40" placeholder="Name this setup" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button type="button" id="pssave">Save</button><button type="button" class="ibtn" id="info-presets" data-info="presets" aria-label="Info">ⓘ</button></label>
 <div class="ctlrow"><select id="pslist" aria-label="Saved presets"><option value="">Saved presets…</option></select><button type="button" id="psload">Load</button><button type="button" id="psdel">Delete</button></div>
 <div class="ctlrow"><button type="button" id="psexp">Export</button><button type="button" id="psimp">Import</button><input id="psfile" type="file" accept="application/json,.json"></div>
 </div></div>
-<div class="ctlrow"><button id="pause">Pause</button><button type="button" class="ibtn" id="info-pause" data-info="pause" aria-label="Info">ⓘ</button><button id="reset">Reset</button><button type="button" class="ibtn" id="info-reset" data-info="reset" aria-label="Info">ⓘ</button><button id="grid">Grid: on</button><button type="button" class="ibtn" id="info-grid" data-info="grid" aria-label="Info">ⓘ</button></div>
+<div class="ctlrow"><button id="reset">Reset</button><button type="button" class="ibtn" id="info-reset" data-info="reset" aria-label="Info">ⓘ</button></div>
 Total kinetic energy: <span id="ke"></span><button type="button" class="ibtn" id="info-ke" data-info="ke" aria-label="Info">ⓘ</button>
 <div class="sec closed" id="sec-sound"><button type="button" class="sec-t" id="sec-sound-t" aria-expanded="false">SOUND</button>
 <div class="sec-body">
@@ -369,11 +372,11 @@ function tapEnd(e){const t=tapS;tapS=null;if(!t||t.id!==e.pointerId||pts.size>0)
  lastTap={t:now,x:e.clientX,y:e.clientY};clearTimeout(tapT);tapT=setTimeout(()=>{tapT=null;document.body.classList.toggle('clean');},300);}
 const up=e=>{pts.delete(e.pointerId);if(panPtr===e.pointerId)panPtr=null;gest=pts.size===2?twoState():null;if(e.type==='pointerup')tapEnd(e);else tapS=null;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(zoomD*(1+e.deltaY*0.001),e.clientX,e.clientY);},{passive:false});
-let paused=false;document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Play':'Pause';};
+let paused=false;{const pb=document.getElementById('pause');pb.onclick=e=>{e.stopPropagation();paused=!paused;pb.innerHTML=paused?'<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>':'<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';pb.title=paused?'Play':'Pause';pb.setAttribute('aria-label',pb.title);};}
 document.getElementById('reset').onclick=reset;const keEl=document.getElementById('ke');
 const hud=document.getElementById('hud'),tog=document.getElementById('hudtog'),panel=document.getElementById('panel');
 let hudOn=false;
-function setHud(on){hudOn=on;hud.classList.toggle('compact',!on);tog.textContent=on?'Hide controls':'⚙ Show controls';tog.setAttribute('aria-expanded',on?'true':'false');}
+function setHud(on){hudOn=on;hud.classList.toggle('compact',!on);tog.innerHTML=on?'<span class="lbl">Hide </span>controls':'⚙ <span class="lbl">Show </span>controls';tog.setAttribute('aria-expanded',on?'true':'false');}
 function toggleHud(){setHud(!hudOn);}
 let insetProbe=null;function insetBottom(){try{if(!insetProbe){insetProbe=document.createElement('div');insetProbe.style.cssText='position:fixed;left:0;bottom:0;width:0;height:0;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px)';document.body.appendChild(insetProbe);}return parseFloat(getComputedStyle(insetProbe).paddingBottom)||0;}catch(e){return 0;}}
 function layoutHud(){const r=hud.getBoundingClientRect?hud.getBoundingClientRect():null,top=r&&r.top>0?r.top:10,pad=16+insetBottom();const w=typeof window!=='undefined'?window:globalThis;const vh=(w.visualViewport&&w.visualViewport.height)||w.innerHeight||800;hud.style.maxHeight=Math.max(140,Math.floor(vh-top-pad))+'px';}
@@ -1052,7 +1055,8 @@ function drawBall(v,hue,br,w,ball,green){const s=roundSil(sphereSilV(v,br)),rad=
  const sc=smoothCols(hue);g.addColorStop(0,sc[0]);g.addColorStop(0.35,sc[1]);g.addColorStop(1,sc[2]);
  ctx.fillStyle=g;silPath(s);ctx.fill();
  drawFlash(s,w,green);}
-let showGrid=true;document.getElementById('grid').onclick=e=>{showGrid=!showGrid;e.target.textContent='Grid: '+(showGrid?'on':'off');};
+let showGrid=true;function gridUI(){const g=document.getElementById('grid');g.classList.toggle('off',!showGrid);g.title=showGrid?'Hide grid':'Show grid';g.setAttribute('aria-label',g.title);g.setAttribute('aria-pressed',showGrid?'true':'false');}
+document.getElementById('grid').onclick=e=>{e.stopPropagation();showGrid=!showGrid;gridUI();};
 function drawShell(C,Rs,front,outer){if(!showGrid)return;const vc=view(C),sl=sphereSilV(vc,Rs);
  // skip spheres entirely off screen, and use fewer segments on small ones (many spheres stay cheap)
  const rp=Math.max(sl.rx,sl.ry);if(sl.ok&&(sl.x+rp<0||sl.x-rp>W||sl.y+rp<0||sl.y-rp>H))return;
@@ -1161,7 +1165,7 @@ function applyPreset(raw){const s={};for(const k of PRESET_KEYS)s[k]=raw&&raw[k]
  const pick=(id,val,fb)=>{const el=document.getElementById(id),ok=PRESET_OK[id]||[];el.value=ok.includes(val)?val:fb;if(el.onchange)el.onchange({target:el});};
  pick('sstyle',s.sstyle,PRESET_DEF.sstyle);pick('bcolor',s.bcolor,PRESET_DEF.bcolor);pick('btex',s.btex,PRESET_DEF.btex);
  soundOn=!!s.soundOn;setToggle('snd',soundOn,'Sound: on','Sound: off');
- showGrid=!!s.showGrid;setToggle('grid',showGrid,'Grid: on','Grid: off');
+ showGrid=!!s.showGrid;gridUI();
  ballSnd=!!s.ballSnd;setToggle('bsnd',ballSnd,'Ball↔ball: on','Ball↔ball: off');
  wallSnd=!!s.wallSnd;setToggle('wsnd',wallSnd,'Ball→sphere: on','Ball→sphere: off');
  outerSnd=!!s.outerSnd;setToggle('osnd',outerSnd,'Sphere→outer: on','Sphere→outer: off');
@@ -1243,7 +1247,7 @@ try{swInit();}catch(e){}
  if(btn)btn.hidden=!canRec;if(snap)snap.hidden=!cv.toBlob;let rec=null,chunks=[],t0=0,tick=0,file=null,url='';
  const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
  function stamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());}
- function setUI(on){btn.classList.toggle('on',on);btn.innerHTML=on?'<i class="rsq"></i>Stop':'<i class="rdot"></i>Rec';btn.title=on?'Stop recording':'Record a video';btn.setAttribute('aria-label',btn.title);dot.hidden=!on;if(snap)snap.disabled=on;window.freedomRecording=on;}
+ function setUI(on){btn.classList.toggle('on',on);btn.innerHTML=on?'<i class="rsq"></i><span class="lbl">Stop</span>':'<i class="rdot"></i><span class="lbl">Rec</span>';btn.title=on?'Stop recording':'Record a video';btn.setAttribute('aria-label',btn.title);dot.hidden=!on;if(snap)snap.disabled=on;window.freedomRecording=on;}
  function start(){if(rec)return;clearDone();
   try{const vs=cv.captureStream(60),tracks=[...vs.getVideoTracks()];
    try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();actx.resume();const dst=actx.createMediaStreamDestination();outBus().connect(dst);rec_dst=dst;tracks.push(...dst.stream.getAudioTracks());}catch(e){}
