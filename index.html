@@ -7,6 +7,16 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>html,body{margin:0;height:100%;background:#05070d;overflow:hidden;font-family:system-ui,sans-serif}
 body.clean #hud{display:none}
+#recbtn{font-size:12px;padding:4px 8px;margin-right:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#recbtn.on{background:#5a1620;border-color:#c0394d;color:#ffd7dd}
+#recbtn[hidden],#recdot[hidden],#recdone[hidden]{display:none}
+#recdot{position:fixed;z-index:3;right:max(12px,env(safe-area-inset-right,0px));top:max(10px,calc(env(safe-area-inset-top,0px) + 14px));display:flex;align-items:center;gap:6px;padding:5px 10px;margin:0;border-radius:16px;background:rgba(20,8,12,.72);border:1px solid rgba(192,57,77,.7);color:#ffd7dd;font-size:12px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#recdot span{width:9px;height:9px;border-radius:50%;background:#ff3b4f;animation:recp 1.2s ease-in-out infinite}
+@keyframes recp{50%{opacity:.35}}
+#recdone{position:fixed;z-index:21;left:50%;transform:translateX(-50%);bottom:max(18px,calc(env(safe-area-inset-bottom,0px) + 12px));background:#121826;border:1px solid #33425f;border-radius:12px;padding:12px 14px;color:#cfe0ff;font-size:14px;box-shadow:0 10px 36px rgba(0,0,0,.5);min-width:240px;text-align:center}
+#recdone .recrow{display:flex;gap:8px;justify-content:center;margin-top:10px}
+#recdone button{font-size:14px;padding:7px 12px;margin:0}
+#recsave{background:#24426e;border-color:#4a72b0;color:#e6eeff}
 #fsbtn{font-size:14px;padding:4px 8px;margin-right:0;line-height:1.2;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #fsbtn[hidden]{display:none}
 #hud{position:fixed;left:12px;top:10px;left:max(12px,env(safe-area-inset-left,0px));top:max(10px,calc(env(safe-area-inset-top,0px) + 14px));color:#9fb3d1;font-size:13px;line-height:1.45;user-select:none;-webkit-user-select:none;z-index:2;display:flex;flex-direction:column;max-width:calc(100vw - 24px);--hud-max:calc(100vh - 10px - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-height:var(--hud-max)}
@@ -61,7 +71,7 @@ button.sw>span,button.sw>canvas{width:26px;height:26px;border-radius:50%;display
 #info-bd .tip{font-size:13px;opacity:.8}
 @media (min-width:720px) and (min-height:560px){#info-sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);max-height:80vh;border-radius:12px;border:1px solid #33425f;box-shadow:0 16px 50px rgba(0,0,0,.55)}}
 @media (max-width:700px),(max-height:800px){#hud{font-size:12px;line-height:1.3}#hudbar .title{font-size:16px}.sec{margin-top:4px;padding-top:3px}button{padding:3px 8px}button.ibtn{width:28px;height:28px;padding:0}input[type=range]{max-width:140px}}</style></head><body>
-<div id="hud" class="compact"><div id="hudbar"><div class="title">FREEDOM</div><button type="button" id="hudtog" aria-expanded="false">⚙ Show controls</button><button type="button" id="fsbtn" hidden aria-label="Full screen" title="Full screen">⛶</button></div><div id="panel">Drag to rotate, pinch or scroll to zoom. Tap the animation to hide everything; tap again to bring it back.<br>
+<div id="hud" class="compact"><div id="hudbar"><div class="title">FREEDOM</div><button type="button" id="hudtog" aria-expanded="false">⚙ Show controls</button><button type="button" id="fsbtn" hidden aria-label="Full screen" title="Full screen">⛶</button><button type="button" id="recbtn" hidden aria-label="Record a video" title="Record a video">⏺ Rec</button></div><div id="panel">Drag to rotate, pinch or scroll to zoom. Tap the animation to hide everything; tap again to bring it back. ⏺ Rec records the animation (with its sound) as a video.<br>
 <div class="sec" id="sec-presets"><button type="button" class="sec-t" id="sec-presets-t" aria-expanded="true">PRESETS</button>
 <div class="sec-body">
 <label><span>Name</span><input id="psname" type="text" maxlength="40" placeholder="Name this setup" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button type="button" id="pssave">Save</button><button type="button" class="ibtn" id="info-presets" data-info="presets" aria-label="Info">ⓘ</button></label>
@@ -112,6 +122,8 @@ Total kinetic energy: <span id="ke"></span><button type="button" class="ibtn" id
 </div></div>
 <div id="info-ov" aria-hidden="true"><div id="info-sheet" lang="fr" role="dialog" aria-modal="true" aria-labelledby="info-tit"><div id="info-hd"><h2 id="info-tit"></h2><button type="button" id="info-x" aria-label="Fermer">×</button></div><div id="info-bd"></div></div></div>
 <canvas id="c"></canvas>
+<button type="button" id="recdot" hidden aria-label="Stop recording" title="Stop recording"><span></span><b id="rectime">0:00</b></button>
+<div id="recdone" hidden role="dialog" aria-label="Video ready"><div id="recmsg">Video ready</div><div class="recrow"><button type="button" id="recsave">Save video</button><button type="button" id="recdiscard">Discard</button></div></div>
 <script>
 const R=10,RO=32,SSPEED=5,r=1,SPEED=8,SHRINK_T=0.35,GROW_T=1.6;
 // skin tone palette [hue, saturation %, lightness %], light to deep
@@ -161,11 +173,12 @@ reset();
 let actx=null,soundOn=false,lastSnd=0,wallSnd=false,ballSnd=true,outerSnd=false,collSnd=true,lastBig=0;
 let sstyle='ping';
 let voices=0,VOICE_MAX=16;
+let actxOut=null;function outBus(){if(!actxOut){actxOut=actx.createGain();actxOut.connect(actx.destination);}return actxOut;}
 function tone(type,f0,f1,dur,vol,t,detune){if(!actx||voices>=VOICE_MAX)return;f0=Math.max(60,Math.min(5000,f0));if(f1)f1=Math.max(60,Math.min(5000,f1));
  const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);
  if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);if(detune)o.detune.value=detune;
  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol),t+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
- o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+0.02);voices++;o.onended=()=>{voices=Math.max(0,voices-1);};}
+ o.connect(g).connect(outBus());o.start(t);o.stop(t+dur+0.02);voices++;o.onended=()=>{voices=Math.max(0,voices-1);};}
 function ping(freq,vol){if(!soundOn||!actx)return;const t=actx.currentTime;if(t-lastSnd<0.03)return;lastSnd=t;
  freq=Math.max(60,Math.min(5000,freq));vol=Math.min(0.4,vol);
  switch(sstyle){
@@ -175,7 +188,7 @@ function ping(freq,vol){if(!soundOn||!actx)return;const t=actx.currentTime;if(t-
   case 'click':{if(voices>=VOICE_MAX)break;const n=Math.floor(actx.sampleRate*0.04),buf=actx.createBuffer(1,n,actx.sampleRate),d=buf.getChannelData(0);
    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
    const src=actx.createBufferSource(),bp=actx.createBiquadFilter(),g=actx.createGain();src.buffer=buf;bp.type='bandpass';bp.frequency.value=freq*2;bp.Q.value=6;
-   g.gain.value=vol*3;src.connect(bp).connect(g).connect(actx.destination);src.start(t);voices++;src.onended=()=>{voices=Math.max(0,voices-1);};break;}
+   g.gain.value=vol*3;src.connect(bp).connect(g).connect(outBus());src.start(t);voices++;src.onended=()=>{voices=Math.max(0,voices-1);};break;}
   case 'synth':tone('sawtooth',freq,freq*0.98,0.25,vol*0.35,t,-8);tone('square',freq,freq*0.98,0.25,vol*0.2,t,8);break;
   case 'gong':{const f=freq*0.45; // inharmonic partials, slow downward sag, beating shimmer
    tone('sine',f,f*0.97,1.8,vol*0.5,t);tone('sine',f*1.19,f*1.15,1.4,vol*0.26,t,7);tone('sine',f*1.19,f*1.15,1.4,vol*0.26,t,-7);
@@ -923,7 +936,7 @@ function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;let dt=Ma
  if(ballTex!=='smooth'){bakeTick(6);if(!GLON){pickCap();warmUp();}}
  if(!paused)for(let k=0;k<8;k++)step(dt/8);if(auto)yaw+=dt*0.15;
  camW=Math.hypot(yaw-yawP,pitch-pitchP)/Math.max(spinDt,1e-4);yawP=yaw;pitchP=pitch;
- ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#05070d';ctx.fillRect(0,0,W,H);
  if(ballTex!=='smooth')VM=viewMat();
  const O=[0,0,0];
  if(L[2]<0)drawSun();
@@ -1054,6 +1067,43 @@ function swInit(){const cs=document.getElementById('bcolor'),cr=document.getElem
  const first=()=>{if(texSwDone)return;texSwDone=true;texSwRender();};
  if(hudOn)first();else tog.addEventListener('click',first);}
 try{swInit();}catch(e){}
+// ---- video recording: the canvas (animation only, no controls) plus the sound output, saved as one file ----
+(function(){const btn=document.getElementById('recbtn'),dot=document.getElementById('recdot'),tm=document.getElementById('rectime'),done=document.getElementById('recdone'),msg=document.getElementById('recmsg');
+ if(!btn||typeof MediaRecorder==='undefined'||!cv.captureStream)return;
+ const TYPES=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+ const mime=TYPES.find(t=>{try{return MediaRecorder.isTypeSupported(t);}catch(e){return false;}})||'';
+ btn.hidden=false;let rec=null,chunks=[],t0=0,tick=0,file=null,url='';
+ const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+ function stamp(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());}
+ function setUI(on){btn.classList.toggle('on',on);btn.textContent=on?'⏹ Stop':'⏺ Rec';btn.title=on?'Stop recording':'Record a video';btn.setAttribute('aria-label',btn.title);dot.hidden=!on;}
+ function start(){if(rec)return;clearDone();
+  try{const vs=cv.captureStream(60),tracks=[...vs.getVideoTracks()];
+   try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();actx.resume();const dst=actx.createMediaStreamDestination();outBus().connect(dst);rec_dst=dst;tracks.push(...dst.stream.getAudioTracks());}catch(e){}
+   const opts={videoBitsPerSecond:12000000,audioBitsPerSecond:128000};if(mime)opts.mimeType=mime;
+   rec=new MediaRecorder(new MediaStream(tracks),opts);chunks=[];
+   rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+   rec.onstop=finish;rec.onerror=()=>{try{rec.stop();}catch(e){}};
+   rec.start(1000);t0=performance.now();tm.textContent='0:00';tick=setInterval(()=>{tm.textContent=fmt((performance.now()-t0)/1000);},500);setUI(true);
+  }catch(e){rec=null;setUI(false);alert('Recording is not available in this browser.');}}
+ let rec_dst=null;
+ function stop(){if(!rec)return;try{rec.requestData&&rec.requestData();}catch(e){}try{rec.stop();}catch(e){finish();}}
+ function finish(){const type=(rec&&rec.mimeType)||mime||'video/webm',secs=(performance.now()-t0)/1000;clearInterval(tick);
+  if(rec_dst){try{outBus().disconnect(rec_dst);}catch(e){}rec_dst=null;}
+  try{rec.stream.getTracks().forEach(t=>t.stop());}catch(e){}rec=null;setUI(false);
+  const blob=new Blob(chunks,{type:type.split(';')[0]});chunks=[];if(!blob.size){alert('The recording is empty.');return;}
+  const ext=type.indexOf('mp4')>=0?'mp4':'webm';file=new File([blob],'freedom-'+stamp()+'.'+ext,{type:blob.type});
+  msg.textContent='Video ready: '+fmt(secs)+', '+(blob.size/1048576).toFixed(1)+' MB';done.hidden=false;}
+ function clearDone(){done.hidden=true;file=null;if(url){URL.revokeObjectURL(url);url='';}}
+ // on phones the share sheet offers "Save Video" (Photos); elsewhere the file is downloaded
+ function save(){if(!file)return;const f=file;
+  if(MOB&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(clearDone).catch(()=>{});return;}
+  url=URL.createObjectURL(f);const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(clearDone,1500);}
+ btn.addEventListener('click',e=>{e.stopPropagation();rec?stop():start();});
+ dot.addEventListener('click',e=>{e.stopPropagation();stop();});
+ for(const el of [dot,done])el.addEventListener('pointerdown',e=>e.stopPropagation());
+ document.getElementById('recsave').addEventListener('click',e=>{e.stopPropagation();save();});
+ document.getElementById('recdiscard').addEventListener('click',e=>{e.stopPropagation();clearDone();});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rec)stop();});})();
 try{psInit();}catch(e){}
 
 requestAnimationFrame(frame);
