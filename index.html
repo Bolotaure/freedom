@@ -12,7 +12,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #doc-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));color:#d7e2f5;font-size:14px;border-bottom:1px solid #1e2840}#docclose{margin:0;min-width:40px;min-height:36px;font-size:16px}
 #doc-fr{flex:1;width:100%;border:0;background:#05070d}
 button.tg-on{background:#123d24;border-color:#2f9e5b;color:#c9f5d9}button.tg-off{background:#3a1717;border-color:#a33a3a;color:#ffd0d0}
-#info-bd img.ill{display:block;width:100%;height:auto;border-radius:8px;border:1px solid #33425f;margin:2px 0 10px;background:#05070d}
+#zoom-ov{display:none;position:fixed;inset:0;z-index:30;background:#000;touch-action:none;overflow:hidden}#zoom-ov.open{display:block}#zoom-img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;-webkit-user-drag:none;user-select:none}#zoom-x{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;border-radius:50%;border:1px solid #33425f;background:rgba(20,28,45,.85);color:#e6ecf7;font-size:26px;line-height:1;padding:0}#zoom-hint{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));text-align:center;color:#8fa0c0;font-size:13px;pointer-events:none}#info-bd img.ill{cursor:zoom-in;display:block;width:100%;height:auto;border-radius:8px;border:1px solid #33425f;margin:2px 0 10px;background:#05070d}
 body.clean #hud{display:none}
 #recbtn{font-size:12px;padding:4px 8px;margin-right:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #recbtn{display:inline-flex;align-items:center;gap:6px}
@@ -147,7 +147,7 @@ button.sw>span,button.sw>canvas{width:26px;height:26px;border-radius:50%;display
 <div class="ctlrow" id="docrow"><button type="button" id="docbtn">How Freedom works</button></div>
 </div></div>
 <div id="doc-ov" hidden role="dialog" aria-modal="true" aria-label="How Freedom works"><div id="doc-bar"><span>How Freedom works</span><button type="button" id="docclose" aria-label="Close">✕</button></div><iframe id="doc-fr" title="How Freedom works"></iframe></div>
-<div id="info-ov" aria-hidden="true"><div id="info-sheet" lang="fr" role="dialog" aria-modal="true" aria-labelledby="info-tit"><div id="info-hd"><h2 id="info-tit"></h2><button type="button" id="info-x" aria-label="Fermer">×</button></div><div id="info-bd"></div></div></div>
+<div id="zoom-ov" aria-hidden="true" role="dialog" aria-label="Image"><img id="zoom-img" alt=""><button type="button" id="zoom-x" aria-label="Fermer">×</button><div id="zoom-hint">Pince pour zoomer · double-tap pour agrandir</div></div><div id="info-ov" aria-hidden="true"><div id="info-sheet" lang="fr" role="dialog" aria-modal="true" aria-labelledby="info-tit"><div id="info-hd"><h2 id="info-tit"></h2><button type="button" id="info-x" aria-label="Fermer">×</button></div><div id="info-bd"></div></div></div>
 <canvas id="c"></canvas>
 <button type="button" id="recdot" hidden aria-label="Stop recording" title="Stop recording"><span></span><b id="rectime">0:00</b></button>
 <div id="snapflash"></div><div id="recdone" hidden role="dialog" aria-label="Video ready"><div id="recmsg">Video ready</div><div class="recrow"><button type="button" id="recsave">Save video</button><button type="button" id="recdiscard">Discard</button></div></div>
@@ -456,7 +456,7 @@ tog.addEventListener('click',e=>{e.stopPropagation();toggleHud();});
  c.onclick=e=>{e.stopPropagation();close();};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close();});}
 
-document.addEventListener('pointerdown',e=>{if(!hudOn)return;const t=e.target;if(t&&t.closest&&t.closest('#hud,#info-ov,#recdot,#doc-ov'))return;setHud(false);},true);
+document.addEventListener('pointerdown',e=>{if(!hudOn)return;const t=e.target;if(t&&t.closest&&t.closest('#hud,#info-ov,#recdot,#doc-ov,#zoom-ov'))return;setHud(false);},true);
 (function(){const de=document.documentElement,fb=document.getElementById('fsbtn');if(!fb)return;
  const can=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled),standalone=(window.matchMedia&&matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches)||navigator.standalone===true;
  if(!can||standalone)return;fb.hidden=false;
@@ -490,6 +490,29 @@ function openInfo(key){const d=INFO[key];if(!d)return;infoTit.textContent=d.t;in
 function closeInfo(){infoOv.classList.remove('open');infoOv.setAttribute('aria-hidden','true');}
 infoX.onclick=e=>{e.stopPropagation();closeInfo();};
 infoOv.onclick=e=>{if(e.target===infoOv)closeInfo();};
+// full-screen image viewer for the info illustrations: pinch to zoom, drag to pan, double-tap to zoom in/out
+const zOv=document.getElementById('zoom-ov'),zImg=document.getElementById('zoom-img');let zs=1,zx=0,zy=0,zb=1;const zp=new Map();let zPinch=null,zTap=null,zLast=null;
+function zApply(){zImg.style.transform='translate('+zx+'px,'+zy+'px) scale('+(zb*zs)+')';}
+function zClamp(){const W=innerWidth,H=innerHeight,w=zImg.naturalWidth*zb*zs,h=zImg.naturalHeight*zb*zs;zx=w<=W?(W-w)/2:Math.min(0,Math.max(W-w,zx));zy=h<=H?(H-h)/2:Math.min(0,Math.max(H-h,zy));}
+function zFit(){zb=Math.min(innerWidth/(zImg.naturalWidth||1),innerHeight/(zImg.naturalHeight||1));zs=1;zClamp();zApply();}
+function zScaleAt(ns,mx,my){ns=Math.max(1,Math.min(6,ns));const px=(mx-zx)/(zb*zs),py=(my-zy)/(zb*zs);zs=ns;zx=mx-px*zb*zs;zy=my-py*zb*zs;zClamp();zApply();}
+function openZoom(src){zp.clear();zPinch=null;zImg.onload=zFit;zImg.src=src;if(zImg.complete&&zImg.naturalWidth)zFit();zOv.classList.add('open');zOv.setAttribute('aria-hidden','false');}
+function closeZoom(){zOv.classList.remove('open');zOv.setAttribute('aria-hidden','true');}
+infoBd.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('img.ill');if(im)openZoom(im.src);});
+document.getElementById('zoom-x').onclick=closeZoom;addEventListener('resize',()=>{if(zOv.classList.contains('open'))zFit();});
+for(const ev of ['touchstart','touchmove','touchend'])zOv.addEventListener(ev,e=>{if(e.cancelable&&e.target!==document.getElementById('zoom-x'))e.preventDefault();},{passive:false});
+zOv.addEventListener('wheel',e=>{e.preventDefault();zScaleAt(zs*Math.exp(-e.deltaY*0.002),e.clientX,e.clientY);},{passive:false});
+zOv.addEventListener('pointerdown',e=>{if(e.target.id==='zoom-x')return;zOv.setPointerCapture(e.pointerId);zp.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(zp.size===2){const [a,b]=[...zp.values()];zPinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:zs};zTap=null;}else zTap={x:e.clientX,y:e.clientY,t:performance.now()};});
+zOv.addEventListener('pointermove',e=>{const o=zp.get(e.pointerId);if(!o)return;const dx=e.clientX-o.x,dy=e.clientY-o.y;o.x=e.clientX;o.y=e.clientY;
+ if(zp.size>=2&&zPinch){const [a,b]=[...zp.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;zx+=dx/2;zy+=dy/2;zScaleAt(zPinch.s*d/zPinch.d,mx,my);}
+ else if(zp.size===1){zx+=dx;zy+=dy;zClamp();zApply();if(zTap&&Math.hypot(e.clientX-zTap.x,e.clientY-zTap.y)>10)zTap=null;}});
+function zUp(e){if(!zp.has(e.pointerId))return;zp.delete(e.pointerId);if(zp.size<2)zPinch=null;
+ if(zTap&&zp.size===0&&performance.now()-zTap.t<300){const now=performance.now();
+  if(zLast&&now-zLast.t<350&&Math.hypot(e.clientX-zLast.x,e.clientY-zLast.y)<30){zScaleAt(zs>1.05?1:3,e.clientX,e.clientY);zLast=null;}
+  else{zLast={x:e.clientX,y:e.clientY,t:now};const r=zImg.getBoundingClientRect();if(zs<=1.05&&(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right))setTimeout(()=>{if(zLast&&zLast.t===now)closeZoom();},360);}}
+ zTap=null;}
+zOv.addEventListener('pointerup',zUp);zOv.addEventListener('pointercancel',zUp);
 if(infoSheet)infoSheet.onclick=e=>e.stopPropagation();
 infoOv.onpointerdown=e=>e.stopPropagation();
 infoX.onpointerdown=e=>e.stopPropagation();
@@ -498,7 +521,7 @@ for(const k of Object.keys(INFO)){const b=document.getElementById('info-'+k);if(
  b.onpointerdown=e=>e.stopPropagation();}
 
 addEventListener('keydown',e=>{
- if(e.key==='Escape'||e.key==='Esc'){if(infoOv.classList.contains('open')){e.preventDefault();closeInfo();return;}}
+ if(e.key==='Escape'||e.key==='Esc'){if(zOv.classList.contains('open')){e.preventDefault();closeZoom();return;}if(infoOv.classList.contains('open')){e.preventDefault();closeInfo();return;}}
  if(e.key!=='h'&&e.key!=='H')return;
  if(e.metaKey||e.ctrlKey||e.altKey)return;
  const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA'))return;
