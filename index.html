@@ -139,6 +139,7 @@ button.sw>span,button.sw>canvas{width:26px;height:26px;border-radius:50%;display
 <label><span class="lab" title="Ambient"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Ambient"><title>Ambient</title><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" opacity=".55"/></svg><b id="lambv">1</b></span><button type="button" class="ibtn" id="info-lamb" data-info="lamb" aria-label="Info">ⓘ</button><input id="lamb" type="range" min="0" max="2" step="0.05" value="1"><small class="hint">0 = deep shadows, 2 = very soft fill</small></label>
 <label><span class="lab" title="Reflection"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Reflection"><title>Reflection</title><circle cx="12" cy="12" r="8"/><circle cx="9" cy="9" r="2" fill="currentColor" stroke="none"/></svg><b id="lspecv">1</b></span><button type="button" class="ibtn" id="info-lspec" data-info="lspec" aria-label="Info">ⓘ</button><input id="lspec" type="range" min="0" max="2" step="0.05" value="1"><small class="hint">Light-source highlight on the balls: 0 = none, 2 = very bright</small></label>
 <label><span class="lab" title="Reflection size"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Reflection size"><title>Reflection size</title><circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="9.5" r="4" fill="currentColor" stroke="none" opacity=".45"/></svg><b id="lspszv">1</b></span><button type="button" class="ibtn" id="info-lspsz" data-info="lspsz" aria-label="Info">ⓘ</button><input id="lspsz" type="range" min="0.4" max="3" step="0.05" value="1"><small class="hint">Small and sharp (0.4) to large and soft (3)</small></label>
+<label><span class="lab" title="Shadows"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Shadows"><title>Shadows</title><circle cx="10" cy="10" r="6"/><ellipse cx="15" cy="17" rx="6" ry="3" fill="currentColor" stroke="none" opacity=".5"/></svg><b id="lshadv">0.7</b></span><button type="button" class="ibtn" id="info-lshad" data-info="lshad" aria-label="Info">ⓘ</button><input id="lshad" type="range" min="0" max="1" step="0.05" value="0.7"><small class="hint">Shadow of a ball on its neighbours: 0 = off</small></label>
 <label><span class="lab" title="Colour temperature"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Colour temperature"><title>Colour temperature</title><path d="M10 4.5a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0z"/><circle cx="12" cy="16.8" r="1.6" fill="currentColor" stroke="none"/><path d="M17 5h3M17 8.5h3M17 12h3"/></svg><b id="ltempv">0</b></span><button type="button" class="ibtn" id="info-ltemp" data-info="ltemp" aria-label="Info">ⓘ</button><input id="ltemp" type="range" min="-100" max="100" step="1" value="0"><small class="hint">warm (−100) ↔ cool (+100)</small></label>
 </div></div>
 <div class="ctlrow" id="docrow"><button type="button" id="docbtn">How Freedom works</button></div>
@@ -364,6 +365,7 @@ const leleEl=document.getElementById('lele');leleEl.oninput=()=>{LIGHT.el=+leleE
 const lintEl=document.getElementById('lint');lintEl.oninput=()=>{LIGHT.int=+lintEl.value;document.getElementById('lintv').textContent=(+lintEl.value).toFixed(2);LIGHT.ver++;LIGHT.epoch++;};
 const lspecEl=document.getElementById('lspec'),lspszEl=document.getElementById('lspsz');lspecEl.oninput=()=>{SPEC.k=+lspecEl.value;document.getElementById('lspecv').textContent=(+lspecEl.value).toFixed(2);specBuild();LIGHT.ver++;LIGHT.epoch++;};lspszEl.oninput=()=>{SPEC.sz=+lspszEl.value;document.getElementById('lspszv').textContent=(+lspszEl.value).toFixed(2);specBuild();LIGHT.ver++;LIGHT.epoch++;};
 const bdepthEl=document.getElementById('bdepth'),sdepthEl=document.getElementById('sdepth');bdepthEl.oninput=()=>{BVEIL=+bdepthEl.value;document.getElementById('bdepthv').textContent=(+bdepthEl.value).toFixed(2);};sdepthEl.oninput=()=>{VEIL=+sdepthEl.value;document.getElementById('sdepthv').textContent=(+sdepthEl.value).toFixed(2);};
+const lshadEl=document.getElementById('lshad');lshadEl.oninput=()=>{SHADOW=+lshadEl.value;document.getElementById('lshadv').textContent=(+lshadEl.value).toFixed(2);};
 const lambEl=document.getElementById('lamb');lambEl.oninput=()=>{LIGHT.amb=+lambEl.value;document.getElementById('lambv').textContent=(+lambEl.value).toFixed(2);LIGHT.ver++;LIGHT.epoch++;};
 const ltempEl=document.getElementById('ltemp');ltempEl.oninput=()=>{LIGHT.temp=+ltempEl.value;document.getElementById('ltempv').textContent=ltempEl.value;lightChanged();};
 document.getElementById('lorbit').onclick=e=>{LIGHT.orbit=!LIGHT.orbit;e.target.textContent='Orbit light: '+(LIGHT.orbit?'on':'off');if(!LIGHT.orbit){LIGHT.epoch++;}};
@@ -471,6 +473,7 @@ lspec:{t:"Reflet",p:"Intensité du reflet de la source de lumière sur les balle
 lspsz:{t:"Taille du reflet",p:"Taille du reflet : petit et net à gauche, grand et doux à droite. Plus il est grand, plus il est diffus, comme une source de lumière plus large ou une surface moins polie.",c:"Une grande fenêtre ou une petite ampoule ?",tip:"Autour de 1.5–2 le reflet ressemble à une fenêtre lumineuse, plus naturel sur le verre."},
 bdepth:{t:"Assombrissement en profondeur (balles)",p:"Chaque balle assombrit ce qui se trouve derrière elle, seulement sur sa surface, comme pour les sphères. L’effet se cumule : derrière deux balles, c’est encore plus sombre. Surtout visible avec les textures transparentes (billes de verre, bulles). 0 désactive l’effet.",c:"Au fond de la foule, on voit moins la lumière.",tip:"Vers 0.3–0.5 la profondeur se lit bien sans tout noircir."},
 sdepth:{t:"Assombrissement en profondeur (sphères)",p:"Chaque sphère assombrit ce qui se trouve derrière elle, comme du verre dépoli. L’effet se cumule : derrière deux sphères, c’est encore plus sombre. 0 désactive l’effet.",c:"Plus de verre, moins de lumière.",tip:"Baisse-le pour voir les sphères du fond plus nettement."},
+lshad:{t:"Ombres",p:"Ombre portée d’une balle sur les balles voisines de la même sphère, du côté opposé à la lumière. L’ombre suit la direction de la lumière (et la fait tourner avec Orbit light) et s’adoucit quand la balle qui la projette est plus loin. 0 désactive les ombres, 1 les rend les plus marquées. Elles s’affaiblissent aussi quand l’intensité de la lumière baisse.",c:"Pas de lumière sans un peu d’ombre.",tip:"Avec une lumière rasante (élévation basse), les ombres sont plus longues et plus visibles."},
 lamb:{t:"Lumière ambiante",p:"Niveau de lumière diffuse qui éclaire aussi les parties à l’ombre : 1 est le rendu d’origine, 0 donne des ombres très profondes, 2 une lumière enveloppante. Les cavités restent un peu plus sombres grâce à l’occlusion.",c:"Même dans l’ombre, personne n’est tout à fait seul.",tip:"Monte-la quand la lumière est basse pour garder du détail dans l’ombre."},
 ltemp:{t:"Température de couleur",p:"Teinte de la lumière : du chaud (jaune orangé, comme un coucher de soleil) au froid (bleuté, comme un ciel d’hiver). Elle colore les balles, les reflets, le halo des sphères et le soleil. 0 est la lumière neutre d’origine.",c:"Une même scène change d’humeur avec la couleur de la lumière.",tip:"Chaud et bas pour une ambiance de fin de journée ; froid et haut pour un clair de lune."},
 motion:{t:"Copier le mouvement",p:"Copy motion garde les réglages de mouvement de la scène actuelle : vitesse, fluidité, masse et rotation des balles, vitesse, fluidité et masse des sphères, rétrécissement au choc et vitesse de changement de taille (balles et sphères). Charge ou crée une autre scène puis appuie sur Paste motion : seuls ces réglages sont remplacés, le reste (couleurs, texture, lumière, son, vue) ne change pas. Sauve ensuite le setup pour garder le résultat. La copie reste en mémoire même après avoir rechargé la page.",c:"Le même pas de danse, dans un autre décor.",tip:"Pratique pour donner à toutes tes scènes le même rythme."},
@@ -762,6 +765,7 @@ const GLB={tried:false,ok:false,gl:null,cv:null,AW:0,AH:0,progs:{},texs:{},buf:n
 const GL_VS='attribute vec2 a;uniform vec4 uRect;uniform vec2 uAt;void main(){vec2 p=uRect.xy+a*uRect.zw;gl_Position=vec4(p.x/uAt.x*2.0-1.0,1.0-p.y/uAt.y*2.0,0.0,1.0);}';
 const GL_FS=`precision highp float;
 uniform sampler2D uMap;uniform vec3 uSlot;uniform vec2 uAt;uniform mat3 uM;
+uniform vec4 uOc[4];uniform float uShS;
 uniform vec3 uL,uH,uLc,uAmb;uniform float uLI,uAM,uRel,uAmp;uniform vec4 uE;uniform vec3 c0,c1,c2,c3,c4,c5,c6;uniform vec2 uFl;uniform float uT,uSeed;uniform vec3 uTouch;
 const float PI=3.141592654;const float BAD=-1e9;
 float S,Rd;
@@ -800,6 +804,8 @@ float envF(float ry){ry=clamp(ry,-1.0,1.0);float e=0.2+0.7*smoothstep(-0.35,0.75
 float bkF(float d2){return 0.28*smoothstep(0.8,0.95,clamp(d2,-1.0,1.0));}
 vec4 smp(vec3 o){float oy=clamp(o.y,-1.0,1.0);return texture2D(uMap,vec2((atan(o.z,o.x)+PI)/(2.0*PI),acos(oy)/PI));}
 // unit normal and coverage of sprite pixel (i,j), j counted from the top, exactly as the CPU tables build them
+// soft shadow cast by up to 4 neighbouring balls (centre and radius in this ball's radius units, view space)
+float shadowVis(vec3 p){float v=1.0;for(int i=0;i<4;i++){vec4 o=uOc[i];if(o.w>0.0){vec3 q=o.xyz-p;float t=dot(q,uL);if(t>0.0){float dd=length(q-uL*t),pen=min(o.w*0.8,0.05+0.12*t);v*=smoothstep(o.w-pen,o.w+pen,dd);}}}return v;}
 vec4 nrm(vec2 ij){float px=ij.x+0.5-S*0.5,py=-(ij.y+0.5-S*0.5),dd=sqrt(px*px+py*py),c=clamp(Rd-dd+0.5,0.0,1.0);float d=min(1.0,dd/Rd),z=sqrt(max(0.0,1.0-d*d));return vec4(normalize(vec3(px/Rd,py/Rd,z)),c);}
 float hAt(vec2 ij,float hs){if(ij.x<0.0||ij.y<0.0||ij.x>=S||ij.y>=S)return BAD;vec4 n=nrm(ij);if(n.w<=0.0)return BAD;return(smp(uM*n.xyz).b-0.5)*hs;}
 float ssv(int q){if(q==0)return 1.5;if(q==1)return 3.0;if(q==2)return 5.0;if(q==3)return 8.0;if(q==4)return 12.0;return 17.0;}
@@ -1081,6 +1087,7 @@ void main(){S=uSlot.z;Rd=S*0.5-1.0;
  float t=smoothstep(0.1,0.9,A);vec3 e=c0+(c1-c0)*t;col=(e+(c2-e)*(B*0.55))*dr+spc*uLc;
 #endif
 #endif
+ if(uShS>0.0){float sv=shadowVis(n);col*=1.0-0.82*uShS*(1.0-sv)*smoothstep(-0.15,0.25,dot(n,uL));}
  col=flash(clamp(col,0.0,1.0));float a=al*cov;gl_FragColor=vec4(col*a,a);}`;
 function glInit(){GLB.tried=true;
  try{if(typeof document==='undefined'||!document.createElement)return false;const cv=document.createElement('canvas');cv.width=cv.height=16;
@@ -1096,7 +1103,7 @@ function glProg(kind){const gl=GLB.gl;let p=GLB.progs[kind];if(p)return p;
  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){if(typeof console!=='undefined')console.warn('ball shader:',gl.getShaderInfoLog(s));return null;}return s;};
  const vs=sh(gl.VERTEX_SHADER,GL_VS),fs=sh(gl.FRAGMENT_SHADER,'#define KIND '+kind+'\n'+GL_FS);if(!vs||!fs)return null;
  const pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;
- const u={};for(const n of ['uRect','uAt','uMap','uSlot','uM','uL','uH','uLc','uAmb','uLI','uAM','uRel','uAmp','uE','c0','c1','c2','c3','c4','c5','c6','uFl','uT','uSeed','uTouch'])u[n]=gl.getUniformLocation(pr,n);
+ const u={};for(const n of ['uOc','uShS','uRect','uAt','uMap','uSlot','uM','uL','uH','uLc','uAmb','uLI','uAM','uRel','uAmp','uE','c0','c1','c2','c3','c4','c5','c6','uFl','uT','uSeed','uTouch'])u[n]=gl.getUniformLocation(pr,n);
  p=GLB.progs[kind]={pr,u,a:gl.getAttribLocation(pr,'a')};return p;}
 function glMapTex(tex){const gl=GLB.gl,m=MAPS[tex];if(!m||!m.done)return null;let t=GLB.texs[tex];if(t&&t.m===m)return t.t;
  const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
@@ -1129,9 +1136,30 @@ function glRenderBalls(items,texArg){const TX=texArg||ballTex;
  for(const it of items){const b=it.b,C=texCols(TX,it.h);for(let i=0;i<names.length;i++){const c=C[names[i]];if(c)gl.uniform3f(cu[i],c[0],c[1],c[2]);}
   const M=mmul(VM,qmat(b.q));gl.uniformMatrix3fv(u.uM,false,M);
   gl.uniform3f(u.uSlot,it.ax,it.ay,it.S);gl.uniform4f(u.uRect,it.ax,it.ay,it.S,it.S);gl.uniform2f(u.uFl,it.w>0.001?it.w:0,it.g?1:0);if(b.seed===undefined)b.seed=Math.random();gl.uniform1f(u.uSeed,b.seed);if(PTR.k>0.001&&it.s&&it.s.x!==undefined)gl.uniform3f(u.uTouch,(PTR.x-it.s.x)/it.s.rx,-(PTR.y-it.s.y)/it.s.rx,PTR.k);else gl.uniform3f(u.uTouch,0,0,0);
+  gl.uniform1f(u.uShS,it.oc?shadowK():0);gl.uniform4fv(u.uOc,it.oc||OC0);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);b._gl={x:it.ax,y:it.ay,S:it.S,f:frameNo};}
  return true;}
 let GLON=false;
+// ---- ball shadows: neighbours (same sphere) standing between a ball and the light ----
+let SHADOW=0.7;const OC0=new Float32Array(16);
+function shadowK(){return SHADOW*Math.min(1,LIGHT.int);}
+// for each ball of a layer, up to 4 occluders: offsets and radii in units of the ball's own radius (view space)
+function findOccluders(vs){if(!(shadowK()>0.005))return;const n=vs.length;
+ for(let i=0;i<n;i++){const A=vs[i],ra=A.r;let list=null;
+  for(let j=0;j<n;j++){if(j===i)continue;const B=vs[j],dx=B.v[0]-A.v[0],dy=B.v[1]-A.v[1],dz=B.v[2]-A.v[2],t=dx*L[0]+dy*L[1]+dz*L[2];if(t<=0)continue;
+   const ex=dx-L[0]*t,ey=dy-L[1]*t,ez=dz-L[2]*t,e=Math.hypot(ex,ey,ez);if(e>=ra+B.r*1.3)continue;(list||(list=[])).push({B,e,t});}
+  if(!list){A.oc=null;continue;}list.sort((a,b)=>a.e-b.e);const oc=new Float32Array(16);
+  for(let k=0;k<Math.min(4,list.length);k++){const B=list[k].B;oc[k*4]=(B.v[0]-A.v[0])/ra;oc[k*4+1]=(B.v[1]-A.v[1])/ra;oc[k*4+2]=(B.v[2]-A.v[2])/ra;oc[k*4+3]=B.r/ra;}
+  A.oc=oc;A.ocl=list.slice(0,4);}}
+// Canvas 2D version (Smooth texture, or when WebGL is off): a soft dark spot where each occluder's shadow falls on the ball
+function drawShadows(o){const k=shadowK();if(!(k>0.005)||!o.ocl)return;const s=roundSil(sphereSilV(o.v,o.r));if(!s.ok||s.rx<1.5)return;
+ ctx.save();ctx.beginPath();ctx.arc(s.x,s.y,s.rx,0,6.283185);ctx.clip();
+ for(const {B,e,t} of o.ocl){const ra=o.r,dx=B.v[0]-o.v[0],dy=B.v[1]-o.v[1],dz=B.v[2]-o.v[2],ex=dx-L[0]*t,ey=dy-L[1]*t,ez=dz-L[2]*t;let P;
+  if(e<ra){const h=Math.sqrt(ra*ra-e*e);P=[o.v[0]+ex+L[0]*h,o.v[1]+ey+L[1]*h,o.v[2]+ez+L[2]*h];}else{const f=ra/e;P=[o.v[0]+ex*f,o.v[1]+ey*f,o.v[2]+ez*f];}
+  if(P[2]-o.v[2]<-0.25*ra)continue;const q=proj(P),rr=Math.max(1,B.r*q.s*(1+0.25*t/ra)),soft=Math.min(1,e/(ra+B.r));
+  const g=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,rr*1.15);const a=0.8*k*(1-0.4*soft);
+  g.addColorStop(0,'rgba(0,0,0,'+a.toFixed(3)+')');g.addColorStop(0.65,'rgba(0,0,0,'+(a*0.85).toFixed(3)+')');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(q.x-rr*1.3,q.y-rr*1.3,rr*2.6,rr*2.6);}
+ ctx.restore();}
 // quaternion helpers; q=[w,x,y,z]
 function qmat(q){const w=q[0],x=q[1],y=q[2],z=q[3];
  return[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y),2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x),2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)];}
@@ -1322,13 +1350,14 @@ function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;let dt=Ma
  let ke=0;
  const layers=order.map(({S})=>({S,vs:S.balls.map(b=>{const wB=ballFlash?redW(b.flash||0):0,wS=ballTex!=='smooth'&&sphFlash?0.85*redW(S.flash||0):0;return{v:view([b.p[0]+S.c[0],b.p[1]+S.c[1],b.p[2]+S.c[2]]),h:b.hue,r:Math.min(b.rad,S.rad),w:Math.max(wB,wS),g:wS>wB,b};}).sort((a,b)=>a.v[2]-b.v[2])}));
  // textured balls: render them all on the GPU first (one atlas), then the painter below copies each one in depth order
+ for(const ly of layers)findOccluders(ly.vs);
  const wasGL=GLON;GLON=false;
- if(ballTex!=='smooth'&&(ANIM[ballTex]||mapReady(ballTex))){const items=[];for(const ly of layers)for(const o of ly.vs){const s=roundSil(sphereSilV(o.v,o.r));if(s.ok&&s.rx>0.25&&!offScreen(s))items.push({s,h:o.h,w:o.w,g:o.g,b:o.b});}
+ if(ballTex!=='smooth'&&(ANIM[ballTex]||mapReady(ballTex))){const items=[];for(const ly of layers)for(const o of ly.vs){const s=roundSil(sphereSilV(o.v,o.r));if(s.ok&&s.rx>0.25&&!offScreen(s))items.push({s,h:o.h,w:o.w,g:o.g,b:o.b,oc:o.oc});}
   try{GLON=glRenderBalls(items);}catch(e){GLB.ok=false;GLON=false;}
   if(GLON&&!wasGL)dropSprites();}
  for(const {S,vs} of layers){
   veil(S.c,S.rad);drawShell(S.c,S.rad,false);
-  for(const o of vs){if(BVEIL>0.005){const q=roundSil(sphereSilV(o.v,o.r));if(q.ok&&q.rx>0.25&&!offScreen(q)){ctx.fillStyle='rgba(5,7,13,'+BVEIL+')';ctx.beginPath();ctx.arc(q.x,q.y,q.rx,0,6.283185);ctx.fill();}}drawBall(o.v,o.h,o.r,o.w,o.b,o.g);}
+  for(const o of vs){if(BVEIL>0.005){const q=roundSil(sphereSilV(o.v,o.r));if(q.ok&&q.rx>0.25&&!offScreen(q)){ctx.fillStyle='rgba(5,7,13,'+BVEIL+')';ctx.beginPath();ctx.arc(q.x,q.y,q.rx,0,6.283185);ctx.fill();}}drawBall(o.v,o.h,o.r,o.w,o.b,o.g);if(o.ocl&&!(o.b&&o.b._drawMode==='tex'))drawShadows(o);}
   drawGlass(S.c,S.rad,1,sphFlash?redW(S.flash):0,ballTex!=='smooth'&&S.balls.length>0);drawShell(S.c,S.rad,true);
   ke+=0.5*massOf(S.rad,sphMassQ)*(S.v[0]**2+S.v[1]**2+S.v[2]**2);
   for(const b of S.balls)ke+=0.5*massOf(Math.min(b.rad,S.rad),ballMassQ)*(b.v[0]**2+b.v[1]**2+b.v[2]**2);}
@@ -1337,7 +1366,7 @@ function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;let dt=Ma
  keEl.textContent=ke<1?ke.toFixed(4):ke.toFixed(2);}
 
 // ---- presets: named snapshots of every slider, dropdown and toggle, kept in localStorage ----
-const PSKEY='freedom.presets',PRESET_DEF={num:10,shrink:20,bdiff:1,spd:1,bsmooth:1,bspd:1,bmass:0,nsph:4,sshrink:20,sdiff:1,sspdsz:1,ssmooth:1,sspd:1,smass:0,bspin:1,relief:1,lazi:-39,lele:37,lint:1,lamb:1,ltemp:0,sstyle:'ping',bcolor:'skin',btex:'smooth',soundOn:false,showGrid:true,ballSnd:true,wallSnd:false,outerSnd:false,collSnd:true,sflash:true,bflash:true,lorbit:false,lsun:false,lspec:1,lspsz:1,bdepth:0.35,sdepth:0.5};
+const PSKEY='freedom.presets',PRESET_DEF={num:10,shrink:20,bdiff:1,spd:1,bsmooth:1,bspd:1,bmass:0,nsph:4,sshrink:20,sdiff:1,sspdsz:1,ssmooth:1,sspd:1,smass:0,bspin:1,relief:1,lazi:-39,lele:37,lint:1,lamb:1,ltemp:0,sstyle:'ping',bcolor:'skin',btex:'smooth',soundOn:false,showGrid:true,ballSnd:true,wallSnd:false,outerSnd:false,collSnd:true,sflash:true,bflash:true,lorbit:false,lsun:false,lspec:1,lspsz:1,lshad:0.7,bdepth:0.35,sdepth:0.5};
 const PRESET_KEYS=Object.keys(PRESET_DEF);
 const MOTION_KEYS=['bspd','bsmooth','bmass','bspin','spd','shrink','sspd','ssmooth','smass','sspdsz','sshrink'];
 // built-in starting points, listed above the user's own presets; values not given fall back to PRESET_DEF
@@ -1357,7 +1386,7 @@ function psRead(){const raw=lsGet(PSKEY);if(!raw)return psEmpty();
  try{const o=JSON.parse(raw);if(!o||typeof o!=='object')return psEmpty();const items=o.items&&typeof o.items==='object'&&!Array.isArray(o.items)?o.items:{};return{v:1,app:'freedom',last:typeof o.last==='string'?o.last:'',items};}catch(e){return psEmpty();}}
 function psWrite(st){return lsSet(PSKEY,JSON.stringify({v:1,app:'freedom',last:st.last||'',items:st.items||{}}));}
 function psNames(st){return Object.keys(st.items).sort((a,b)=>a.localeCompare(b));}
-function collectSettings(){return{num:N,shrink:Math.round(shrink*100),bdiff:ballDiff,spd:sizeSpeed,bsmooth:ballSmooth,bspd:ballSpeed,bmass:ballMassQ,nsph:NS,sshrink:Math.round(sphShrink*100),sdiff:sphDiff,sspdsz:sphSizeSpeed,ssmooth:sphSmooth,sspd:sphSpeed,smass:sphMassQ,bspin:ballSpin,relief:FX.relief,lazi:+laziEl.value,lele:+leleEl.value,lint:LIGHT.int,lamb:LIGHT.amb,ltemp:LIGHT.temp,sstyle:sstyle,bcolor:ballPal,btex:ballTex,soundOn:!!soundOn,showGrid:!!showGrid,ballSnd:!!ballSnd,wallSnd:!!wallSnd,outerSnd:!!outerSnd,collSnd:!!collSnd,sflash:!!sphFlash,bflash:!!ballFlash,lorbit:!!LIGHT.orbit,lsun:!!LIGHT.sun,lspec:SPEC.k,lspsz:SPEC.sz,bdepth:BVEIL,sdepth:VEIL,cyaw:+(((yaw%6.283185)+6.283185)%6.283185).toFixed(4),cpitch:+pitch.toFixed(4),czoom:+zoomD.toFixed(2),cpanx:Math.round(panX),cpany:Math.round(panY),cauto:!!auto};}
+function collectSettings(){return{num:N,shrink:Math.round(shrink*100),bdiff:ballDiff,spd:sizeSpeed,bsmooth:ballSmooth,bspd:ballSpeed,bmass:ballMassQ,nsph:NS,sshrink:Math.round(sphShrink*100),sdiff:sphDiff,sspdsz:sphSizeSpeed,ssmooth:sphSmooth,sspd:sphSpeed,smass:sphMassQ,bspin:ballSpin,relief:FX.relief,lazi:+laziEl.value,lele:+leleEl.value,lint:LIGHT.int,lamb:LIGHT.amb,ltemp:LIGHT.temp,sstyle:sstyle,bcolor:ballPal,btex:ballTex,soundOn:!!soundOn,showGrid:!!showGrid,ballSnd:!!ballSnd,wallSnd:!!wallSnd,outerSnd:!!outerSnd,collSnd:!!collSnd,sflash:!!sphFlash,bflash:!!ballFlash,lorbit:!!LIGHT.orbit,lsun:!!LIGHT.sun,lspec:SPEC.k,lspsz:SPEC.sz,lshad:SHADOW,bdepth:BVEIL,sdepth:VEIL,cyaw:+(((yaw%6.283185)+6.283185)%6.283185).toFixed(4),cpitch:+pitch.toFixed(4),czoom:+zoomD.toFixed(2),cpanx:Math.round(panX),cpany:Math.round(panY),cauto:!!auto};}
 function psClamp(id,v,def){const el=document.getElementById(id);if(!el||el.min==null||el.min==='')return v==null?def:v;let x=+v;if(!isFinite(x))x=+def;const a=+el.min,b=+el.max;if(isFinite(a)&&x<a)x=a;if(isFinite(b)&&x>b)x=b;return x;}
 function setToggle(id,on,onTxt,offTxt){const el=document.getElementById(id);if(el)el.textContent=on?onTxt:offTxt;}
 function spdIndex(tab,v){let bi=0,x=+v;if(!isFinite(x))x=1;for(let i=0;i<tab.length;i++)if(Math.abs(tab[i]-x)<Math.abs(tab[bi]-x))bi=i;return bi;}
@@ -1382,7 +1411,7 @@ function applyPreset(raw){const s={};for(const k of PRESET_KEYS)s[k]=raw&&raw[k]
  leleEl.value=psClamp('lele',s.lele,PRESET_DEF.lele);leleEl.oninput();
  lintEl.value=psClamp('lint',s.lint,PRESET_DEF.lint);lintEl.oninput();
  lambEl.value=psClamp('lamb',s.lamb,PRESET_DEF.lamb);lambEl.oninput();
- lspecEl.value=psClamp('lspec',s.lspec,PRESET_DEF.lspec);lspecEl.oninput();lspszEl.value=psClamp('lspsz',s.lspsz,PRESET_DEF.lspsz);lspszEl.oninput();bdepthEl.value=psClamp('bdepth',s.bdepth,PRESET_DEF.bdepth);bdepthEl.oninput();sdepthEl.value=psClamp('sdepth',s.sdepth,PRESET_DEF.sdepth);sdepthEl.oninput();
+ lspecEl.value=psClamp('lspec',s.lspec,PRESET_DEF.lspec);lspecEl.oninput();lspszEl.value=psClamp('lspsz',s.lspsz,PRESET_DEF.lspsz);lspszEl.oninput();lshadEl.value=psClamp('lshad',s.lshad,PRESET_DEF.lshad);lshadEl.oninput();bdepthEl.value=psClamp('bdepth',s.bdepth,PRESET_DEF.bdepth);bdepthEl.oninput();sdepthEl.value=psClamp('sdepth',s.sdepth,PRESET_DEF.sdepth);sdepthEl.oninput();
  ltempEl.value=psClamp('ltemp',s.ltemp,PRESET_DEF.ltemp);ltempEl.oninput();
  const pick=(id,val,fb)=>{const el=document.getElementById(id),ok=PRESET_OK[id]||[];el.value=ok.includes(val)?val:fb;if(el.onchange)el.onchange({target:el});};
  pick('sstyle',s.sstyle,PRESET_DEF.sstyle);pick('bcolor',s.bcolor,PRESET_DEF.bcolor);pick('btex',s.btex,PRESET_DEF.btex);
