@@ -7,6 +7,10 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>html,body{margin:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;height:100%;background:#05070d;overflow:hidden;font-family:system-ui,sans-serif}
 input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+#docrow{margin:10px 0 12px}#docbtn{width:100%;padding:8px 10px}
+#doc-ov{position:fixed;inset:0;z-index:30;background:#05070d;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}#doc-ov[hidden]{display:none}
+#doc-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));color:#d7e2f5;font-size:14px;border-bottom:1px solid #1e2840}#docclose{margin:0;min-width:40px;min-height:36px;font-size:16px}
+#doc-fr{flex:1;width:100%;border:0;background:#05070d}
 body.clean #hud{display:none}
 #recbtn{font-size:12px;padding:4px 8px;margin-right:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #recbtn{display:inline-flex;align-items:center;gap:6px}
@@ -137,7 +141,9 @@ button.sw>span,button.sw>canvas{width:26px;height:26px;border-radius:50%;display
 <label><span class="lab" title="Reflection size"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Reflection size"><title>Reflection size</title><circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="9.5" r="4" fill="currentColor" stroke="none" opacity=".45"/></svg><b id="lspszv">1</b></span><button type="button" class="ibtn" id="info-lspsz" data-info="lspsz" aria-label="Info">ⓘ</button><input id="lspsz" type="range" min="0.4" max="3" step="0.05" value="1"><small class="hint">Small and sharp (0.4) to large and soft (3)</small></label>
 <label><span class="lab" title="Colour temperature"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Colour temperature"><title>Colour temperature</title><path d="M10 4.5a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0z"/><circle cx="12" cy="16.8" r="1.6" fill="currentColor" stroke="none"/><path d="M17 5h3M17 8.5h3M17 12h3"/></svg><b id="ltempv">0</b></span><button type="button" class="ibtn" id="info-ltemp" data-info="ltemp" aria-label="Info">ⓘ</button><input id="ltemp" type="range" min="-100" max="100" step="1" value="0"><small class="hint">warm (−100) ↔ cool (+100)</small></label>
 </div></div>
+<div class="ctlrow" id="docrow"><button type="button" id="docbtn">How Freedom works</button></div>
 </div></div>
+<div id="doc-ov" hidden role="dialog" aria-modal="true" aria-label="How Freedom works"><div id="doc-bar"><span>How Freedom works</span><button type="button" id="docclose" aria-label="Close">✕</button></div><iframe id="doc-fr" title="How Freedom works"></iframe></div>
 <div id="info-ov" aria-hidden="true"><div id="info-sheet" lang="fr" role="dialog" aria-modal="true" aria-labelledby="info-tit"><div id="info-hd"><h2 id="info-tit"></h2><button type="button" id="info-x" aria-label="Fermer">×</button></div><div id="info-bd"></div></div></div>
 <canvas id="c"></canvas>
 <button type="button" id="recdot" hidden aria-label="Stop recording" title="Stop recording"><span></span><b id="rectime">0:00</b></button>
@@ -440,7 +446,13 @@ bindSec('sec-presets');bindSec('sec-sound');bindSec('sec-balls');bindSec('sec-sp
 function hudPtr(e){e.stopPropagation();}
 hud.addEventListener('pointerdown',hudPtr,{passive:true});hud.addEventListener('touchstart',hudPtr,{passive:true});
 tog.addEventListener('click',e=>{e.stopPropagation();toggleHud();});
-document.addEventListener('pointerdown',e=>{if(!hudOn)return;const t=e.target;if(t&&t.closest&&t.closest('#hud,#info-ov,#recdot'))return;setHud(false);},true);
+{const ov=document.getElementById('doc-ov'),fr=document.getElementById('doc-fr'),b=document.getElementById('docbtn'),c=document.getElementById('docclose');
+ const close=()=>{ov.hidden=true;};
+ b.onclick=e=>{e.stopPropagation();if(!fr.getAttribute('src'))fr.setAttribute('src','how.html');ov.hidden=false;};
+ c.onclick=e=>{e.stopPropagation();close();};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close();});}
+
+document.addEventListener('pointerdown',e=>{if(!hudOn)return;const t=e.target;if(t&&t.closest&&t.closest('#hud,#info-ov,#recdot,#doc-ov'))return;setHud(false);},true);
 (function(){const de=document.documentElement,fb=document.getElementById('fsbtn');if(!fb)return;
  const can=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled),standalone=(window.matchMedia&&matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches)||navigator.standalone===true;
  if(!can||standalone)return;fb.hidden=false;
