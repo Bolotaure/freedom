@@ -765,7 +765,7 @@ const GLB={tried:false,ok:false,gl:null,cv:null,AW:0,AH:0,progs:{},texs:{},buf:n
 const GL_VS='attribute vec2 a;uniform vec4 uRect;uniform vec2 uAt;void main(){vec2 p=uRect.xy+a*uRect.zw;gl_Position=vec4(p.x/uAt.x*2.0-1.0,1.0-p.y/uAt.y*2.0,0.0,1.0);}';
 const GL_FS=`precision highp float;
 uniform sampler2D uMap;uniform vec3 uSlot;uniform vec2 uAt;uniform mat3 uM;
-uniform vec4 uOc[4];uniform float uShS;
+uniform vec4 uOc[8];uniform float uShS;
 uniform vec3 uL,uH,uLc,uAmb;uniform float uLI,uAM,uRel,uAmp;uniform vec4 uE;uniform vec3 c0,c1,c2,c3,c4,c5,c6;uniform vec2 uFl;uniform float uT,uSeed;uniform vec3 uTouch;
 const float PI=3.141592654;const float BAD=-1e9;
 float S,Rd;
@@ -804,9 +804,9 @@ float envF(float ry){ry=clamp(ry,-1.0,1.0);float e=0.2+0.7*smoothstep(-0.35,0.75
 float bkF(float d2){return 0.28*smoothstep(0.8,0.95,clamp(d2,-1.0,1.0));}
 vec4 smp(vec3 o){float oy=clamp(o.y,-1.0,1.0);return texture2D(uMap,vec2((atan(o.z,o.x)+PI)/(2.0*PI),acos(oy)/PI));}
 // unit normal and coverage of sprite pixel (i,j), j counted from the top, exactly as the CPU tables build them
-// soft shadow cast by up to 4 neighbouring balls (centre and radius in this ball's radius units, view space)
+// soft shadow cast by up to 8 neighbouring balls (centre and radius in this ball's radius units, view space)
 // angular test: the occluder hides a disc of angular radius al seen from p; the light is a small disc (radius TH); penumbra is where they partly overlap
-float shadowVis(vec3 p){float v=1.0;const float TH=0.09;for(int i=0;i<4;i++){vec4 o=uOc[i];if(o.w>0.0){vec3 q=o.xyz-p;float dl=length(q);if(dl>o.w){float al=asin(o.w/dl),be=acos(clamp(dot(q/dl,uL),-1.0,1.0));v*=smoothstep(al-TH,al+TH,be);}}}return v;}
+float shadowVis(vec3 p){float v=1.0;const float TH=0.09;for(int i=0;i<8;i++){vec4 o=uOc[i];if(o.w>0.0){vec3 q=o.xyz-p;float dl=length(q);if(dl>o.w){float al=asin(o.w/dl),be=acos(clamp(dot(q/dl,uL),-1.0,1.0));v*=smoothstep(al-TH,al+TH,be);}}}return v;}
 vec4 nrm(vec2 ij){float px=ij.x+0.5-S*0.5,py=-(ij.y+0.5-S*0.5),dd=sqrt(px*px+py*py),c=clamp(Rd-dd+0.5,0.0,1.0);float d=min(1.0,dd/Rd),z=sqrt(max(0.0,1.0-d*d));return vec4(normalize(vec3(px/Rd,py/Rd,z)),c);}
 float hAt(vec2 ij,float hs){if(ij.x<0.0||ij.y<0.0||ij.x>=S||ij.y>=S)return BAD;vec4 n=nrm(ij);if(n.w<=0.0)return BAD;return(smp(uM*n.xyz).b-0.5)*hs;}
 float ssv(int q){if(q==0)return 1.5;if(q==1)return 3.0;if(q==2)return 5.0;if(q==3)return 8.0;if(q==4)return 12.0;return 17.0;}
@@ -1144,16 +1144,16 @@ function glRenderBalls(items,texArg){const TX=texArg||ballTex;
  return true;}
 let GLON=false;
 // ---- ball shadows: neighbours (same sphere) standing between a ball and the light ----
-let SHADOW=0.7;const OC0=new Float32Array(16);
+let SHADOW=0.7;const OC0=new Float32Array(32);
 function shadowK(){return SHADOW*Math.min(1,LIGHT.int);}
-// for each ball of a layer, up to 4 occluders: offsets and radii in units of the ball's own radius (view space)
+// for each ball of a layer, up to 8 occluders: offsets and radii in units of the ball's own radius (view space)
 function findOccluders(vs){if(!(shadowK()>0.005))return;const n=vs.length;
  for(let i=0;i<n;i++){const A=vs[i],ra=A.r;let list=null;
   for(let j=0;j<n;j++){if(j===i)continue;const B=vs[j],dx=B.v[0]-A.v[0],dy=B.v[1]-A.v[1],dz=B.v[2]-A.v[2],t=dx*L[0]+dy*L[1]+dz*L[2];if(t<=0)continue;
-   const ex=dx-L[0]*t,ey=dy-L[1]*t,ez=dz-L[2]*t,e=Math.hypot(ex,ey,ez);if(e>=ra+B.r*1.3)continue;(list||(list=[])).push({B,e,t});}
-  if(!list){A.oc=null;continue;}list.sort((a,b)=>a.e-b.e);const oc=new Float32Array(16);
-  for(let k=0;k<Math.min(4,list.length);k++){const B=list[k].B;oc[k*4]=(B.v[0]-A.v[0])/ra;oc[k*4+1]=(B.v[1]-A.v[1])/ra;oc[k*4+2]=(B.v[2]-A.v[2])/ra;oc[k*4+3]=B.r/ra;}
-  A.oc=oc;A.ocl=list.slice(0,4);}}
+   const ex=dx-L[0]*t,ey=dy-L[1]*t,ez=dz-L[2]*t,e=Math.hypot(ex,ey,ez);if(e>=ra+B.r+(t+ra)*0.1+0.05*ra)continue;(list||(list=[])).push({B,e,t});}
+  if(!list){A.oc=null;continue;}list.sort((a,b)=>(a.e-a.B.r)-(b.e-b.B.r));const oc=new Float32Array(32);
+  for(let k=0;k<Math.min(8,list.length);k++){const B=list[k].B;oc[k*4]=(B.v[0]-A.v[0])/ra;oc[k*4+1]=(B.v[1]-A.v[1])/ra;oc[k*4+2]=(B.v[2]-A.v[2])/ra;oc[k*4+3]=B.r/ra;}
+  A.oc=oc;A.ocl=list.slice(0,8);}}
 // Canvas 2D version (Smooth texture, or when WebGL is off): a soft dark spot where each occluder's shadow falls on the ball
 function drawShadows(o){const k=shadowK();if(!(k>0.005)||!o.ocl)return;const s=roundSil(sphereSilV(o.v,o.r));if(!s.ok||s.rx<1.5)return;
  ctx.save();ctx.beginPath();ctx.arc(s.x,s.y,s.rx,0,6.283185);ctx.clip();
