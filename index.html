@@ -805,7 +805,8 @@ float bkF(float d2){return 0.28*smoothstep(0.8,0.95,clamp(d2,-1.0,1.0));}
 vec4 smp(vec3 o){float oy=clamp(o.y,-1.0,1.0);return texture2D(uMap,vec2((atan(o.z,o.x)+PI)/(2.0*PI),acos(oy)/PI));}
 // unit normal and coverage of sprite pixel (i,j), j counted from the top, exactly as the CPU tables build them
 // soft shadow cast by up to 4 neighbouring balls (centre and radius in this ball's radius units, view space)
-float shadowVis(vec3 p){float v=1.0;for(int i=0;i<4;i++){vec4 o=uOc[i];if(o.w>0.0){vec3 q=o.xyz-p;float t=dot(q,uL);if(t>0.0){float dd=length(q-uL*t),pen=min(o.w*0.8,0.05+0.12*t);v*=smoothstep(o.w-pen,o.w+pen,dd);}}}return v;}
+// angular test: the occluder hides a disc of angular radius al seen from p; the light is a small disc (radius TH); penumbra is where they partly overlap
+float shadowVis(vec3 p){float v=1.0;const float TH=0.09;for(int i=0;i<4;i++){vec4 o=uOc[i];if(o.w>0.0){vec3 q=o.xyz-p;float dl=length(q);if(dl>o.w){float al=asin(o.w/dl),be=acos(clamp(dot(q/dl,uL),-1.0,1.0));v*=smoothstep(al-TH,al+TH,be);}}}return v;}
 vec4 nrm(vec2 ij){float px=ij.x+0.5-S*0.5,py=-(ij.y+0.5-S*0.5),dd=sqrt(px*px+py*py),c=clamp(Rd-dd+0.5,0.0,1.0);float d=min(1.0,dd/Rd),z=sqrt(max(0.0,1.0-d*d));return vec4(normalize(vec3(px/Rd,py/Rd,z)),c);}
 float hAt(vec2 ij,float hs){if(ij.x<0.0||ij.y<0.0||ij.x>=S||ij.y>=S)return BAD;vec4 n=nrm(ij);if(n.w<=0.0)return BAD;return(smp(uM*n.xyz).b-0.5)*hs;}
 float ssv(int q){if(q==0)return 1.5;if(q==1)return 3.0;if(q==2)return 5.0;if(q==3)return 8.0;if(q==4)return 12.0;return 17.0;}
@@ -1087,7 +1088,7 @@ void main(){S=uSlot.z;Rd=S*0.5-1.0;
  float t=smoothstep(0.1,0.9,A);vec3 e=c0+(c1-c0)*t;col=(e+(c2-e)*(B*0.55))*dr+spc*uLc;
 #endif
 #endif
- if(uShS>0.0){float sv=shadowVis(n);col*=1.0-0.82*uShS*(1.0-sv)*smoothstep(-0.15,0.25,dot(n,uL));}
+ if(uShS>0.0){float sv=shadowVis(n);col*=1.0-0.68*uShS*(1.0-sv)*clamp(dot(n,uL)*1.6,0.0,1.0);}
  col=flash(clamp(col,0.0,1.0));float a=al*cov;gl_FragColor=vec4(col*a,a);}`;
 function glInit(){GLB.tried=true;
  try{if(typeof document==='undefined'||!document.createElement)return false;const cv=document.createElement('canvas');cv.width=cv.height=16;
@@ -1156,9 +1157,16 @@ function drawShadows(o){const k=shadowK();if(!(k>0.005)||!o.ocl)return;const s=r
  ctx.save();ctx.beginPath();ctx.arc(s.x,s.y,s.rx,0,6.283185);ctx.clip();
  for(const {B,e,t} of o.ocl){const ra=o.r,dx=B.v[0]-o.v[0],dy=B.v[1]-o.v[1],dz=B.v[2]-o.v[2],ex=dx-L[0]*t,ey=dy-L[1]*t,ez=dz-L[2]*t;let P;
   if(e<ra){const h=Math.sqrt(ra*ra-e*e);P=[o.v[0]+ex+L[0]*h,o.v[1]+ey+L[1]*h,o.v[2]+ez+L[2]*h];}else{const f=ra/e;P=[o.v[0]+ex*f,o.v[1]+ey*f,o.v[2]+ez*f];}
-  if(P[2]-o.v[2]<-0.25*ra)continue;const q=proj(P),rr=Math.max(1,B.r*q.s*(1+0.25*t/ra)),soft=Math.min(1,e/(ra+B.r));
-  const g=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,rr*1.15);const a=0.8*k*(1-0.4*soft);
-  g.addColorStop(0,'rgba(0,0,0,'+a.toFixed(3)+')');g.addColorStop(0.65,'rgba(0,0,0,'+(a*0.85).toFixed(3)+')');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(q.x-rr*1.3,q.y-rr*1.3,rr*2.6,rr*2.6);}
+  const Nx=(P[0]-o.v[0])/ra,Ny=(P[1]-o.v[1])/ra,Nz=(P[2]-o.v[2])/ra;if(Nz<0.02)continue;
+  const lit=Math.max(0,Math.min(1,(Nx*L[0]+Ny*L[1]+Nz*L[2])*1.6));if(lit<0.02)continue;
+  // the shadow is the occluder's light cylinder cut by the surface: an ellipse on the tangent plane, stretched along the light by 1/cos(incidence);
+  // its two axes are projected to the screen and used as an affine transform, so perspective and foreshortening come out right
+  const ci=Math.max(0.28,Nx*L[0]+Ny*L[1]+Nz*L[2]),rB=Math.min(B.r,ra*1.2);let lx=L[0]-Nx*(ci),ly=L[1]-Ny*ci,lz=L[2]-Nz*ci,lm=Math.hypot(lx,ly,lz);
+  if(lm<1e-4){lx=-Ny;ly=Nx;lz=0;lm=Math.hypot(lx,ly)||1;}lx/=lm;ly/=lm;lz/=lm;const wx=Ny*lz-Nz*ly,wy=Nz*lx-Nx*lz,wz=Nx*ly-Ny*lx,el=rB/ci;
+  const q=proj(P),qu=proj([P[0]+lx*el,P[1]+ly*el,P[2]+lz*el]),qw=proj([P[0]+wx*rB,P[1]+wy*rB,P[2]+wz*rB]);
+  const soft=Math.min(1,0.09*t/Math.max(B.r,1e-3)+0.35),a=0.68*k*lit;ctx.save();ctx.translate(q.x,q.y);ctx.transform(qu.x-q.x,qu.y-q.y,qw.x-q.x,qw.y-q.y,0,0);
+  const g=ctx.createRadialGradient(0,0,0,0,0,1+soft);g.addColorStop(0,'rgba(0,0,0,'+a.toFixed(3)+')');g.addColorStop(Math.max(0.05,(1-soft)/(1+soft)),'rgba(0,0,0,'+(a*0.9).toFixed(3)+')');g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,1+soft,0,6.283185);ctx.fill();ctx.restore();}
  ctx.restore();}
 // quaternion helpers; q=[w,x,y,z]
 function qmat(q){const w=q[0],x=q[1],y=q[2],z=q[3];
