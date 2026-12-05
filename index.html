@@ -513,7 +513,7 @@ document.addEventListener('pointerdown',e=>{if(!hudOn)return;const t=e.target;if
   else{const r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.then)r.then(()=>{document.body.classList.add('clean');}).catch(()=>{});else document.body.classList.add('clean');}}catch(err){}});
  document.addEventListener('fullscreenchange',()=>{sync();if(!cur())document.body.classList.remove('clean');});document.addEventListener('webkitfullscreenchange',()=>{sync();if(!cur())document.body.classList.remove('clean');});sync();})();
 const INFO_IMG_LIST=['wstyle','cstyle','ostyle','bcolor','bdepth','bdiff','bflash','bmass','bsmooth','bsnd','bspd','bspin','btex','csnd','ke','lamb','lazi','lele','lint','lorbit','lshad','lspec','lspsz','lsun','ltemp','motion','sdive','garrows','nsph','num','osnd','presets','relief','sdepth','sdiff','sflash','shrink','smass','spd','sshrink','ssmooth','sspd','sspdsz','sstyle','wsnd'];
-const INFO={relief:{t:"Relief",p:"Profondeur des creux et des bosses des textures (cratères de la Lune, trous de la Roche, rainures du Métal, veines du Marbre, montagnes de la Planète). À 0 la surface est parfaitement lisse ; au maximum les cratères sont très profonds, avec un rebord éclairé et un fond dans l’ombre. Les petites balles n’affichent que le bump et l’occlusion ; l’ombre portée des cavités apparaît sur les balles assez grandes. Le relief se voit aussi sur le contour de la balle : les cratères et les creux qui passent sur le bord l’entaillent, au lieu d’un cercle parfait (plus le relief est fort, plus les entailles sont marquées).",c:"Une surface où l’on voit les creux est une surface qui a vécu : chaque cavité garde la trace de ce qui l’a touchée.",tip:"Place la lumière presque rasante (élévation basse) pour faire ressortir les ombres des cratères. Les textures lisses (Lisse, Perle, Verre) ne sont pas concernées."},
+const INFO={relief:{t:"Relief",p:"Profondeur des creux et des bosses des textures (cratères de la Lune, trous de la Roche, rainures du Métal, veines du Marbre, montagnes de la Planète). À 0 la surface est parfaitement lisse ; au maximum les cratères sont très profonds, avec un rebord éclairé et un fond dans l’ombre. Les petites balles n’affichent que le bump et l’occlusion ; l’ombre portée des cavités apparaît sur les balles assez grandes. Le relief se voit aussi sur le contour de la balle : les cratères et les creux qui passent sur le bord l’entaillent, au lieu d’un cercle parfait (plus le relief est fort, plus les entailles sont marquées). C’est aussi le cas pour plusieurs textures animées : creux des vagues (Ocean), sillons (Brain), fissures (Lava), joints entre les miroirs (Disco), creux entre les côtes (Jack-o’-lantern) et ciel entre les nuages (Clouds), qui bougent avec l’animation.",c:"Une surface où l’on voit les creux est une surface qui a vécu : chaque cavité garde la trace de ce qui l’a touchée.",tip:"Place la lumière presque rasante (élévation basse) pour faire ressortir les ombres des cratères. Les textures lisses (Lisse, Perle, Verre) ne sont pas concernées."},
 lazi:{t:"Lumière : azimut",p:"Direction horizontale d’où vient la lumière, par rapport à ta vue : 0° devant, ±90° sur les côtés, 180° derrière les balles (défaut : −45°, en haut à gauche). Elle éclaire toutes les balles (textures et Lisse), les reflets des sphères et la source lumineuse visible, un petit soleil placé dans la scène.",c:"La lumière ne change pas les règles : elle révèle seulement la forme de chacun.",tip:"Elle suit la caméra : quand la scène tourne seule, l’éclairage reste cohérent à l’écran."},
 lele:{t:"Lumière : élévation",p:"Hauteur de la lumière : 0° à l’horizon, 80° presque à la verticale, valeurs négatives par en dessous. Une lumière basse allonge les ombres des cratères ; une lumière haute les écrase.",c:"Selon l’angle, la même surface raconte une autre histoire.",tip:"Entre 10° et 25° pour des cratères bien marqués."},
 lorbit:{t:"Lumière en orbite",p:"Fait tourner lentement la lumière autour de la scène (environ 15° par seconde) : les ombres des cratères se déplacent et le soleil visible parcourt le ciel. L’azimut suit en temps réel.",c:"Le temps qui passe se lit dans les ombres.",tip:"Coupe l’orbite pour fixer la lumière là où tu la préfères."},
@@ -915,33 +915,78 @@ float smpHB(vec3 o){float oy=clamp(o.y,-1.0,1.0);vec2 uv=vec2((atan(o.z,o.x)+PI)
  vec2 g0=w0+w1,g1=w2+w3,h0=(i-0.5+w1/g0)/uMapSz,h1=(i+1.5+w3/g1)/uMapSz;
  return g0.y*(g0.x*texture2D(uMap,vec2(h0.x,h0.y)).b+g1.x*texture2D(uMap,vec2(h1.x,h0.y)).b)+g1.y*(g0.x*texture2D(uMap,vec2(h0.x,h1.y)).b+g1.x*texture2D(uMap,vec2(h1.x,h1.y)).b);}
 float hAt(vec2 ij,float hs){if(ij.x<0.0||ij.y<0.0||ij.x>=S||ij.y>=S)return BAD;vec4 n=nrm(ij);if(n.w<=0.0)return BAD;return(smpHB(uM*n.xyz)-0.5)*hs;}
+// ---- relief on the outline: per texture, the height of the surface in direction d (view space, unit), its plain
+// level SREF (most of the surface; lower parts notch the outline) and the notch depth SAMP (in ball radii, at Relief 1)
+#if KIND==1||KIND==2||KIND==4||KIND==6||KIND==7||KIND==8
+#define SILH 1
+float silH(vec3 d){return smpHB(uM*d);}
+#define SAMP (uAmp*1.2)
+#if KIND==6
+#define SREF 0.6
+#elif KIND==7
+#define SREF 0.64
+#elif KIND==2
+#define SREF 0.52
+#elif KIND==1
+#define SREF 0.56
+#elif KIND==8
+#define SREF 0.58
+#else
+#define SREF 0.62
+#endif
+#elif KIND==10
+// ocean: the wave troughs
+#define SILH 1
+float silH(vec3 d){return (waveH(uM*d,uT)+1.0)/2.2;}
+#define SAMP 0.05
+#define SREF 0.7
+#elif KIND==15
+// brain: the grooves between the folds
+#define SILH 1
+float silH(vec3 d){return brainH(uM*d,uT);}
+#define SAMP 0.06
+#define SREF 0.55
+#elif KIND==9
+// lava: the molten cracks, lower than the crust
+#define SILH 1
+float silH(vec3 d){vec3 p=uM*d;float t=uT,w=fbm(p*2.0+vec3(0.0,0.0,t*0.10)),f=fbm(p*3.0+w*1.7+vec3(t*0.05,-t*0.07,t*0.02));return smoothstep(0.36,0.50,f);}
+#define SAMP 0.04
+#define SREF 0.9
+#elif KIND==17
+// disco ball: the grooves between the mirror tiles
+#define SILH 1
+float silH(vec3 d){vec3 p=uM*d;float ga=uT*0.6;vec3 q=vec3(cos(ga)*p.x-sin(ga)*p.z,p.y,sin(ga)*p.x+cos(ga)*p.z);
+ float lon=atan(q.z,q.x),lat=asin(clamp(q.y,-1.0,1.0));float u=(lon+PI)/(2.0*PI)*30.0,v=(lat+PI*0.5)/PI*15.0,fu=fract(u),fv=fract(v);
+ return smoothstep(0.0,0.1,min(min(fu,1.0-fu),min(fv,1.0-fv)));}
+#define SAMP 0.02
+#define SREF 0.9
+#elif KIND==23
+// pumpkin: the hollows between the ribs
+#define SILH 1
+float silH(vec3 d){vec3 p=uM*d;return pow(abs(sin(atan(p.z,p.x)*5.0)),0.5);}
+#define SAMP 0.06
+#define SREF 0.75
+#elif KIND==12
+// clouds: the clear sky between the clouds, lower than the cloud tops
+#define SILH 1
+float silH(vec3 d){vec3 p=uM*d;float t=uT,ga=t*0.06;vec3 q=vec3(cos(ga)*p.x-sin(ga)*p.z,p.y,sin(ga)*p.x+cos(ga)*p.z);
+ vec3 w=vec3(fbm(q*1.6+vec3(0.0,t*0.04,0.0)),fbm(q*1.6+vec3(4.1,-t*0.04,2.7)),0.0);return smoothstep(0.42,0.68,fbm(q*2.6+w*1.4+vec3(t*0.03,0.0,-t*0.02)));}
+#define SAMP 0.04
+#define SREF 0.9
+#endif
 float ssv(int q){if(q==0)return 1.5;if(q==1)return 3.0;if(q==2)return 5.0;if(q==3)return 8.0;if(q==4)return 12.0;return 17.0;}
 vec3 flash(vec3 c){float k=clamp(uFl.x,0.0,1.0);if(k<=0.0)return c;float y=dot(c,vec3(0.299,0.587,0.114));vec3 t=uFl.y>0.5?vec3(4.0+24.0*y+80.0*y*y,36.0+219.0*y,12.0+70.0*y+90.0*y*y):vec3(36.0+219.0*y,4.0+36.0*y+180.0*y*y,2.0+24.0*y+160.0*y*y);return c*(1.0-k)+t/255.0*k;}
 void main(){S=uSlot.z;Rd=S*0.5-1.0;
  float lx=gl_FragCoord.x-uSlot.x,ly=(uAt.y-gl_FragCoord.y)-uSlot.y;vec2 ij=vec2(floor(lx),floor(ly));
  vec4 nn=nrm(ij);if(nn.w<=0.0){gl_FragColor=vec4(0.0);return;}
-#if KIND==1||KIND==2||KIND==4||KIND==6||KIND==7||KIND==8
- // HREF: the texture's plain level (most of its surface), from the height histograms; lower parts notch the outline
-#if KIND==6
-#define HREF 0.6
-#elif KIND==7
-#define HREF 0.64
-#elif KIND==2
-#define HREF 0.52
-#elif KIND==1
-#define HREF 0.56
-#elif KIND==8
-#define HREF 0.58
-#else
-#define HREF 0.62
-#endif
+#ifdef SILH
  // relief on the outline: near the edge, follow the view ray through the ball and keep the pixel only if it meets the
- // bumpy surface (radius lowered where the height is below its mean: craters, valleys); the low parts then notch the
- // contour instead of the outline staying a perfect circle
- {float hs0=(S>16.0?uRel:0.0)*Rd*uAmp;if(hs0>0.6){float px=ij.x+0.5-S*0.5,py=-(ij.y+0.5-S*0.5),d2=px*px+py*py,dd=sqrt(d2);
-  if(dd>Rd-hs0*HREF*1.2-1.0){float z0=sqrt(max(0.0,Rd*Rd-d2)),best=-1e9;
+ // bumpy surface (radius lowered where the height is below the plain level: craters, valleys, troughs, grooves); the
+ // low parts then notch the contour instead of the outline staying a perfect circle
+ {float hs0=(S>16.0?uRel:0.0)*Rd*SAMP;if(hs0>0.6){float px=ij.x+0.5-S*0.5,py=-(ij.y+0.5-S*0.5),d2=px*px+py*py,dd=sqrt(d2);
+  if(dd>Rd-hs0*SREF-1.0){float z0=sqrt(max(0.0,Rd*Rd-d2)),best=-1e9;
    for(int k=0;k<17;k++){float zz=z0*(1.0-float(k)/8.0);vec3 q=vec3(px,py,zz);float r=length(q);vec3 dq=q/max(r,1e-3);
-    float hb=smpHB(uM*dq);float Rs=Rd+min(0.0,hb-HREF)*hs0*1.2;best=max(best,Rs-r);}
+    float Rs=Rd+min(0.0,silH(dq)-SREF)*hs0;best=max(best,Rs-r);}
    float cv=clamp(best+0.5,0.0,1.0);if(cv<=0.0){gl_FragColor=vec4(0.0);return;}nn.w=min(nn.w,cv);}}}
 #endif
  vec3 n=nn.xyz;float x=n.x,y=n.y,z=n.z,cov=nn.w;vec3 col;float al=1.0;
