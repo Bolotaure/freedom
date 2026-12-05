@@ -409,7 +409,9 @@ const ZMIN=RO+14,ZMAX=250,ZLO=0.6;let zoomD=dist,lens=1;
 function setZoom(z){zoomD=Math.max(ZLO,Math.min(ZMAX,z));dist=zoomD;lens=1;}
 // camera position in view space is (0,0,camD()); NEAR: nothing is drawn closer than this to the camera
 const NEAR=0.4;
-function camIn(C,Rs){const v=view(C);return Math.hypot(v[0],v[1],camD()-v[2])<Rs;}
+// a sphere's glass and veil fade out as the camera comes within half a radius of its wall, and are gone inside it:
+// no sudden jump in brightness when the camera goes through the wall
+function wallK(C,Rs){const v=view(C),dc=Math.hypot(v[0],v[1],camD()-v[2]);return Math.max(0,Math.min(1,(dc-Rs)/(0.5*Rs)));}
 // pan (two fingers, or shift/right-drag with a mouse): the camera slides sideways, see view(); double-tap recentres
 let panX=0,panY=0;
 function clampPan(){const mx=W*0.9,my=H*0.9;panX=Math.max(-mx,Math.min(mx,panX));panY=Math.max(-my,Math.min(my,panY));}
@@ -794,7 +796,7 @@ function renderBallPixels(out,S,tex,hue,M){jobInit(J0,out,S,tex,hue,M);jobRun(J0
 // ---- GPU ball renderer: the same per-pixel shading as the CPU passes, run by WebGL for every textured ball on every frame ----
 // All visible textured balls are drawn into one offscreen atlas canvas, which the 2D painter then copies from in depth order.
 // If WebGL (with high-precision fragment maths) is missing or fails, everything falls back to the CPU sprites.
-const GLB={tried:false,ok:false,gl:null,cv:null,AW:0,AH:0,progs:{},texs:{},buf:null};
+const GLB={lost:0,tried:false,ok:false,gl:null,cv:null,AW:0,AH:0,progs:{},texs:{},buf:null};
 const GL_VS='attribute vec2 a;uniform vec4 uRect;uniform vec2 uAt;void main(){vec2 p=uRect.xy+a*uRect.zw;gl_Position=vec4(p.x/uAt.x*2.0-1.0,1.0-p.y/uAt.y*2.0,0.0,1.0);}';
 const GL_FS=`precision highp float;
 uniform sampler2D uMap;uniform vec3 uSlot;uniform vec2 uAt;uniform mat3 uM;
@@ -1130,7 +1132,10 @@ function glInit(){GLB.tried=true;
   const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:true});if(!gl)return false;
   const hp=gl.getShaderPrecisionFormat&&gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT);if(!hp||hp.precision<16)return false;
   const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
-  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();GLB.ok=false;});
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();GLB.ok=false;
+   // the phone can drop the GPU context (memory pressure, app in background): start again with a fresh one a moment
+   // later, instead of staying on plain gradients for the rest of the session
+   if(GLB.lost++<6)setTimeout(()=>{GLB.tried=false;GLB.progs={};GLB.texs={};GLB.AW=GLB.AH=0;GLB.gl=null;},1500);});
   GLB.gl=gl;GLB.cv=cv;GLB.buf=buf;GLB.ok=true;
   for(const k of [1,2,3,4,5,6,7,8])if(!glProg(k)){GLB.ok=false;return false;}
   GLB.dummy=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,GLB.dummy);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([128,128,128,255]));   // compile every kind up front, so a failure falls back at once and never mid-session
@@ -1154,13 +1159,17 @@ function glRenderBalls(items,texArg){const TX=texArg||ballTex;
  const gl=GLB.gl;if(gl.isContextLost&&gl.isContextLost()){GLB.ok=false;return false;}
  const kind=KIND[TX]||1,P=glProg(kind),mt=ANIM[TX]?GLB.dummy:glMapTex(TX);if(!P||!mt){if(ANIM[TX]&&!P)GLB.noAnim=true;return false;}
  // sprite sizes in device pixels, then shelf-packed into the atlas (shrunk together if they would not fit)
- const MAXA=Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE)||2048,gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)||2048);
+ const MAXA=Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE)||2048,gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)||2048);
  let area=0;for(const it of items){it.S=Math.max(4,Math.min(1024,Math.round(it.s.rx*2*DPR)));area+=(it.S+1)*(it.S+1);}
  const AW=Math.min(MAXA,2048);let k=1;if(area>AW*MAXA*0.8)k=Math.sqrt(AW*MAXA*0.8/area);
  if(k<1)for(const it of items)it.S=Math.max(4,Math.floor(it.S*k));
- const srt=items.slice().sort((a,b)=>b.S-a.S);let x=0,y=0,rowH=0;
- for(const it of srt){if(x+it.S>AW){x=0;y+=rowH+1;rowH=0;}it.ax=x;it.ay=y;x+=it.S+1;if(it.S>rowH)rowH=it.S;}
- const need=y+rowH;if(need>MAXA)return false;
+ // shelf packing wastes space when sizes differ (big balls close to the camera): if it does not fit, shrink all and
+ // try again rather than giving up (giving up drops the whole frame to plain gradients: the texture vanished)
+ const srt=items.slice().sort((a,b)=>b.S-a.S);let need=0;
+ for(let tries=0;;tries++){let x=0,y=0,rowH=0;
+  for(const it of srt){if(x+it.S>AW){x=0;y+=rowH+1;rowH=0;}it.ax=x;it.ay=y;x+=it.S+1;if(it.S>rowH)rowH=it.S;}
+  need=y+rowH;if(need<=MAXA)break;if(tries>=8)return false;
+  const q=Math.max(0.5,Math.sqrt(MAXA/need)*0.97);for(const it of srt)it.S=Math.max(4,Math.floor(it.S*q));}
  let AH=GLB.AH;if(GLB.AW!==AW||AH<need){AH=Math.min(MAXA,Math.max(256,1<<Math.ceil(Math.log2(need))));GLB.cv.width=AW;GLB.cv.height=AH;GLB.AW=AW;GLB.AH=AH;}
  gl.viewport(0,0,AW,AH);gl.disable(gl.BLEND);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
  gl.useProgram(P.pr);const u=P.u;gl.bindBuffer(gl.ARRAY_BUFFER,GLB.buf);gl.enableVertexAttribArray(P.a);gl.vertexAttribPointer(P.a,2,gl.FLOAT,false,0,0);
@@ -1352,8 +1361,8 @@ function drawShell(C,Rs,front,outer){if(!showGrid)return;const vc=view(C),sl=sph
  for(let lo=0;lo<180;lo+=30){const a=lo*Math.PI/180;curve(t=>[Rs*Math.cos(t)*Math.cos(a),Rs*Math.sin(t),Rs*Math.cos(t)*Math.sin(a)]);}
  ctx.stroke();}
 // a sphere dims whatever was drawn behind it (other spheres and their balls), like frosted glass
-let VEIL=0.5,BVEIL=0.35;function veil(C,Rs){if(VEIL<0.01)return;if(camIn(C,Rs)){ctx.fillStyle='rgba(5,7,13,'+VEIL+')';ctx.fillRect(0,0,W,H);return;}const s=sphereSil(C,Rs);if(!(s.rx>0.5))return;ctx.fillStyle='rgba(5,7,13,'+VEIL+')';silPath(s);ctx.fill();}
-function drawGlass(C,Rs,k,red,rimOnly){if(camIn(C,Rs))return;const s=sphereSil(C,Rs),rad=Math.max(s.rx,s.ry);if(!s.ok)return;ctx.globalAlpha=k;
+let VEIL=0.5,BVEIL=0.35;function veil(C,Rs){const wk=wallK(C,Rs);if(VEIL*wk<0.01)return;const s=sphereSil(C,Rs);if(!(s.rx>0.5))return;ctx.fillStyle='rgba(5,7,13,'+(VEIL*wk).toFixed(3)+')';silPath(s);ctx.fill();}
+function drawGlass(C,Rs,k,red,rimOnly){const wk=wallK(C,Rs);if(wk<=0)return;k*=wk;red*=wk;const s=sphereSil(C,Rs),rad=Math.max(s.rx,s.ry);if(!s.ok)return;ctx.globalAlpha=k;
  const hl=LIGHT.int,g=ctx.createRadialGradient(s.x+L[0]*rad*0.7,s.y-L[1]*rad*0.66,rad*0.05,s.x,s.y,rad);
  g.addColorStop(0,hl===1&&LIGHT.temp===0?'rgba(200,225,255,0.10)':`rgba(${200*LIGHT.col[0]|0},${225*LIGHT.col[1]|0},${255*LIGHT.col[2]|0},${(0.1*Math.min(2.2,hl)).toFixed(3)})`);g.addColorStop(0.85,'rgba(120,160,230,0.05)');g.addColorStop(1,`rgba(160,200,255,${(0.07+0.09*Math.min(1.5,LIGHT.amb)).toFixed(3)})`);
  ctx.fillStyle=g;silPath(s);ctx.fill();
