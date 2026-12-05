@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><title>Freedom</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Freedom">
+<meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Freedom">
 <meta name="theme-color" content="#05070d"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>html,body{margin:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;height:100%;background:#05070d;overflow:hidden;font-family:system-ui,sans-serif}
@@ -61,9 +61,6 @@ select{background:#1b2436;color:#cfe0ff;border:1px solid #33425f;border-radius:6
 button{background:#1b2436;color:#cfe0ff;border:1px solid #33425f;border-radius:6px;padding:4px 10px;margin-right:6px;touch-action:manipulation}
 canvas{display:block;touch-action:none;position:relative;z-index:0}
 #c{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh}
-/* app opened from the Home Screen (black-translucent status bar): iOS makes 100vh the screen height minus the status bar,
-   while the page starts under the status bar, so a band the height of the status bar stayed black at the bottom */
-@media (display-mode: standalone){#c{height:calc(100vh + env(safe-area-inset-top,0px));height:calc(100lvh + env(safe-area-inset-top,0px))}}
 input[type=range]{width:180px;flex:1 1 100px;min-width:80px;max-width:180px;touch-action:pan-x;margin:0}
 button.ibtn{flex:0 0 auto;width:28px;height:28px;min-width:28px;min-height:28px;padding:0;margin:0 0 0 2px;border-radius:50%;background:#1b2436;color:#cfe0ff;border:1px solid #33425f;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;box-sizing:border-box}
 button.ibtn:hover,button.ibtn:focus{color:#e6eeff;border-color:#6a82ab}
@@ -176,11 +173,10 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W,H,DPR;
 // the canvas covers the whole screen, down to the bottom edge (100lvh: the height with the browser bars hidden);
 // innerHeight alone can be shorter on iPhone and left a black band at the bottom
-// Home Screen app on iPhone: the CSS heights are sometimes short by the status bar (and not always the same at launch,
-// after the app comes back, or after a rotation), so the canvas is also given the screen's own height, never less
-function standaloneH(){if(!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)))return 0;
- const a=screen.width||0,b=screen.height||0;return innerWidth>innerHeight?Math.min(a,b):Math.max(a,b);}
-function resize(){DPR=Math.min(devicePixelRatio||1,2);const sh=standaloneH();cv.style.height=sh>innerHeight?sh+'px':'';const r=cv.getBoundingClientRect();W=Math.round(r.width)||innerWidth;H=Math.max(Math.round(r.height)||0,innerHeight);
+// Home Screen app on iPhone: the status bar is opaque ("black"), so the page starts below it. With a see-through
+// status bar, iOS sometimes made the page window shorter than the screen by the status bar's height, leaving a black
+// band at the bottom that the page cannot paint
+function resize(){DPR=Math.min(devicePixelRatio||1,2);const r=cv.getBoundingClientRect();W=Math.round(r.width)||innerWidth;H=Math.max(Math.round(r.height)||0,innerHeight);
  if(cv.width!==W*DPR||cv.height!==H*DPR){cv.width=W*DPR;cv.height=H*DPR;}}
 resize();addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,300));addEventListener('pageshow',resize);document.addEventListener('visibilitychange',()=>{if(!document.hidden){resize();setTimeout(resize,400);}});setTimeout(resize,300);setTimeout(resize,1200);
 let spheres=[];
@@ -1484,8 +1480,7 @@ function diagShow(){let d=document.getElementById('diag');if(!diagOn){if(d)d.rem
   'docEl client '+document.documentElement.clientWidth+'x'+document.documentElement.clientHeight,
   '100vh '+pr('100vh')+'  lvh '+pr('100lvh')+'  svh '+pr('100svh')+'  dvh '+pr('100dvh')+'  100% '+pr('100%'),
   'safe-area top '+ins('top')+' bottom '+ins('bottom'),
-  'canvas rect top '+Math.round(r.top)+' h '+Math.round(r.height)+'  style.h '+(cv.style.height||'-')+'  W,H '+W+','+H+'  px '+cv.width+'x'+cv.height,
-  'standaloneH() '+standaloneH()].join('\n');}
+  'canvas rect top '+Math.round(r.top)+' h '+Math.round(r.height)+'  style.h '+(cv.style.height||'-')+'  W,H '+W+','+H+'  px '+cv.width+'x'+cv.height].join('\n');}
 setInterval(()=>{if(diagOn)diagShow();},1000);
 let last=performance.now();
 function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;let dt=Math.min(raw,0.05);last=t;
