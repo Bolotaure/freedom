@@ -1423,12 +1423,16 @@ function drawShell(C,Rs,front,outer){if(!showGrid)return;const vc=view(C),sl=sph
  ctx.stroke();}
 // a sphere dims whatever was drawn behind it (other spheres and their balls), like frosted glass
 let VEIL=0.5,BVEIL=0.35;function veil(C,Rs){const wk=wallK(C,Rs);if(VEIL*wk<0.01)return;const s=sphereSil(C,Rs);if(!(s.rx>0.5))return;ctx.fillStyle='rgba(5,7,13,'+(VEIL*wk).toFixed(3)+')';silPath(s);ctx.fill();}
+// glass band: the sphere's glass is drawn only from GBAND × radius to the edge; gProf(r) rises from 0 there to 1 at the
+// edge with the thin-glass profile (1-cos θ)^1.5 (θ measured as if the band were the outer 40 % of a sphere)
+const GBAND=0.8;function gProf(r){if(r<=GBAND)return 0;const u=0.6+0.4*Math.min(1,(r-GBAND)/(1-GBAND)),p=x=>Math.pow(1-Math.sqrt(Math.max(0,1-x*x)),1.5);return(p(u)-p(0.6))/(p(1)-p(0.6));}
 function drawGlass(C,Rs,k,red,rimOnly){const wk=wallK(C,Rs);if(wk<=0)return;k*=wk;red*=wk;const s=sphereSil(C,Rs),rad=Math.max(s.rx,s.ry);if(!s.ok)return;ctx.globalAlpha=k;
  const hl=LIGHT.int,g=ctx.createRadialGradient(s.x+L[0]*rad*0.7,s.y-L[1]*rad*0.66,rad*0.05,s.x,s.y,rad);
- g.addColorStop(0,hl===1&&LIGHT.temp===0?'rgba(200,225,255,0.10)':`rgba(${200*LIGHT.col[0]|0},${225*LIGHT.col[1]|0},${255*LIGHT.col[2]|0},${(0.1*Math.min(2.2,hl)).toFixed(3)})`);const eA=0.07+0.09*Math.min(1.5,LIGHT.amb);
- // thin glass seen edge-on: the path through the glass and the reflection (Fresnel) grow gradually toward the edge, so the
- // tint rises smoothly from the middle to the contour instead of in one step (profile (1-cos θ)^1.5, θ = angle to the view)
- for(const r of [0.5,0.65,0.75,0.83,0.89,0.93,0.96,0.98,0.995,1]){const f=Math.pow(1-Math.sqrt(1-r*r),1.5),a2=0.05+(eA-0.05)*f;
+ g.addColorStop(0,`rgba(${200*LIGHT.col[0]|0},${225*LIGHT.col[1]|0},${255*LIGHT.col[2]|0},${(0.05*Math.min(2.2,hl)).toFixed(3)})`);g.addColorStop(0.25,'rgba(120,160,230,0)');g.addColorStop(GBAND,'rgba(120,160,230,0)');const eA=0.07+0.09*Math.min(1.5,LIGHT.amb);
+ // thin glass seen edge-on: the glass shows only in a band along the contour (GBAND: from 80 % of the radius out), so
+ // the middle stays clear; inside the band the tint rises smoothly to the edge (path through the glass and Fresnel
+ // reflection grow there; profile (1-cos θ)^1.5, θ = angle to the view, stretched over the band)
+ for(const r of [0.84,0.88,0.91,0.94,0.96,0.975,0.985,0.993,1]){const f=gProf(r),a2=eA*f;
   g.addColorStop(r,`rgba(${(120+40*f)|0},${(160+40*f)|0},${(230+25*f)|0},${a2.toFixed(3)})`);}
  ctx.fillStyle=g;silPath(s);ctx.fill();
  // contour lit by the light: bright on the side facing it, dim on the far side (ambient only); a frontal light lights it evenly
@@ -1441,10 +1445,10 @@ function drawGlass(C,Rs,k,red,rimOnly){const wk=wallK(C,Rs);if(wk<=0)return;k*=w
  // a centred radial gradient at the dim level all around, plus one whose circle is shifted away from the light, so the
  // glow is strong at the lit edge and fades out toward the far side
  ctx.strokeStyle=rimG(0.7);ctx.lineWidth=1;ctx.stroke();
- if(rad>6){const pf=r=>r<=0.6?0:Math.pow(1-Math.sqrt(Math.max(0,1-r*r)),1.5),f0=pf(0.6),prof=r=>Math.max(0,(pf(Math.min(1,r))-f0)/(pf(1)-f0)),
+ if(rad>6){const prof=gProf,
    cs=Math.cos(s.rot||0),sn=Math.sin(s.rot||0),rx=Math.max(0.5,s.ok?s.rx:rad),ry=Math.max(0.5,s.ok?s.ry:rad);
   let vx=(ux*cs+uy*sn)/rx,vy=(-ux*sn+uy*cs)/ry;const vm=Math.hypot(vx,vy)||1;vx/=vm;vy/=vm;
-  const grad=(x0,R,a)=>{const gg=ctx.createRadialGradient(x0[0],x0[1],0,x0[0],x0[1],R);for(let i=0;i<=24;i++){const t=0.55+0.45*i/24;
+  const grad=(x0,R,a)=>{const gg=ctx.createRadialGradient(x0[0],x0[1],0,x0[0],x0[1],R);for(let i=0;i<=24;i++){const t=GBAND+(1-GBAND)*i/24;
     gg.addColorStop(t,`rgba(${rc},${(a*prof(t)).toFixed(4)})`);}gg.addColorStop(0,`rgba(${rc},0)`);return gg;};
   ctx.save();silPath(s);ctx.clip();ctx.translate(s.x,s.y);ctx.rotate(s.rot||0);ctx.scale(rx,ry);
   ctx.fillStyle=grad([0,0],1,0.32*aDark);ctx.fillRect(-1.2,-1.2,2.4,2.4);
