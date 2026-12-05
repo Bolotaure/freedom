@@ -176,9 +176,13 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W,H,DPR;
 // the canvas covers the whole screen, down to the bottom edge (100lvh: the height with the browser bars hidden);
 // innerHeight alone can be shorter on iPhone and left a black band at the bottom
-function resize(){DPR=Math.min(devicePixelRatio||1,2);const r=cv.getBoundingClientRect();W=Math.round(r.width)||innerWidth;H=Math.max(Math.round(r.height)||0,innerHeight);
+// Home Screen app on iPhone: the CSS heights are sometimes short by the status bar (and not always the same at launch,
+// after the app comes back, or after a rotation), so the canvas is also given the screen's own height, never less
+function standaloneH(){if(!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)))return 0;
+ const a=screen.width||0,b=screen.height||0;return innerWidth>innerHeight?Math.min(a,b):Math.max(a,b);}
+function resize(){DPR=Math.min(devicePixelRatio||1,2);const sh=standaloneH();cv.style.height=sh>innerHeight?sh+'px':'';const r=cv.getBoundingClientRect();W=Math.round(r.width)||innerWidth;H=Math.max(Math.round(r.height)||0,innerHeight);
  if(cv.width!==W*DPR||cv.height!==H*DPR){cv.width=W*DPR;cv.height=H*DPR;}}
-resize();addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,300));
+resize();addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,300));addEventListener('pageshow',resize);document.addEventListener('visibilitychange',()=>{if(!document.hidden){resize();setTimeout(resize,400);}});setTimeout(resize,300);setTimeout(resize,1200);
 let spheres=[];
 function rdir(){const u=Math.random()*2-1,t=Math.random()*6.2832,s=Math.sqrt(1-u*u);return[s*Math.cos(t),u,s*Math.sin(t)];}
 function dist3(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);}
