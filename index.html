@@ -60,6 +60,7 @@ select{background:#1b2436;color:#cfe0ff;border:1px solid #33425f;border-radius:6
 #psfile{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 button{background:#1b2436;color:#cfe0ff;border:1px solid #33425f;border-radius:6px;padding:4px 10px;margin-right:6px;touch-action:manipulation}
 canvas{display:block;touch-action:none;position:relative;z-index:0}
+#c{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh}
 input[type=range]{width:180px;flex:1 1 100px;min-width:80px;max-width:180px;touch-action:pan-x;margin:0}
 button.ibtn{flex:0 0 auto;width:28px;height:28px;min-width:28px;min-height:28px;padding:0;margin:0 0 0 2px;border-radius:50%;background:#1b2436;color:#cfe0ff;border:1px solid #33425f;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;box-sizing:border-box}
 button.ibtn:hover,button.ibtn:focus{color:#e6eeff;border-color:#6a82ab}
@@ -169,8 +170,11 @@ let ballSpin=1;function spinRate(){return 2.5*(0.4+0.6*Math.min(2,ballSpeed))*ba
 let sphShrink=0.2,NS=4,N=10,shrink=0.2,ballDiff=1,sphDiff=1,ballMassQ=0,sphMassQ=0,sizeSpeed=1,sphSizeSpeed=1,ballSpeed=1,sphSpeed=1,ballSmooth=1,sphSmooth=1;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W,H,DPR;
-function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';}
-resize();addEventListener('resize',resize);
+// the canvas covers the whole screen, down to the bottom edge (100lvh: the height with the browser bars hidden);
+// innerHeight alone can be shorter on iPhone and left a black band at the bottom
+function resize(){DPR=Math.min(devicePixelRatio||1,2);const r=cv.getBoundingClientRect();W=Math.round(r.width)||innerWidth;H=Math.max(Math.round(r.height)||0,innerHeight);
+ if(cv.width!==W*DPR||cv.height!==H*DPR){cv.width=W*DPR;cv.height=H*DPR;}}
+resize();addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,300));
 let spheres=[];
 function rdir(){const u=Math.random()*2-1,t=Math.random()*6.2832,s=Math.sqrt(1-u*u);return[s*Math.cos(t),u,s*Math.sin(t)];}
 function dist3(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);}
