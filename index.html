@@ -409,7 +409,9 @@ const ZMIN=RO+14,ZMAX=250,ZLO=0.6;let zoomD=dist,lens=1;
 function setZoom(z){zoomD=Math.max(ZLO,Math.min(ZMAX,z));dist=zoomD;lens=1;}
 // camera position in view space is (0,0,camD()); NEAR: nothing is drawn closer than this to the camera
 const NEAR=0.4;
-function camIn(C,Rs){const v=view(C);return Math.hypot(v[0],v[1],camD()-v[2])<Rs;}
+// a sphere's glass and veil fade out as the camera comes within half a radius of its wall, and are gone inside it:
+// no sudden jump in brightness when the camera goes through the wall
+function wallK(C,Rs){const v=view(C),dc=Math.hypot(v[0],v[1],camD()-v[2]);return Math.max(0,Math.min(1,(dc-Rs)/(0.5*Rs)));}
 // pan: the whole picture slides in the screen plane (two fingers, or shift/right-drag with a mouse); double-tap recentres
 let panX=0,panY=0;
 function clampPan(){const mx=W*0.9,my=H*0.9;panX=Math.max(-mx,Math.min(mx,panX));panY=Math.max(-my,Math.min(my,panY));}
@@ -1349,8 +1351,8 @@ function drawShell(C,Rs,front,outer){if(!showGrid)return;const vc=view(C),sl=sph
  for(let lo=0;lo<180;lo+=30){const a=lo*Math.PI/180;curve(t=>[Rs*Math.cos(t)*Math.cos(a),Rs*Math.sin(t),Rs*Math.cos(t)*Math.sin(a)]);}
  ctx.stroke();}
 // a sphere dims whatever was drawn behind it (other spheres and their balls), like frosted glass
-let VEIL=0.5,BVEIL=0.35;function veil(C,Rs){if(VEIL<0.01)return;if(camIn(C,Rs)){ctx.fillStyle='rgba(5,7,13,'+VEIL+')';ctx.fillRect(0,0,W,H);return;}const s=sphereSil(C,Rs);if(!(s.rx>0.5))return;ctx.fillStyle='rgba(5,7,13,'+VEIL+')';silPath(s);ctx.fill();}
-function drawGlass(C,Rs,k,red,rimOnly){if(camIn(C,Rs))return;const s=sphereSil(C,Rs),rad=Math.max(s.rx,s.ry);if(!s.ok)return;ctx.globalAlpha=k;
+let VEIL=0.5,BVEIL=0.35;function veil(C,Rs){const wk=wallK(C,Rs);if(VEIL*wk<0.01)return;const s=sphereSil(C,Rs);if(!(s.rx>0.5))return;ctx.fillStyle='rgba(5,7,13,'+(VEIL*wk).toFixed(3)+')';silPath(s);ctx.fill();}
+function drawGlass(C,Rs,k,red,rimOnly){const wk=wallK(C,Rs);if(wk<=0)return;k*=wk;red*=wk;const s=sphereSil(C,Rs),rad=Math.max(s.rx,s.ry);if(!s.ok)return;ctx.globalAlpha=k;
  const hl=LIGHT.int,g=ctx.createRadialGradient(s.x+L[0]*rad*0.7,s.y-L[1]*rad*0.66,rad*0.05,s.x,s.y,rad);
  g.addColorStop(0,hl===1&&LIGHT.temp===0?'rgba(200,225,255,0.10)':`rgba(${200*LIGHT.col[0]|0},${225*LIGHT.col[1]|0},${255*LIGHT.col[2]|0},${(0.1*Math.min(2.2,hl)).toFixed(3)})`);g.addColorStop(0.85,'rgba(120,160,230,0.05)');g.addColorStop(1,`rgba(160,200,255,${(0.07+0.09*Math.min(1.5,LIGHT.amb)).toFixed(3)})`);
  ctx.fillStyle=g;silPath(s);ctx.fill();
