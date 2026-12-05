@@ -815,6 +815,9 @@ void main(){S=uSlot.z;Rd=S*0.5-1.0;
  float lx=gl_FragCoord.x-uSlot.x,ly=(uAt.y-gl_FragCoord.y)-uSlot.y;vec2 ij=vec2(floor(lx),floor(ly));
  vec4 nn=nrm(ij);if(nn.w<=0.0){gl_FragColor=vec4(0.0);return;}
  vec3 n=nn.xyz;float x=n.x,y=n.y,z=n.z,cov=nn.w;vec3 col;float al=1.0;
+ // cast shadow: only the direct light (diffuse and highlight, all scaled by uLI) is cut; ambient stays, so a full shadow matches the ball's own unlit side
+ float LIs=uLI;if(uShS>0.0)LIs=uLI*(1.0-uShS*(1.0-shadowVis(n)));
+#define uLI LIs
 #if KIND==3
  vec4 m=smp(uM*n);float A=m.r,d=max(0.0,dot(n,uL)),o=1.0-z,fr=o*o*o;
  float sp=specF(dot(n,uH))*uLI+fr*c1.r*0.2,ph=fr*1.2+A*1.1+o*0.5+d*0.2,f=0.12+0.38*fr+0.1*(A-0.3),pl=0.42*uAM+0.62*d*uLI+0.14*A;
@@ -1088,7 +1091,6 @@ void main(){S=uSlot.z;Rd=S*0.5-1.0;
  float t=smoothstep(0.1,0.9,A);vec3 e=c0+(c1-c0)*t;col=(e+(c2-e)*(B*0.55))*dr+spc*uLc;
 #endif
 #endif
- if(uShS>0.0){float sv=shadowVis(n);col*=1.0-0.68*uShS*(1.0-sv)*clamp(dot(n,uL)*1.6,0.0,1.0);}
  col=flash(clamp(col,0.0,1.0));float a=al*cov;gl_FragColor=vec4(col*a,a);}`;
 function glInit(){GLB.tried=true;
  try{if(typeof document==='undefined'||!document.createElement)return false;const cv=document.createElement('canvas');cv.width=cv.height=16;
@@ -1164,7 +1166,7 @@ function drawShadows(o){const k=shadowK();if(!(k>0.005)||!o.ocl)return;const s=r
   const ci=Math.max(0.28,Nx*L[0]+Ny*L[1]+Nz*L[2]),rB=Math.min(B.r,ra*1.2);let lx=L[0]-Nx*(ci),ly=L[1]-Ny*ci,lz=L[2]-Nz*ci,lm=Math.hypot(lx,ly,lz);
   if(lm<1e-4){lx=-Ny;ly=Nx;lz=0;lm=Math.hypot(lx,ly)||1;}lx/=lm;ly/=lm;lz/=lm;const wx=Ny*lz-Nz*ly,wy=Nz*lx-Nx*lz,wz=Nx*ly-Ny*lx,el=rB/ci;
   const q=proj(P),qu=proj([P[0]+lx*el,P[1]+ly*el,P[2]+lz*el]),qw=proj([P[0]+wx*rB,P[1]+wy*rB,P[2]+wz*rB]);
-  const soft=Math.min(1,0.09*t/Math.max(B.r,1e-3)+0.35),a=0.68*k*lit;ctx.save();ctx.translate(q.x,q.y);ctx.transform(qu.x-q.x,qu.y-q.y,qw.x-q.x,qw.y-q.y,0,0);
+  const soft=Math.min(1,0.09*t/Math.max(B.r,1e-3)+0.35),a=0.75*k*lit;ctx.save();ctx.translate(q.x,q.y);ctx.transform(qu.x-q.x,qu.y-q.y,qw.x-q.x,qw.y-q.y,0,0);
   const g=ctx.createRadialGradient(0,0,0,0,0,1+soft);g.addColorStop(0,'rgba(0,0,0,'+a.toFixed(3)+')');g.addColorStop(Math.max(0.05,(1-soft)/(1+soft)),'rgba(0,0,0,'+(a*0.9).toFixed(3)+')');g.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,1+soft,0,6.283185);ctx.fill();ctx.restore();}
  ctx.restore();}
