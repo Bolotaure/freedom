@@ -1471,6 +1471,22 @@ function drawGA(dt){const act=performance.now()-GA.last<140;GA.a+=((act?1:0)-GA.
  else if(GA.kind==='pan'){const u=[GA.ux,-GA.uy];const d=14,z=camD()-d,cx=(GA.x-W/2)*d/f,cy=-(GA.y-H/2)*d/f,len=4.5;
   gaRibbon(t=>{const k=(t-0.5)*len;return[cx+u[0]*k,cy+u[1]*k,z+0.8*Math.sin(t*Math.PI)];},()=>[-u[1],u[0],0],0.45,al);}
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=0.85*GA.a;ctx.drawImage(GAC,0,0);ctx.restore();}
+// ---- diagnostic (triple tap on the FREEDOM title): the sizes the phone reports, to track the black band at the bottom
+let diagOn=false;{let tt=[];const ti=document.querySelector('#hud .title');if(ti){ti.style.pointerEvents='auto';ti.addEventListener('click',e=>{e.stopPropagation();const n=performance.now();tt=tt.filter(t=>n-t<700);tt.push(n);if(tt.length>=3){tt=[];diagOn=!diagOn;diagShow();}});}}
+function diagShow(){let d=document.getElementById('diag');if(!diagOn){if(d)d.remove();return;}
+ if(!d){d=document.createElement('div');d.id='diag';d.style.cssText='position:fixed;left:8px;right:8px;top:45%;z-index:40;background:rgba(10,14,24,.92);color:#cfe0ff;font:12px/1.45 ui-monospace,monospace;padding:10px;border:1px solid #33425f;border-radius:8px;white-space:pre-wrap;-webkit-user-select:text;user-select:text';d.addEventListener('pointerdown',e=>e.stopPropagation());document.body.appendChild(d);}
+ const pr=h=>{const p=document.createElement('div');p.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+h;document.body.appendChild(p);const v=p.getBoundingClientRect().height;p.remove();return Math.round(v);};
+ const ins=k=>{const p=document.createElement('div');p.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-'+k+',0px)';document.body.appendChild(p);const v=parseFloat(getComputedStyle(p).paddingTop)||0;p.remove();return v;};
+ const r=cv.getBoundingClientRect(),vv=window.visualViewport;
+ d.textContent=['DIAG (triple tap FREEDOM to close)','standalone '+!!navigator.standalone+' / display-mode standalone '+(matchMedia('(display-mode: standalone)').matches),
+  'inner '+innerWidth+'x'+innerHeight+'  screen '+screen.width+'x'+screen.height+'  dpr '+devicePixelRatio,
+  'visualViewport '+(vv?Math.round(vv.width)+'x'+Math.round(vv.height)+' top '+Math.round(vv.offsetTop):'-'),
+  'docEl client '+document.documentElement.clientWidth+'x'+document.documentElement.clientHeight,
+  '100vh '+pr('100vh')+'  lvh '+pr('100lvh')+'  svh '+pr('100svh')+'  dvh '+pr('100dvh')+'  100% '+pr('100%'),
+  'safe-area top '+ins('top')+' bottom '+ins('bottom'),
+  'canvas rect top '+Math.round(r.top)+' h '+Math.round(r.height)+'  style.h '+(cv.style.height||'-')+'  W,H '+W+','+H+'  px '+cv.width+'x'+cv.height,
+  'standaloneH() '+standaloneH()].join('\n');}
+setInterval(()=>{if(diagOn)diagShow();},1000);
 let last=performance.now();
 function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;let dt=Math.min(raw,0.05);last=t;
  frameNo++;spinDt=dt;frameWorkMeasured();if(raw>0&&raw<0.5){emaDt=emaDt*0.9+raw*0.1;if(emaDt>0.0195)texQ=Math.max(0.35,texQ*0.985);else if(emaDt<0.0175)texQ=Math.min(1,texQ*1.002);}texBudget=msBase*texQ;texLeft=texBudget;
@@ -1502,6 +1518,7 @@ function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;let dt=Ma
  drawGlass(O,RO,0.6);drawShell(O,RO,true,true);
  if(L[2]>=0)drawSun();
  drawGA(dt);
+ if(diagOn){ctx.strokeStyle='#ff3b3b';ctx.lineWidth=4;ctx.strokeRect(2,2,W-4,H-4);}
  keEl.textContent=ke<1?ke.toFixed(4):ke.toFixed(2);}
 
 // ---- presets: named snapshots of every slider, dropdown and toggle, kept in localStorage ----
