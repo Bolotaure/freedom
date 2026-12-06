@@ -790,14 +790,22 @@ function lookMove(fwd,dx,dy){if(!lookE)return;const s=8/foc(),m=unview([-dx*s,dy
 // (otherwise spheres near the top and bottom of a phone screen are stretched into ellipses)
 function persK(){const a=Math.max(W,H)/Math.max(1,Math.min(W,H));return Math.max(1,a/1.3);}
 function camD(){return dist*persK();}
-function proj(v){const f=foc();const s=f/(camD()-v[2]);return{x:W/2+v[0]*s,y:H/2-v[1]*s,s};}
+function proj(v){const f=foc();const s=f/(camD()-v[2]);if(SQZ){const q=sqzPt(W/2+v[0]*s,H/2-v[1]*s);return{x:q[0],y:q[1],s};}return{x:W/2+v[0]*s,y:H/2-v[1]*s,s};}
 // Exact perspective silhouette of a sphere: under a pinhole camera it is an ellipse (a circle only on the optical axis).
 // The 2D centre is not the projection of the 3D centre — it is shifted outward; the major axis points away from the screen centre.
 function foc(){return Math.min(W,H)*1.1*persK()*lens;}
 function sphereSilV(v,r){const cx=v[0],cy=v[1],D=camD()-v[2],f=foc(),den=D*D-r*r;
  if(!(D>1e-6)||den<=1e-8)return{ok:false,x:W/2+cx*f/Math.max(D,1e-3),y:H/2-cy*f/Math.max(D,1e-3),rx:0,ry:0,rot:0,f,D,v,r};
  const A=cx*cx+cy*cy+den,rx=f*r*Math.sqrt(Math.max(0,A))/den,ry=f*r/Math.sqrt(den);
- return{ok:true,x:W/2+f*cx*D/den,y:H/2-f*cy*D/den,rx,ry,rot:Math.atan2(-cy,cx),f,D,v,r};}
+ const o={ok:true,x:W/2+f*cx*D/den,y:H/2-f*cy*D/den,rx,ry,rot:Math.atan2(-cy,cx),f,D,v,r};
+ if(SQZ){const q=sqzPt(o.x,o.y);o.x=q[0];o.y=q[1];o.rx=o.ry;o.rot=0;}return o;}
+// round spheres: with a wide lens, perspective draws a sphere near the screen's edge as an ellipse stretched away from
+// the centre (true, but it looks wrong, as it did for the balls). While a sphere is drawn, SQZ squeezes everything of
+// it (its outline, glass, grid and its balls' positions) along the ellipse's long axis, about its centre, by ry/rx: the
+// outline becomes a circle and the balls stay inside it (they are already drawn round)
+let SQZ=null;
+function sqzOf(C,Rs){const o=SQZ;SQZ=null;const s=sphereSil(C,Rs);SQZ=o;if(!s.ok||!(s.rx>s.ry*1.0005))return null;return{x:s.x,y:s.y,c:Math.cos(s.rot),s:Math.sin(s.rot),k:s.ry/s.rx};}
+function sqzPt(x,y){const T=SQZ,dx=x-T.x,dy=y-T.y,a=(dx*T.c+dy*T.s)*T.k,b=-dx*T.s+dy*T.c;return[T.x+a*T.c-b*T.s,T.y+a*T.s+b*T.c];}
 function sphereSil(C,r){return sphereSilV(view(C),r);}
 function silPath(s){ctx.beginPath();if(s.ok&&s.rx>0.05&&s.ry>0.05)ctx.ellipse(s.x,s.y,s.rx,s.ry,s.rot,0,6.283185307);else ctx.arc(s.x,s.y,Math.max(s.rx,s.ry,0.5),0,6.283185307);}
 // A point on the sphere is on the camera-facing side of the true silhouette plane (includes the limb).
@@ -2192,15 +2200,15 @@ function frame(t){requestAnimationFrame(frame);if((++rszK&31)===0&&cv.clientHeig
  // textured balls: render them all on the GPU first (one atlas), then the painter below copies each one in depth order
  for(const ly of layers)findOccluders(ly.vs);
  const wasGL=GLON;GLON=false;
- if(rTex()!=='smooth'&&(ANIM[rTex()]||mapReady(rTex()))){const items=[];for(const ly of layers)for(const o of ly.vs){if(nearA(o)<=0)continue;const s=roundSil(sphereSilV(o.v,o.r));if(s.ok&&s.rx>0.25&&!offScreen(s))items.push({s,h:o.h,w:o.w,g:o.g,b:o.b,oc:o.oc});}
+ if(rTex()!=='smooth'&&(ANIM[rTex()]||mapReady(rTex()))){const items=[];for(const ly of layers){SQZ=sqzOf(ly.S.c,ly.S.rad);for(const o of ly.vs){if(nearA(o)<=0)continue;const s=roundSil(sphereSilV(o.v,o.r));if(s.ok&&s.rx>0.25&&!offScreen(s))items.push({s,h:o.h,w:o.w,g:o.g,b:o.b,oc:o.oc});}}SQZ=null;
   try{GLON=glRenderBalls(items,rTex());}catch(e){GLB.ok=false;GLON=false;}
   if(GLON&&!wasGL)dropSprites();}
- for(const {S,vs} of layers){
+ for(const {S,vs} of layers){SQZ=sqzOf(S.c,S.rad);
   veil(S.c,S.rad);drawShell(S.c,S.rad,false);
   for(const o of vs){const na=nearA(o);if(na<=0)continue;ctx.globalAlpha=na;if(BVEIL>0.005){const q=roundSil(sphereSilV(o.v,o.r)),vr=(ballShape!=='ball'&&!(KIND[ballTex]>=42&&KIND[ballTex]<=45)?q.rx*0.62:ballTex==='saturn'?q.rx*0.44:ballTex==='spiky'?q.rx*0.5:ballTex==='studded'?q.rx*0.8:q.rx*(1-FX.relief*(SILD[ballTex]||0)))-1;if(q.ok&&vr>0.25&&!offScreen(q)){ctx.fillStyle='rgba('+BGR+','+BVEIL+')';ctx.beginPath();ctx.arc(q.x,q.y,vr,0,6.283185);ctx.fill();}}drawBall(o.v,o.h,o.r,o.w,o.b,o.g);if(o.ocl&&!(o.b&&o.b._drawMode==='tex'))drawShadows(o);ctx.globalAlpha=1;}
   drawGlass(S.c,S.rad,1,sphFlash?redW(S.flash):0,ballTex!=='smooth'&&S.balls.length>0);drawShell(S.c,S.rad,true);
   ke+=0.5*massOf(S.rad,sphMassQ)*(S.v[0]**2+S.v[1]**2+S.v[2]**2);
-  for(const b of S.balls)ke+=0.5*massOf(Math.min(b.rad,S.rad),ballMassQ)*(b.v[0]**2+b.v[1]**2+b.v[2]**2);}
+  for(const b of S.balls)ke+=0.5*massOf(Math.min(b.rad,S.rad),ballMassQ)*(b.v[0]**2+b.v[1]**2+b.v[2]**2);SQZ=null;}
  drawGlass(O,RO,0.6);drawShell(O,RO,true,true);
  if(L[2]>=0)drawSun();
  drawGA(dt);
