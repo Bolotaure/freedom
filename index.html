@@ -26,7 +26,9 @@ body.clean #hud{display:none}
 @media (max-width:480px){#hud #hudbar{gap:6px}#hudtog .lbl{display:none}#hud.compact .title{letter-spacing:1px}#snapbtn .lbl,#recbtn .lbl{display:none}#snapbtn,#recbtn{min-width:30px;justify-content:center}}
 @media (max-width:420px){#hud #hudbar{gap:3px}#hud #hudbar .title{font-size:12px;letter-spacing:.5px;opacity:.65}#hud .hb,#hud #snapbtn,#hud #recbtn,#hud #fsbtn{min-width:27px;padding-left:5px;padding-right:5px}#hudtog{padding-left:8px;padding-right:8px}}
 #snapbtn{font-size:12px;padding:4px 8px;margin-right:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;gap:6px}#snapbtn svg{display:block}
-#snapflash{position:fixed;inset:0;z-index:20;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s ease-out}#snapflash.on{opacity:.75;transition:none}
+/* the screenshot flash never reaches the top of the screen: iOS picked the white of a full-screen flash for the Home
+   Screen app's status bar and kept it until the app was relaunched */
+#snapflash{position:fixed;left:0;right:0;bottom:0;top:calc(env(safe-area-inset-top,0px) + 70px);z-index:20;background:radial-gradient(ellipse 75% 55% at 50% 50%,#fff 0%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 100%);opacity:0;pointer-events:none;transition:opacity .35s ease-out}#snapflash.on{opacity:.75;transition:none}
 #recbtn i{display:inline-block;width:9px;height:9px;background:#ff3b4f;flex:0 0 auto}#recbtn i.rdot{border-radius:50%}#recbtn i.rsq{border-radius:2px;background:#ffd7dd}
 #recbtn.on{background:#5a1620;border-color:#c0394d;color:#ffd7dd}
 #recbtn[hidden],#snapbtn[hidden],#recdot[hidden],#recdone[hidden]{display:none}
@@ -1878,8 +1880,7 @@ try{swInit();}catch(e){}
    msg.textContent='Screenshot ready: '+cv.width+'×'+cv.height;saveB.textContent='Save image';done.hidden=false;},'image/png');}catch(e){alert('The screenshot failed.');}}
  function clearDone(){done.hidden=true;file=null;if(url){URL.revokeObjectURL(url);url='';}}
  // on phones the share sheet offers "Save Video" (Photos); elsewhere the file is downloaded
- // a screenshot on a phone opens a full-screen preview instead: press and hold the image to add it to Photos. iOS's
- // share sheet, once closed, left the Home Screen app's status bar white for the rest of the session
+ // a screenshot on a phone opens a full-screen preview instead: press and hold the image to add it to Photos
  const sov=document.getElementById('snapov'),simg=document.getElementById('snapimg');
  function preview(f){url=URL.createObjectURL(f);simg.src=url;done.hidden=true;sov.hidden=false;}
  function closePrev(){sov.hidden=true;simg.removeAttribute('src');clearDone();}
