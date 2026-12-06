@@ -83,12 +83,12 @@ button.ibtn:hover,button.ibtn:focus{color:#e6eeff;border-color:#6a82ab}
 #panel label>select{flex:0 1 auto}
 svg.ico{flex:0 0 auto;width:22px;height:22px;color:#9fc0f0}
 .pickrow{display:flex;align-items:center;gap:8px;margin:4px 0}
-.bgrow{display:flex;align-items:center;gap:8px;margin:2px 0;flex-wrap:wrap}
+.bgrow{display:flex;align-items:center;gap:8px;margin:2px 0;flex-wrap:wrap}.bgrow .hint{flex:1 1 100%;order:9;margin:0}
 .sw.bgc{position:relative;overflow:hidden}.sw.bgc input{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;margin:0;border:0;cursor:pointer}
 .swrow{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 0;min-width:0}
-button.sw{width:32px;height:32px;min-width:32px;padding:0;margin:0;border-radius:50%;border:2px solid transparent;background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-button.sw.on{border-color:#9fc0f0;box-shadow:0 0 0 2px rgba(159,192,240,.25)}
-button.sw>span,button.sw>canvas{width:26px;height:26px;border-radius:50%;display:block}
+button.sw,label.sw{box-sizing:border-box;width:32px;height:32px;min-width:32px;padding:0;margin:0;border-radius:50%;border:2px solid transparent;background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.sw.on,label.sw.on{border-color:#9fc0f0;box-shadow:0 0 0 2px rgba(159,192,240,.25)}
+button.sw>span,button.sw>canvas,label.sw>span{width:26px;height:26px;border-radius:50%;display:block}
 #info-ov{display:none;position:fixed;inset:0;z-index:20;background:rgba(4,6,12,.62);touch-action:none}
 #info-ov.open{display:block}
 #info-sheet{position:absolute;left:0;right:0;bottom:0;max-height:min(80vh,80dvh);background:#121826;color:#cfe0ff;border-top:1px solid #33425f;border-radius:16px 16px 0 0;display:flex;flex-direction:column;box-shadow:0 -12px 40px rgba(0,0,0,.45);padding-bottom:env(safe-area-inset-bottom,0px)}
