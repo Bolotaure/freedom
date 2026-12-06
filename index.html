@@ -73,7 +73,7 @@ canvas{display:block;touch-action:none;position:relative;z-index:0}
 #c{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh}
 /* Home Screen app with the see-through status bar: iOS gives 100lvh without the status bar's height while the page
    starts at the very top of the screen, so the canvas stopped short and left a band at the bottom: add that height */
-@media (display-mode:standalone){#c{height:calc(100lvh + env(safe-area-inset-top,0px))}}
+@media (display-mode:standalone),(display-mode:fullscreen){#c{height:calc(100lvh + env(safe-area-inset-top,0px))}}
 input[type=range]{width:180px;flex:1 1 100px;min-width:80px;max-width:180px;touch-action:pan-x;margin:0}
 button.ibtn{flex:0 0 auto;width:28px;height:28px;min-width:28px;min-height:28px;padding:0;margin:0 0 0 2px;border-radius:50%;background:#1b2436;color:#cfe0ff;border:1px solid #33425f;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;box-sizing:border-box}
 button.ibtn:hover,button.ibtn:focus{color:#e6eeff;border-color:#6a82ab}
@@ -193,7 +193,11 @@ let W,H,DPR;
 // Home Screen app on iPhone: the status bar is opaque ("black"), so the page starts below it. With a see-through
 // status bar, iOS sometimes made the page window shorter than the screen by the status bar's height, leaving a black
 // band at the bottom that the page cannot paint
-function resize(){DPR=Math.min(devicePixelRatio||1,2);const r=cv.getBoundingClientRect();W=Math.round(r.width)||innerWidth;H=Math.max(Math.round(r.height)||0,innerHeight);
+// installed app (the manifest asks for display "fullscreen", so the standalone media query alone did not match): make the
+// canvas as tall as the screen itself, whatever height iOS gives the page
+function resize(){DPR=Math.min(devicePixelRatio||1,2);
+ if(navigator.standalone&&screen.width&&screen.height){const port=innerHeight>=innerWidth,sh=port?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);cv.style.height=Math.max(sh,innerHeight)+'px';}
+ const r=cv.getBoundingClientRect();W=Math.round(r.width)||innerWidth;H=Math.max(Math.round(r.height)||0,innerHeight);
  if(cv.width!==W*DPR||cv.height!==H*DPR){cv.width=W*DPR;cv.height=H*DPR;}}
 resize();addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,300));addEventListener('pageshow',resize);document.addEventListener('visibilitychange',()=>{if(!document.hidden){resize();setTimeout(resize,400);}});setTimeout(resize,300);setTimeout(resize,1200);
 let spheres=[];
