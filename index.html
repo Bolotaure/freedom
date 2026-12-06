@@ -5,7 +5,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Freedom">
 <meta name="theme-color" content="#05070d"><link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<style>html,body{margin:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;height:100%;background:#05070d;overflow:hidden;font-family:system-ui,sans-serif}
+<style>/* full screen (Safari's ⛶ button): WebKit paints the full-screen document white by default, which showed as a white band
+   behind the status bar; keep the page's dark background there */
+html:fullscreen,html:-webkit-full-screen,body:fullscreen,body:-webkit-full-screen{background:#05070d!important}
+:fullscreen::backdrop{background:#05070d}
+html,body{margin:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;height:100%;background:#05070d;overflow:hidden;font-family:system-ui,sans-serif}
 input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 #docrow{margin:10px 0 12px}#docbtn{width:100%;padding:8px 10px}
 #doc-ov{position:fixed;inset:0;z-index:30;background:#05070d;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}#doc-ov[hidden]{display:none}
