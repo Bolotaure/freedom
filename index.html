@@ -30,6 +30,9 @@ body.clean #hud{display:none}
 #recdot span{width:9px;height:9px;border-radius:50%;background:#ff3b4f;animation:recp 1.2s ease-in-out infinite}
 @keyframes recp{50%{opacity:.35}}
 #recdone{position:fixed;z-index:21;left:50%;transform:translateX(-50%);bottom:max(18px,calc(env(safe-area-inset-bottom,0px) + 12px));background:#121826;border:1px solid #33425f;border-radius:12px;padding:12px 14px;color:#cfe0ff;font-size:14px;box-shadow:0 10px 36px rgba(0,0,0,.5);min-width:240px;text-align:center}
+#snapov{position:fixed;inset:0;z-index:31;background:rgba(5,7,13,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(14px,env(safe-area-inset-top,0px)) 14px max(14px,env(safe-area-inset-bottom,0px))}#snapov[hidden]{display:none}
+#snapimg{max-width:100%;max-height:calc(100% - 110px);object-fit:contain;border:1px solid #33425f;border-radius:8px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#snapbar{color:#cfe0ff;font-size:14px;text-align:center}#snapbar .recrow{display:flex;gap:8px;justify-content:center;margin-top:10px}#snapbar button{font-size:14px;padding:7px 12px;margin:0}
 #recdone .recrow{display:flex;gap:8px;justify-content:center;margin-top:10px}
 #recdone button{font-size:14px;padding:7px 12px;margin:0}
 #recsave{background:#24426e;border-color:#4a72b0;color:#e6eeff}
@@ -154,7 +157,7 @@ button.sw>span,button.sw>canvas{width:26px;height:26px;border-radius:50%;display
 <div id="zoom-ov" aria-hidden="true" role="dialog" aria-label="Image"><img id="zoom-img" alt=""><button type="button" id="zoom-x" aria-label="Fermer">×</button><div id="zoom-hint">Pince pour zoomer · double-tap pour agrandir</div></div><div id="info-ov" aria-hidden="true"><div id="info-sheet" lang="fr" role="dialog" aria-modal="true" aria-labelledby="info-tit"><div id="info-hd"><h2 id="info-tit"></h2><button type="button" id="info-x" aria-label="Fermer">×</button></div><div id="info-bd"></div></div></div>
 <canvas id="c"></canvas>
 <button type="button" id="recdot" hidden aria-label="Stop recording" title="Stop recording"><span></span><b id="rectime">0:00</b></button>
-<div id="snapflash"></div><div id="recdone" hidden role="dialog" aria-label="Video ready"><div id="recmsg">Video ready</div><div class="recrow"><button type="button" id="recsave">Save video</button><button type="button" id="recdiscard">Discard</button></div></div>
+<div id="snapflash"></div><div id="snapov" hidden role="dialog" aria-modal="true" aria-label="Screenshot"><img id="snapimg" alt="Screenshot"><div id="snapbar"><div id="snaphint">Press and hold the image, then <b>Add to Photos</b>.</div><div class="recrow"><button type="button" id="snapshare">Share…</button><button type="button" id="snapclose">Close</button></div></div></div><div id="recdone" hidden role="dialog" aria-label="Video ready"><div id="recmsg">Video ready</div><div class="recrow"><button type="button" id="recsave">Save video</button><button type="button" id="recdiscard">Discard</button></div></div>
 <script>
 const R=10,RO=32,SSPEED=5,r=1,SPEED=8,SHRINK_T=0.35,GROW_T=1.6;
 // skin tone palette [hue, saturation %, lightness %], light to deep
@@ -1871,7 +1874,17 @@ try{swInit();}catch(e){}
    msg.textContent='Screenshot ready: '+cv.width+'×'+cv.height;saveB.textContent='Save image';done.hidden=false;},'image/png');}catch(e){alert('The screenshot failed.');}}
  function clearDone(){done.hidden=true;file=null;if(url){URL.revokeObjectURL(url);url='';}}
  // on phones the share sheet offers "Save Video" (Photos); elsewhere the file is downloaded
+ // a screenshot on a phone opens a full-screen preview instead: press and hold the image to add it to Photos. iOS's
+ // share sheet, once closed, left the Home Screen app's status bar white for the rest of the session
+ const sov=document.getElementById('snapov'),simg=document.getElementById('snapimg');
+ function preview(f){url=URL.createObjectURL(f);simg.src=url;done.hidden=true;sov.hidden=false;}
+ function closePrev(){sov.hidden=true;simg.removeAttribute('src');clearDone();}
+ sov.addEventListener('pointerdown',e=>e.stopPropagation());sov.addEventListener('click',e=>e.stopPropagation());
+ document.getElementById('snapclose').addEventListener('click',e=>{e.stopPropagation();closePrev();});
+ document.getElementById('snapshare').addEventListener('click',e=>{e.stopPropagation();const f=file;if(!f)return;
+  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();}});
  function save(){if(!file)return;const f=file;
+  if(MOB&&f.type==='image/png'){preview(f);return;}
   if(MOB&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(clearDone).catch(()=>{});return;}
   url=URL.createObjectURL(f);const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(clearDone,1500);}
  if(snap)snap.addEventListener('click',e=>{e.stopPropagation();shoot();});
