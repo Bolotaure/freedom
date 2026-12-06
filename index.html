@@ -188,7 +188,7 @@ function paintBalls(){for(const S of spheres){const n=S.balls.length;S.balls.for
 let ballSpin=1;function spinRate(){return 2.5*(0.4+0.6*Math.min(2,ballSpeed))*ballSpin;}
 let sphShrink=0.2,NS=4,N=10,shrink=0.2,ballDiff=1,sphDiff=1,ballMassQ=0,sphMassQ=0,sizeSpeed=1,sphSizeSpeed=1,ballSpeed=1,sphSpeed=1,ballSmooth=1,sphSmooth=1;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
-let W,H,DPR;
+let W,H,DPR,rszK=0;
 // the canvas covers the whole screen, down to the bottom edge (100lvh: the height with the browser bars hidden);
 // innerHeight alone can be shorter on iPhone and left a black band at the bottom
 // Home Screen app on iPhone: the status bar is opaque ("black"), so the page starts below it. With a see-through
@@ -201,10 +201,13 @@ function resize(){DPR=Math.min(devicePixelRatio||1,2);
   // the page itself (html, body: height 100 %, overflow hidden) may be the shorter height and clip the canvas: stretch it too
   document.documentElement.style.height=hh;if(document.body)document.body.style.height=hh;}
  {const d=document.getElementById('scrdiag');if(d&&(navigator.standalone||matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches)){d.hidden=false;const q=cv.getBoundingClientRect();
-  d.textContent='screen '+screen.width+'×'+screen.height+' · window '+innerWidth+'×'+innerHeight+' · canvas '+Math.round(q.top)+'→'+Math.round(q.bottom)+' · standalone '+(navigator.standalone?1:0)+' · vv '+(window.visualViewport?Math.round(visualViewport.height):'-');}}
+  d.textContent='screen '+screen.width+'×'+screen.height+' · window '+innerWidth+'×'+innerHeight+' · canvas '+Math.round(q.top)+'→'+Math.round(q.bottom)+' · standalone '+(navigator.standalone?1:0)+' · vv '+(window.visualViewport?Math.round(visualViewport.height):'-')+' · bitmap '+cv.width+'×'+cv.height+' @'+DPR;}}
  const r=cv.getBoundingClientRect();W=Math.round(r.width)||innerWidth;H=Math.max(Math.round(r.height)||0,innerHeight);
  if(cv.width!==W*DPR||cv.height!==H*DPR){cv.width=W*DPR;cv.height=H*DPR;}}
-resize();addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,300));addEventListener('pageshow',resize);document.addEventListener('visibilitychange',()=>{if(!document.hidden){resize();setTimeout(resize,400);}});setTimeout(resize,300);setTimeout(resize,1200);
+resize();addEventListener('resize',resize);
+// the canvas's displayed size can change without any resize event (installed app: iOS gives the page its full height a
+// moment after launch); the bitmap then kept the old size and the scene looked stretched. Follow the canvas's own size
+if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe(cv);if(window.visualViewport)visualViewport.addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,300));addEventListener('pageshow',resize);document.addEventListener('visibilitychange',()=>{if(!document.hidden){resize();setTimeout(resize,400);}});setTimeout(resize,300);setTimeout(resize,1200);
 let spheres=[];
 function rdir(){const u=Math.random()*2-1,t=Math.random()*6.2832,s=Math.sqrt(1-u*u);return[s*Math.cos(t),u,s*Math.sin(t)];}
 function dist3(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);}
@@ -1730,7 +1733,7 @@ function drawGA(dt){const act=performance.now()-GA.last<140;GA.a+=((act?1:0)-GA.
   gaRibbon(t=>{const k=(t-0.5)*len;return[cx+u[0]*k,cy+u[1]*k,z+0.8*Math.sin(t*Math.PI)];},()=>[-u[1],u[0],0],0.45,al);}
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=0.85*GA.a;ctx.drawImage(GAC,0,0);ctx.restore();}
 let last=performance.now();
-function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;let dt=Math.min(raw,0.05);last=t;
+function frame(t){requestAnimationFrame(frame);if((++rszK&31)===0&&cv.clientHeight&&(Math.abs(cv.clientHeight-H)>1||Math.abs(cv.clientWidth-W)>1))resize();const raw=(t-last)/1000;let dt=Math.min(raw,0.05);last=t;
  frameNo++;spinDt=dt;frameWorkMeasured();if(raw>0&&raw<0.5){emaDt=emaDt*0.9+raw*0.1;if(emaDt>0.0195)texQ=Math.max(0.35,texQ*0.985);else if(emaDt<0.0175)texQ=Math.min(1,texQ*1.002);}texBudget=msBase*texQ;texLeft=texBudget;
  if(LIGHT.orbit){LIGHT.az+=dt*15;if(LIGHT.az>180)LIGHT.az-=360;applyLight(true);if((frameNo&7)===0){laziEl.value=Math.round(LIGHT.az);laziV.textContent=Math.round(LIGHT.az);}}
  if(ballTex!=='smooth'){bakeTick(6);if(!GLON){pickCap();warmUp();}}
