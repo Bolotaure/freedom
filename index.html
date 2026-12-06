@@ -71,6 +71,9 @@ button{background:#1b2436;color:#cfe0ff;border:1px solid #33425f;border-radius:6
 .sndrow{display:flex;align-items:center;gap:4px;margin:4px 0}.sndrow>button:first-child{flex:0 0 auto;margin-right:0;min-width:142px}.sndrow select{flex:1 1 auto;min-width:0;width:0}
 canvas{display:block;touch-action:none;position:relative;z-index:0}
 #c{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh}
+/* Home Screen app with the see-through status bar: iOS gives 100lvh without the status bar's height while the page
+   starts at the very top of the screen, so the canvas stopped short and left a band at the bottom: add that height */
+@media (display-mode:standalone){#c{height:calc(100lvh + env(safe-area-inset-top,0px))}}
 input[type=range]{width:180px;flex:1 1 100px;min-width:80px;max-width:180px;touch-action:pan-x;margin:0}
 button.ibtn{flex:0 0 auto;width:28px;height:28px;min-width:28px;min-height:28px;padding:0;margin:0 0 0 2px;border-radius:50%;background:#1b2436;color:#cfe0ff;border:1px solid #33425f;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;box-sizing:border-box}
 button.ibtn:hover,button.ibtn:focus{color:#e6eeff;border-color:#6a82ab}
